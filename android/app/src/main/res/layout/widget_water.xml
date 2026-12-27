@@ -7,10 +7,11 @@
     android:background="@drawable/widget_bg"
     android:padding="10dp">
 
-    <!-- Cabeçalho pixel-art 1:1 -->
+    <!-- Cabeçalho 1:1 -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="28dp"
+        android:layout_height="0dp"
+        android:layout_weight="56"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -24,9 +25,9 @@
 
         <ImageView
             android:id="@+id/w_water_open"
-            android:layout_width="96dp"
-            android:layout_height="26dp"
-            android:scaleType="fitCenter"
+            android:layout_width="98dp"
+            android:layout_height="match_parent"
+            android:scaleType="fitEnd"
             android:contentDescription="Abrir App" />
     </LinearLayout>
 
@@ -34,25 +35,42 @@
     <ImageView
         android:id="@+id/w_water_streak"
         android:layout_width="match_parent"
-        android:layout_height="30dp"
-        android:layout_marginTop="6dp"
+        android:layout_height="0dp"
+        android:layout_weight="62"
+        android:layout_marginTop="4dp"
         android:scaleType="fitCenter"
         android:contentDescription="Streak de Água" />
 
-    <!-- Copo de vidro 1:1 -->
-    <ImageView
-        android:id="@+id/w_water_glass"
+    <!-- Copo de vidro com animação de onda viva via ViewFlipper! -->
+    <ViewFlipper
+        android:id="@+id/w_water_flipper"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginVertical="6dp"
-        android:scaleType="fitCenter"
-        android:contentDescription="Copo de água" />
+        android:layout_weight="285"
+        android:layout_marginVertical="5dp"
+        android:autoStart="true"
+        android:flipInterval="750">
 
-    <!-- 3 botões 3D pixel-art -->
+        <ImageView
+            android:id="@+id/w_water_glass_f0"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:contentDescription="Copo de água" />
+
+        <ImageView
+            android:id="@+id/w_water_glass_f1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:contentDescription="Copo de água animado" />
+    </ViewFlipper>
+
+    <!-- 3 botões .pixel-btn -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="38dp"
+        android:layout_height="0dp"
+        android:layout_weight="78"
         android:orientation="horizontal">
 
         <ImageView
@@ -87,7 +105,8 @@
     <ImageView
         android:id="@+id/w_water_msg"
         android:layout_width="match_parent"
-        android:layout_height="22dp"
+        android:layout_height="0dp"
+        android:layout_weight="46"
         android:layout_marginTop="4dp"
         android:scaleType="fitCenter"
         android:contentDescription="Status da meta" />

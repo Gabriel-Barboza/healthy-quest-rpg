@@ -7,10 +7,11 @@
     android:background="@drawable/widget_bg_royal"
     android:padding="10dp">
 
-    <!-- Cabeçalho pixel-art 1:1 -->
+    <!-- Cabeçalho 1:1 -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="28dp"
+        android:layout_height="0dp"
+        android:layout_weight="56"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -25,26 +26,28 @@
         <ImageView
             android:id="@+id/w_royal_open"
             android:layout_width="104dp"
-            android:layout_height="26dp"
-            android:scaleType="fitCenter"
+            android:layout_height="match_parent"
+            android:scaleType="fitEnd"
             android:contentDescription="Abrir Royal" />
     </LinearLayout>
 
-    <!-- Banner vermelho contagem regressiva -->
+    <!-- Banner vermelho inclinado com borda dupla ouro/preto -->
     <ImageView
         android:id="@+id/w_royal_banner"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginTop="6dp"
+        android:layout_height="0dp"
+        android:layout_weight="126"
+        android:layout_marginTop="5dp"
         android:scaleType="fitCenter"
         android:contentDescription="Contagem regressiva Royal" />
 
     <!-- 3 caixas INÍCIO / ATUAL / OBJETIVO -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="0dp"
+        android:layout_weight="104"
         android:orientation="horizontal"
-        android:layout_marginTop="8dp">
+        android:layout_marginTop="6dp">
 
         <ImageView
             android:id="@+id/w_royal_start"
@@ -74,29 +77,25 @@
             android:contentDescription="Objetivo" />
     </LinearLayout>
 
-    <!-- Barra de progresso + meta semanal -->
-    <LinearLayout
+    <!-- Barra de progresso pixel -->
+    <ImageView
+        android:id="@+id/w_royal_prog"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center_vertical">
+        android:layout_weight="86"
+        android:layout_marginTop="6dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Progresso" />
 
-        <ImageView
-            android:id="@+id/w_royal_prog"
-            android:layout_width="match_parent"
-            android:layout_height="38dp"
-            android:scaleType="fitCenter"
-            android:contentDescription="Progresso" />
-
-        <ImageView
-            android:id="@+id/w_royal_meta"
-            android:layout_width="match_parent"
-            android:layout_height="22dp"
-            android:layout_marginTop="6dp"
-            android:scaleType="fitCenter"
-            android:contentDescription="Meta semanal" />
-    </LinearLayout>
+    <!-- Meta semanal -->
+    <ImageView
+        android:id="@+id/w_royal_meta"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="48"
+        android:layout_marginTop="3dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Meta semanal" />
 
     <include layout="@layout/widget_nav_bar" />
 </LinearLayout>

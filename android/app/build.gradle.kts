@@ -11,13 +11,19 @@ android {
         applicationId = "com.healthyquest.rpg"
         minSdk = 24
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.17.1"
+        versionCode = 6
+        versionName = "1.18.0"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+        }
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
         }
     }
 
@@ -34,4 +40,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.work:work-runtime-ktx:2.9.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
 }

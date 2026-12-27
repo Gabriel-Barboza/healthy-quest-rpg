@@ -7,10 +7,11 @@
     android:background="@drawable/widget_bg"
     android:padding="10dp">
 
-    <!-- Cabeçalho pixel-art 1:1 -->
+    <!-- Cabeçalho 1:1 com widget-missions.html -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="28dp"
+        android:layout_height="0dp"
+        android:layout_weight="56"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -24,51 +25,90 @@
 
         <ImageView
             android:id="@+id/w_mis_open"
-            android:layout_width="96dp"
-            android:layout_height="26dp"
-            android:scaleType="fitCenter"
+            android:layout_width="98dp"
+            android:layout_height="match_parent"
+            android:scaleType="fitEnd"
             android:contentDescription="Abrir App" />
     </LinearLayout>
 
-    <!-- Herói Pixel-Art + Bloco de Infos -->
+    <!-- Herói Pixel-Art Real Animado (ViewFlipper 1.4s = hero-idle!) + Infos -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="68dp"
+        android:layout_height="0dp"
+        android:layout_weight="176"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:layout_marginTop="6dp">
+        android:layout_marginTop="5dp">
 
-        <ImageView
-            android:id="@+id/w_mis_hero_img"
-            android:layout_width="68dp"
-            android:layout_height="68dp"
-            android:scaleType="fitCenter"
-            android:contentDescription="Herói" />
+        <ViewFlipper
+            android:id="@+id/w_mis_hero_flipper"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="27"
+            android:autoStart="true"
+            android:flipInterval="700">
+
+            <ImageView
+                android:id="@+id/w_mis_hero_f0"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:contentDescription="Herói quadro 1" />
+
+            <ImageView
+                android:id="@+id/w_mis_hero_f1"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:contentDescription="Herói quadro 2" />
+        </ViewFlipper>
 
         <ImageView
             android:id="@+id/w_mis_info"
             android:layout_width="0dp"
-            android:layout_height="64dp"
-            android:layout_weight="1"
+            android:layout_height="match_parent"
+            android:layout_weight="73"
             android:layout_marginStart="8dp"
             android:scaleType="fitStart"
             android:contentDescription="Dados do Herói" />
     </LinearLayout>
 
-    <!-- 4 Missões em cards pixel-art -->
-    <LinearLayout
+    <!-- 4 Missões interativas 1:1 com .quest-item (nenhuma nunca colapsa!) -->
+    <ImageView
+        android:id="@+id/w_mis_q1"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center_vertical"
-        android:layout_marginTop="6dp">
+        android:layout_weight="72"
+        android:layout_marginTop="6dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Missão Treino" />
 
-        <ImageView android:id="@+id/w_mis_q1" android:layout_width="match_parent" android:layout_height="26dp" android:scaleType="fitCenter" android:contentDescription="Missão 1" />
-        <ImageView android:id="@+id/w_mis_q2" android:layout_width="match_parent" android:layout_height="26dp" android:layout_marginTop="4dp" android:scaleType="fitCenter" android:contentDescription="Missão 2" />
-        <ImageView android:id="@+id/w_mis_q3" android:layout_width="match_parent" android:layout_height="26dp" android:layout_marginTop="4dp" android:scaleType="fitCenter" android:contentDescription="Missão 3" />
-        <ImageView android:id="@+id/w_mis_q4" android:layout_width="match_parent" android:layout_height="26dp" android:layout_marginTop="4dp" android:scaleType="fitCenter" android:contentDescription="Missão 4" />
-    </LinearLayout>
+    <ImageView
+        android:id="@+id/w_mis_q2"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="72"
+        android:layout_marginTop="4dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Missão Água" />
+
+    <ImageView
+        android:id="@+id/w_mis_q3"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="72"
+        android:layout_marginTop="4dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Missão Receita" />
+
+    <ImageView
+        android:id="@+id/w_mis_q4"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="72"
+        android:layout_marginTop="4dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Missão Mapa" />
 
     <include layout="@layout/widget_nav_bar" />
 </LinearLayout>

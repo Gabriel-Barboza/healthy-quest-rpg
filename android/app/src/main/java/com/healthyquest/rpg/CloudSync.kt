@@ -12,9 +12,9 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.pow
 import kotlin.math.roundToInt
 
 data class WorkoutOption(
@@ -23,10 +23,20 @@ data class WorkoutOption(
     val name: String,
     val shortName: String,
     val xpPerMin: Double,
-    val statKey: String
+    val primaryStat: String,
+    val secondaryStat: String
 )
 
 data class ComboEntry(val typeIdx: Int, val minutes: Int)
+
+data class SingleWorkoutReward(
+    val opt: WorkoutOption,
+    val minutes: Int,
+    val xp: Int,
+    val gold: Int,
+    val energy: Int,
+    val stats: Map<String, Int>
+)
 
 data class SessionPreview(
     val xp: Int,
@@ -34,7 +44,9 @@ data class SessionPreview(
     val energy: Int,
     val totalMinutes: Int,
     val comboPct: Int,
-    val count: Int
+    val count: Int,
+    val rewards: List<SingleWorkoutReward>,
+    val stats: Map<String, Int>
 )
 
 data class RoyalSummary(
@@ -51,6 +63,8 @@ data class RoyalSummary(
     val deadlineDate: String
 )
 
+data class HeroTierInfo(val minLevel: Int, val rank: String, val spriteTier: Int)
+
 object CloudSync {
     private const val PREFS = "hq_prefs"
     private const val KEY_CODE = "cloud_code"
@@ -58,16 +72,42 @@ object CloudSync {
     private const val KEY_DRAFT_TYPE = "wrk_draft_type"
     private const val KEY_DRAFT_MIN = "wrk_draft_min"
     private const val KEY_DRAFT_COMBO = "wrk_draft_combo"
+    private const val KEY_HERO_JUMP_TS = "hero_jump_ts"
     private const val BASE_URL = "https://healthy-quest-rpg.vercel.app/api/cloud-save"
 
+    // 1:1 com WORKOUT_TYPES em src/data.js
     val WORKOUT_OPTIONS = listOf(
-        WorkoutOption("musculacao", "🏋️", "Musculação", "Musc", 1.35, "str"),
-        WorkoutOption("cardio", "🏃", "Cardio", "Cardio", 1.25, "end"),
-        WorkoutOption("hiit", "🔥", "HIIT", "HIIT", 1.50, "agi"),
-        WorkoutOption("casa", "🏠", "Em Casa", "Casa", 1.15, "vit"),
-        WorkoutOption("caminhada", "🚶", "Caminhada", "Caminh", 0.95, "vit"),
-        WorkoutOption("esporte", "⚽", "Esporte", "Esporte", 1.30, "agi")
+        WorkoutOption("musculacao", "🏋️", "Musculação", "Musculação", 1.8, "str", "vit"),
+        WorkoutOption("cardio", "🏃", "Cardio / Corrida", "Cardio", 1.7, "end", "agi"),
+        WorkoutOption("casa", "🏠", "Treino em Casa", "Treino", 1.5, "vit", "str"),
+        WorkoutOption("hiit", "🔥", "HIIT / Intenso", "HIIT", 2.0, "agi", "end"),
+        WorkoutOption("caminhada", "🚶", "Caminhada", "Caminhada", 1.1, "end", "vit"),
+        WorkoutOption("alongamento", "🧘", "Alongamento / Yoga", "Alongamento", 1.0, "vit", "agi")
     )
+
+    // 1:1 com HERO_TIERS em src/data.js
+    val HERO_TIERS = listOf(
+        HeroTierInfo(1, "RANK E", 0),
+        HeroTierInfo(4, "RANK D", 1),
+        HeroTierInfo(8, "RANK C", 2),
+        HeroTierInfo(12, "RANK B", 3),
+        HeroTierInfo(16, "RANK A", 4),
+        HeroTierInfo(21, "RANK A+", 5),
+        HeroTierInfo(26, "RANK S", 6),
+        HeroTierInfo(31, "RANK S+", 7),
+        HeroTierInfo(37, "RANK SS", 8),
+        HeroTierInfo(44, "RANK SS+", 9),
+        HeroTierInfo(52, "RANK SSS", 10),
+        HeroTierInfo(60, "RANK ∞", 11)
+    )
+
+    fun getHeroTier(level: Int): HeroTierInfo {
+        var cur = HERO_TIERS[0]
+        for (t in HERO_TIERS) {
+            if (level >= t.minLevel) cur = t
+        }
+        return cur
+    }
 
     fun saveCode(context: Context, code: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -99,6 +139,16 @@ object CloudSync {
         } catch (_: Exception) {}
     }
 
+    fun triggerHeroJump(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putLong(KEY_HERO_JUMP_TS, System.currentTimeMillis()).apply()
+    }
+
+    fun isHeroJumping(context: Context): Boolean {
+        val ts = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_HERO_JUMP_TS, 0L)
+        return (System.currentTimeMillis() - ts) in 0..2500
+    }
+
     fun todayKey(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
     private fun dateKeyOffset(daysOffset: Int): String {
@@ -112,7 +162,11 @@ object CloudSync {
         val set = HashSet<String>()
         for (i in 0 until arr.length()) set.add(arr.optString(i))
         val today = todayKey()
-        var offset = if (set.contains(today)) 0 else -1
+        var offset = 0
+        if (!set.contains(today)) {
+            offset = -1
+            if (!set.contains(dateKeyOffset(-1))) return 0
+        }
         var streak = 0
         while (set.contains(dateKeyOffset(offset))) {
             streak++
@@ -122,8 +176,82 @@ object CloudSync {
         return streak
     }
 
+    // 1:1 com xpNeededForLevel em src/data.js
     fun xpNeededForLevel(level: Int): Int {
-        return (100.0 * (1.14).pow(max(0, level - 1))).roundToInt()
+        val n = max(0, level - 1)
+        return (120.0 + n * 45.0 + n * n * 3.5).roundToInt()
+    }
+
+    fun isBefore1230(now: Calendar = Calendar.getInstance()): Boolean {
+        val h = now.get(Calendar.HOUR_OF_DAY)
+        val m = now.get(Calendar.MINUTE)
+        return h < 12 || (h == 12 && m < 30)
+    }
+
+    // 1:1 com calcWorkoutReward em src/data.js
+    fun calcSingleWorkoutReward(
+        typeIdx: Int,
+        minutes: Int,
+        streakWeeks: Int = 0,
+        morningBonus: Boolean = isBefore1230()
+    ): SingleWorkoutReward {
+        val opt = WORKOUT_OPTIONS[typeIdx.coerceIn(0, WORKOUT_OPTIONS.lastIndex)]
+        val mins = minutes.coerceIn(5, 120)
+        val mult = when {
+            mins < 20 -> 0.85
+            mins >= 60 -> 1.15
+            mins >= 45 -> 1.08
+            else -> 1.0
+        }
+        val morningMult = if (morningBonus) 1.1 else 1.0
+        val streakMult = 1.0 + min(0.5, max(0, streakWeeks) * 0.05)
+        val xp = max(8, (mins * opt.xpPerMin * mult * streakMult * morningMult).roundToInt())
+        val gold = max(6, (xp * 0.38).roundToInt())
+        val energy = if (mins >= 45) 2 else 1
+        val primaryGain = max(1, ((mins / 25.0) * mult).roundToInt())
+        val secondaryGain = if (mins >= 35) max(1, ((mins / 45.0) * mult).roundToInt()) else 0
+        val stats = mutableMapOf(opt.primaryStat to primaryGain)
+        if (secondaryGain > 0) stats[opt.secondaryStat] = (stats[opt.secondaryStat] ?: 0) + secondaryGain
+        return SingleWorkoutReward(opt, mins, xp, gold, energy, stats)
+    }
+
+    // 1:1 com calcSessionWorkoutReward em src/data.js
+    fun calcSessionPreview(
+        entries: List<ComboEntry>,
+        streakWeeks: Int,
+        morningBonus: Boolean = isBefore1230()
+    ): SessionPreview {
+        val safe = if (entries.isEmpty()) listOf(ComboEntry(0, 30)) else entries
+        val rewards = safe.map { calcSingleWorkoutReward(it.typeIdx, it.minutes, streakWeeks, morningBonus) }
+        val count = rewards.size
+        val comboMult = when {
+            count >= 3 -> 1.08
+            count == 2 -> 1.05
+            else -> 1.0
+        }
+        val comboPct = ((comboMult - 1.0) * 100.0).roundToInt()
+        var totalMin = 0
+        var rawXp = 0
+        var rawGold = 0
+        var rawEnergy = 0
+        val stats = mutableMapOf<String, Int>()
+        for (r in rewards) {
+            totalMin += r.minutes
+            rawXp += r.xp
+            rawGold += r.gold
+            rawEnergy += r.energy
+            for ((k, v) in r.stats) stats[k] = (stats[k] ?: 0) + v
+        }
+        return SessionPreview(
+            xp = (rawXp * comboMult).roundToInt(),
+            gold = (rawGold * comboMult).roundToInt(),
+            energy = min(4, rawEnergy),
+            totalMinutes = totalMin,
+            comboPct = comboPct,
+            count = count,
+            rewards = rewards,
+            stats = stats
+        )
     }
 
     fun calcDaysLeft(deadlineStr: String?): Int? {
@@ -138,23 +266,39 @@ object CloudSync {
         }
     }
 
+    // 1:1 com calcPersonaPlan em src/data.js
     fun calcRoyalSummary(state: JSONObject?): RoyalSummary? {
         val p = state?.optJSONObject("persona") ?: return null
         if (!p.optBoolean("active", false)) return null
+        val deadline = p.optString("deadlineDate", "")
+        if (deadline.isBlank()) return null
+
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val nowMs = System.currentTimeMillis()
+        val startMs = try { fmt.parse(p.optString("startDate", ""))?.time ?: nowMs } catch (_: Exception) { nowMs }
+        val endMs = try { (fmt.parse(deadline)?.time ?: nowMs) + 86399000L } catch (_: Exception) { nowMs + 86400000L * 66 }
+
+        val totalDays = max(7, ((endMs - startMs) / 86400000.0).roundToInt())
+        val totalWeeks = max(1, ceil(totalDays / 7.0).toInt())
+        val elapsedDays = max(0, floor((nowMs - startMs) / 86400000.0).toInt())
+        val currentWeek = min(totalWeeks, (elapsedDays / 7) + 1)
+        val daysLeft = max(0, ceil((endMs - nowMs) / 86400000.0).toInt())
+
         val startW = p.optDouble("startWeight", 90.0)
         val curW = p.optDouble("currentWeight", startW)
-        val goalLoss = max(0.5, p.optDouble("goalLossKg", 6.0))
-        val targetW = max(35.0, startW - goalLoss)
-        val actualLoss = max(0.0, startW - curW)
-        val pct = min(100, max(0, ((actualLoss / goalLoss) * 100.0).roundToInt()))
-        val deadline = p.optString("deadlineDate", "")
-        val daysLeft = calcDaysLeft(deadline) ?: 66
-        val totalDays = max(7, p.optInt("totalDays", 66))
-        val totalWeeks = max(1, ceil(totalDays / 7.0).toInt())
-        val elapsedDays = max(0, totalDays - daysLeft)
-        val currentWeek = min(totalWeeks, max(1, (elapsedDays / 7) + 1))
-        val thisWeekTarget = max(0.2, (goalLoss / totalWeeks))
-        val bossBarrier = max(0, 100 - pct)
+        val goalLoss = max(0.1, p.optDouble("goalLossKg", 6.0))
+
+        val weights = DoubleArray(totalWeeks) { i -> if (i < 2) 1.35 else 1.0 }
+        val weightSum = weights.sum()
+        val thisWeekTarget = ((goalLoss * weights[currentWeek - 1]) / weightSum * 100.0).roundToInt() / 100.0
+
+        val targetW = ((startW - goalLoss) * 10.0).roundToInt() / 10.0
+        val actualLoss = (max(0.0, startW - curW) * 100.0).roundToInt() / 100.0
+        val pct = min(100, ((actualLoss / goalLoss) * 100.0).roundToInt())
+        val destinyPts = p.optInt("destinyPoints", 0)
+        val barrierReduction = min(100, (pct * 0.85 + min(15, destinyPts * 3)).roundToInt())
+        val bossBarrier = max(0, 100 - barrierReduction)
+
         return RoyalSummary(
             daysLeft = daysLeft,
             totalWeeks = totalWeeks,
@@ -297,9 +441,13 @@ object CloudSync {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_DRAFT_MIN, 30)
     }
 
+    fun setDraftMinutes(context: Context, mins: Int) {
+        val clamped = mins.coerceIn(5, 120)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_DRAFT_MIN, clamped).apply()
+    }
+
     fun adjustDraftMinutes(context: Context, delta: Int) {
-        val next = min(120, max(15, getDraftMinutes(context) + delta))
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_DRAFT_MIN, next).apply()
+        setDraftMinutes(context, getDraftMinutes(context) + delta)
     }
 
     fun getDraftCombo(context: Context): List<ComboEntry> {
@@ -317,38 +465,31 @@ object CloudSync {
 
     fun addCurrentToCombo(context: Context) {
         val list = getDraftCombo(context).toMutableList()
-        if (list.size >= 5) return
+        if (list.size >= 6) return
         list.add(ComboEntry(getDraftTypeIdx(context), getDraftMinutes(context)))
+        saveComboList(context, list)
+    }
+
+    fun popOrClearDraftCombo(context: Context) {
+        val list = getDraftCombo(context).toMutableList()
+        if (list.isNotEmpty()) list.removeAt(list.lastIndex)
+        saveComboList(context, list)
+    }
+
+    fun clearDraftCombo(context: Context) {
+        saveComboList(context, emptyList())
+    }
+
+    private fun saveComboList(context: Context, list: List<ComboEntry>) {
         val arr = JSONArray()
         for (e in list) arr.put(JSONObject().apply { put("t", e.typeIdx); put("m", e.minutes) })
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_DRAFT_COMBO, arr.toString()).apply()
     }
 
-    fun clearDraftCombo(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_DRAFT_COMBO, "[]").apply()
-    }
-
-    fun calcSessionPreview(entries: List<ComboEntry>, streakWeeks: Int): SessionPreview {
-        val safe = if (entries.isEmpty()) listOf(ComboEntry(0, 30)) else entries
-        val streakMult = 1.0 + min(0.5, streakWeeks * 0.05)
-        var rawXp = 0.0
-        var totalMin = 0
-        for (e in safe) {
-            val opt = WORKOUT_OPTIONS[e.typeIdx.coerceIn(0, WORKOUT_OPTIONS.lastIndex)]
-            rawXp += e.minutes * opt.xpPerMin
-            totalMin += e.minutes
-        }
-        val comboPct = if (safe.size >= 2) min(25, (safe.size - 1) * 10) else 0
-        val xp = max(12, (rawXp * (1.0 + comboPct / 100.0) * streakMult).roundToInt())
-        val gold = max(6, (xp * 0.45).roundToInt())
-        val energy = min(4, max(1, (totalMin / 20) + (if (safe.size >= 2) 1 else 0)))
-        return SessionPreview(xp, gold, energy, totalMin, comboPct, safe.size)
-    }
-
     fun hasTrainedToday(state: JSONObject?): Boolean {
         val today = todayKey()
         val workouts = state?.optJSONArray("workouts") ?: return false
-        for (i in 0 until min(6, workouts.length())) {
+        for (i in 0 until min(8, workouts.length())) {
             if (workouts.optJSONObject(i)?.optString("date") == today) return true
         }
         return false
@@ -363,27 +504,24 @@ object CloudSync {
         val draftCombo = getDraftCombo(context)
         val entries = if (draftCombo.isNotEmpty()) draftCombo else listOf(ComboEntry(getDraftTypeIdx(context), getDraftMinutes(context)))
         val streakWeeks = state.optInt("streakWeeks", 0)
-        val prev = calcSessionPreview(entries, streakWeeks)
+        val sess = calcSessionPreview(entries, streakWeeks)
 
-        val isCombo = entries.size >= 2
-        val firstOpt = WORKOUT_OPTIONS[entries[0].typeIdx.coerceIn(0, WORKOUT_OPTIONS.lastIndex)]
+        val isCombo = sess.count >= 2
+        val firstOpt = sess.rewards[0].opt
         val name = if (isCombo) {
-            val names = entries.joinToString(" + ") { WORKOUT_OPTIONS[it.typeIdx.coerceIn(0, WORKOUT_OPTIONS.lastIndex)].shortName }
-            "Combo (${entries.size}x): $names"
+            "Combo (${sess.count}x): ${sess.rewards.joinToString(" + ") { it.opt.shortName }}"
         } else {
             firstOpt.name
         }
         val icon = if (isCombo) "🔥" else firstOpt.icon
 
-        var xp = state.optInt("xp", 0) + prev.xp
+        var xp = state.optInt("xp", 0) + sess.xp
         var lv = max(1, state.optInt("level", 1))
         val stats = state.optJSONObject("stats") ?: JSONObject().apply {
             put("str", 5); put("end", 5); put("vit", 5); put("agi", 5)
         }
-        for (e in entries) {
-            val opt = WORKOUT_OPTIONS[e.typeIdx.coerceIn(0, WORKOUT_OPTIONS.lastIndex)]
-            val gain = max(1, e.minutes / 25)
-            stats.put(opt.statKey, stats.optInt(opt.statKey, 5) + gain)
+        for ((k, v) in sess.stats) {
+            stats.put(k, stats.optInt(k, 5) + v)
         }
         while (xp >= xpNeededForLevel(lv)) {
             xp -= xpNeededForLevel(lv)
@@ -396,8 +534,8 @@ object CloudSync {
         state.put("xp", xp)
         state.put("level", lv)
         state.put("stats", stats)
-        state.put("gold", state.optInt("gold", 0) + prev.gold)
-        state.put("energy", min(4, state.optInt("energy", 2) + prev.energy))
+        state.put("gold", state.optInt("gold", 0) + sess.gold)
+        state.put("energy", min(4, state.optInt("energy", 2) + sess.energy))
         if (isCombo) state.put("combosCompleted", state.optInt("combosCompleted", 0) + 1)
         state.put("lastWorkoutTs", System.currentTimeMillis())
 
@@ -413,9 +551,9 @@ object CloudSync {
             put("typeId", firstOpt.id)
             put("name", name)
             put("icon", icon)
-            put("minutes", prev.totalMinutes)
-            put("xp", prev.xp)
-            put("note", "Via Widget Android")
+            put("minutes", sess.totalMinutes)
+            put("xp", sess.xp)
+            put("note", "Via Widget")
         })
         for (i in 0 until min(90, oldList.length())) newList.put(oldList.get(i))
         state.put("workouts", newList)

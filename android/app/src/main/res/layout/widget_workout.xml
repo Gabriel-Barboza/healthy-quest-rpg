@@ -7,10 +7,11 @@
     android:background="@drawable/widget_bg"
     android:padding="10dp">
 
-    <!-- Cabeçalho pixel-art 1:1 -->
+    <!-- Row 1: Cabeçalho 1:1 com widget-workout.html -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="28dp"
+        android:layout_height="0dp"
+        android:layout_weight="56"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -24,58 +25,153 @@
 
         <ImageView
             android:id="@+id/w_wrk_open"
-            android:layout_width="96dp"
-            android:layout_height="26dp"
-            android:scaleType="fitCenter"
+            android:layout_width="98dp"
+            android:layout_height="match_parent"
+            android:scaleType="fitEnd"
             android:contentDescription="Abrir App" />
     </LinearLayout>
 
-    <!-- Seletor de tipo de treino -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="34dp"
-        android:orientation="horizontal"
-        android:layout_marginTop="6dp">
-
-        <ImageView android:id="@+id/w_wrk_type_prev" android:layout_width="42dp" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Anterior" />
-        <ImageView android:id="@+id/w_wrk_type_label" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginHorizontal="4dp" android:scaleType="fitCenter" android:contentDescription="Tipo de treino" />
-        <ImageView android:id="@+id/w_wrk_type_next" android:layout_width="42dp" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Próximo" />
-    </LinearLayout>
-
-    <!-- Duração + Botões de Combo -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="34dp"
-        android:orientation="horizontal"
-        android:layout_marginTop="6dp">
-
-        <ImageView android:id="@+id/w_wrk_min_dec" android:layout_width="46dp" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="-15 min" />
-        <ImageView android:id="@+id/w_wrk_min_label" android:layout_width="64dp" android:layout_height="match_parent" android:layout_marginHorizontal="3dp" android:scaleType="fitCenter" android:contentDescription="Duração" />
-        <ImageView android:id="@+id/w_wrk_min_inc" android:layout_width="46dp" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="+15 min" />
-        <ImageView android:id="@+id/w_wrk_add_combo" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:scaleType="fitCenter" android:contentDescription="Adicionar combo" />
-        <ImageView android:id="@+id/w_wrk_clear_combo" android:layout_width="36dp" android:layout_height="match_parent" android:layout_marginStart="4dp" android:scaleType="fitCenter" android:contentDescription="Limpar combo" />
-    </LinearLayout>
-
-    <!-- Lista de combo + preview -->
+    <!-- Row 2: "Treino:" + Select Box idêntico ao HTML -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
+        android:layout_weight="68"
+        android:orientation="horizontal"
         android:gravity="center_vertical"
         android:layout_marginTop="5dp">
 
-        <ImageView android:id="@+id/w_wrk_combo_text" android:layout_width="match_parent" android:layout_height="26dp" android:scaleType="fitCenter" android:contentDescription="Combo" />
-        <ImageView android:id="@+id/w_wrk_preview" android:layout_width="match_parent" android:layout_height="26dp" android:layout_marginTop="4dp" android:scaleType="fitCenter" android:contentDescription="Prévia de XP" />
+        <ImageView
+            android:id="@+id/w_wrk_type_lbl"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="30"
+            android:scaleType="fitStart"
+            android:contentDescription="Treino:" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="70">
+
+            <ImageView
+                android:id="@+id/w_wrk_type_box"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:contentDescription="Tipo selecionado" />
+
+            <!-- Zonas de toque transparentes sobre o Select (esquerda volta, direita avança!) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/w_wrk_type_prev"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="32"
+                    android:contentDescription="Treino anterior" />
+
+                <ImageView
+                    android:id="@+id/w_wrk_type_next"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="68"
+                    android:contentDescription="Próximo treino" />
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 
+    <!-- Row 3: "⏱️ Duração:" + "30 min" -->
+    <ImageView
+        android:id="@+id/w_wrk_dur_hdr"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="46"
+        android:layout_marginTop="4dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Duração" />
+
+    <!-- Row 4: Barra Slider Dourada Interativa (8 zonas de toque!) -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="46"
+        android:layout_marginTop="2dp">
+
+        <ImageView
+            android:id="@+id/w_wrk_slider_img"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:contentDescription="Controle de duração" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <ImageView android:id="@+id/w_wrk_s15" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="15 min" />
+            <ImageView android:id="@+id/w_wrk_s30" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="30 min" />
+            <ImageView android:id="@+id/w_wrk_s45" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="45 min" />
+            <ImageView android:id="@+id/w_wrk_s60" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="60 min" />
+            <ImageView android:id="@+id/w_wrk_s75" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="75 min" />
+            <ImageView android:id="@+id/w_wrk_s90" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="90 min" />
+            <ImageView android:id="@+id/w_wrk_s105" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="105 min" />
+            <ImageView android:id="@+id/w_wrk_s120" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="120 min" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Row 5: Botão largo âmbar "➕ ADICIONAR AO COMBO" -->
+    <ImageView
+        android:id="@+id/w_wrk_add_combo"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="74"
+        android:layout_marginTop="4dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Adicionar ao combo" />
+
+    <!-- Row 6: Texto/chip de combo (tocar remove último item do combo) -->
+    <ImageView
+        android:id="@+id/w_wrk_combo_text"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="76"
+        android:layout_marginTop="3dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Lista do combo" />
+
+    <!-- Row 7: Caixa verde .xp-preview-box -->
+    <ImageView
+        android:id="@+id/w_wrk_preview"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="74"
+        android:layout_marginTop="3dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Ganho previsto" />
+
+    <!-- Row 8: Botão verde "⚔️ REGISTRAR SESSÃO DE HOJE!" -->
     <ImageView
         android:id="@+id/w_wrk_submit"
         android:layout_width="match_parent"
-        android:layout_height="38dp"
-        android:layout_marginTop="5dp"
+        android:layout_height="0dp"
+        android:layout_weight="76"
+        android:layout_marginTop="4dp"
         android:scaleType="fitCenter"
         android:contentDescription="Registrar sessão de hoje" />
+
+    <!-- Row 9: Legenda centralizada acima do divisor -->
+    <ImageView
+        android:id="@+id/w_wrk_msg"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="46"
+        android:layout_marginTop="2dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Dica do widget" />
 
     <include layout="@layout/widget_nav_bar" />
 </LinearLayout>
