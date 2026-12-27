@@ -162,6 +162,7 @@ class WidgetVerificationTest {
                 assertTrue("View $id no widget Missões (${w}x$h) colapsou: h=${child.height}", child.width >= 36 && child.height >= 24)
             }
             if (idx == 0) renderViewToPng(vMis, File(outDir, "preview_missions.png"))
+            if (idx == 2) renderViewToPng(vMis, File(outDir, "preview_missions_compact_4x3.png"))
 
             // 2. TREINO & COMBO
             val rvWrk = WorkoutWidgetProvider.buildRemoteViews(ctx, st)

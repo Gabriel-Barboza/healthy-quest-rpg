@@ -58,6 +58,16 @@ object WidgetArt {
         c.drawText(text, x, y, paint)
     }
 
+    private fun drawPixelPlus(c: Canvas, cx: Float, cy: Float, arm: Float = 9f, thick: Float = 3.5f) {
+        val p = Paint().apply { isAntiAlias = false; style = Paint.Style.FILL }
+        p.color = Color.BLACK
+        c.drawRect(cx - arm - 1.5f, cy - thick - 1.5f, cx + arm + 1.5f, cy + thick + 1.5f, p)
+        c.drawRect(cx - thick - 1.5f, cy - arm - 1.5f, cx + thick + 1.5f, cy + arm + 1.5f, p)
+        p.color = col("#818CF8")
+        c.drawRect(cx - arm, cy - thick, cx + arm, cy + thick, p)
+        c.drawRect(cx - thick, cy - arm, cx + thick, cy + arm, p)
+    }
+
     private fun drawIconAndTextCentered(
         c: Canvas,
         emoji: String,
@@ -82,13 +92,16 @@ object WidgetArt {
             color = textColor
             textAlign = Paint.Align.LEFT
         }
-        val ew = if (emoji.isNotEmpty()) ep.measureText(emoji) else 0f
+        val ew = if (emoji == "➕") 22f else if (emoji.isNotEmpty()) ep.measureText(emoji) else 0f
         val tw = if (text.isNotEmpty()) tp.measureText(text) else 0f
         val totalW = ew + (if (emoji.isNotEmpty() && text.isNotEmpty()) gap else 0f) + tw
         var x = cx - totalW / 2f
         val tBase = cy - (tp.descent() + tp.ascent()) / 2f
         val eBase = cy - (ep.descent() + ep.ascent()) / 2f
-        if (emoji.isNotEmpty()) {
+        if (emoji == "➕") {
+            drawPixelPlus(c, x + 11f, cy, 9f, 3f)
+            x += ew + gap
+        } else if (emoji.isNotEmpty()) {
             c.drawText(emoji, x, eBase, ep)
             x += ew + gap
         }
@@ -1098,13 +1111,12 @@ object WidgetArt {
             val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = retroFont(context); textSize = 31f; color = col("#A69EC9"); textAlign = Paint.Align.LEFT
             }
-            val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT; textSize = 25f; color = Color.WHITE }
             val l1a = "Sem combo montado (ou toque em "
             val l1b = " ADICIONAR para somar"
             drawShadowText(c, l1a, 4f, 30f, tp, 2f, 2f)
             val xPlus = 4f + tp.measureText(l1a)
-            c.drawText("➕", xPlus, 29f, ep)
-            drawShadowText(c, l1b, xPlus + ep.measureText("➕"), 30f, tp, 2f, 2f)
+            drawPixelPlus(c, xPlus + 11f, 20f, 8.5f, 3f)
+            drawShadowText(c, l1b, xPlus + 23f, 30f, tp, 2f, 2f)
             drawShadowText(c, "2+ treinos).", 4f, 66f, tp, 2f, 2f)
         } else {
             // .session-chip (#251f40 + borda dourada #facc15)
@@ -1133,10 +1145,21 @@ object WidgetArt {
         return bmp
     }
 
+    private fun drawPixelGoldCoin(c: Canvas, cx: Float, cy: Float, r: Float = 13f) {
+        c.drawCircle(cx + 1.5f, cy + 2f, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; style = Paint.Style.FILL })
+        c.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col("#D97706"); style = Paint.Style.FILL })
+        c.drawCircle(cx, cy, r - 2.5f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col("#FACC15"); style = Paint.Style.FILL })
+        c.drawCircle(cx, cy, r - 5.5f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = col("#CA8A04"); style = Paint.Style.STROKE; strokeWidth = 2f
+        })
+        val bar = Paint().apply { isAntiAlias = false; color = col("#FEF08A"); style = Paint.Style.FILL }
+        c.drawRect(cx - 2f, cy - 5f, cx + 2f, cy + 5f, bar)
+    }
+
     /**
      * Caixa verde .xp-preview-box 1:1 com Image 3:
      * background: #15251f; border: 2px solid #4ade80;
-     * "Ganho: " (branco) + "+54 XP" (dourado) + " • +21 🪙 • +1 ⚡"
+     * "Ganho: " (branco) + "+54 XP" (dourado) + " • +21 [moeda dourada] • +1 ⚡"
      */
     fun xpPreviewBoxBitmap(context: Context, locked: Boolean, prev: SessionPreview, w: Int = 780, h: Int = 74): Bitmap {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -1180,8 +1203,8 @@ object WidgetArt {
         drawShadowText(c, goldTxt, x, tBase, tp, 2f, 2f)
         x += tp.measureText(goldTxt)
 
-        c.drawText("🪙", x, eBase, ep)
-        x += ep.measureText("🪙")
+        drawPixelGoldCoin(c, x + 13f, cy, 13f)
+        x += 28f
 
         val enTxt = "  •  +${prev.energy} "
         drawShadowText(c, enTxt, x, tBase, tp, 2f, 2f)
