@@ -266,11 +266,12 @@ object WidgetArt {
                 gap = 8f, shadow = true
             )
         } else {
+            val fontSizePx = textSize
             val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                typeface = Typeface.DEFAULT; textSize = textSize - 4f; color = Color.WHITE; textAlign = Paint.Align.LEFT
+                typeface = Typeface.DEFAULT; this.textSize = fontSizePx - 4f; color = Color.WHITE; textAlign = Paint.Align.LEFT
             }
             val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                typeface = retroFont(context); this.textSize = textSize; color = parseHex(textColorHex, Color.WHITE); textAlign = Paint.Align.LEFT
+                typeface = retroFont(context); this.textSize = fontSizePx; color = parseHex(textColorHex, Color.WHITE); textAlign = Paint.Align.LEFT
             }
             var x = 16f
             val cy = h / 2f
