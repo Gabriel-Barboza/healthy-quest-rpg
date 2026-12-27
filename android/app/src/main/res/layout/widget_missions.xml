@@ -7,91 +7,52 @@
     android:background="@drawable/widget_bg"
     android:padding="10dp">
 
-    <!-- Cabeçalho 1:1 com widget-missions.html -->
+    <!-- Cabeçalho pixel-art 1:1 -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="28dp"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
-        <TextView
+        <ImageView
+            android:id="@+id/w_mis_title"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="📜 MISSÕES DIÁRIAS"
-            android:textColor="#FACC15"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:typeface="monospace" />
+            android:scaleType="fitStart"
+            android:contentDescription="Missões Diárias" />
 
-        <TextView
+        <ImageView
             android:id="@+id/w_mis_open"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/widget_stat_box"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="3dp"
-            android:text="Abrir App ↗"
-            android:textColor="#FACC15"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:typeface="monospace" />
+            android:layout_width="96dp"
+            android:layout_height="26dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Abrir App" />
     </LinearLayout>
 
-    <!-- Herói Pixel-Art + Infos -->
+    <!-- Herói Pixel-Art + Bloco de Infos -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="68dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:layout_marginTop="6dp">
 
         <ImageView
             android:id="@+id/w_mis_hero_img"
-            android:layout_width="74dp"
-            android:layout_height="74dp"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
             android:scaleType="fitCenter"
             android:contentDescription="Herói" />
 
-        <LinearLayout
+        <ImageView
+            android:id="@+id/w_mis_info"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="64dp"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginStart="10dp">
-
-            <TextView
-                android:id="@+id/w_mis_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Herói (RANK E)"
-                android:textColor="#FACC15"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:typeface="monospace"
-                android:maxLines="1" />
-
-            <TextView
-                android:id="@+id/w_mis_meta"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Nv 1 • ⚡ 2/4 • 🔥 0s"
-                android:textColor="#E2E8F0"
-                android:textSize="11sp"
-                android:typeface="monospace"
-                android:layout_marginTop="2dp" />
-
-            <TextView
-                android:id="@+id/w_mis_royal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="👑 Modo Royal inativo"
-                android:textColor="#FEF08A"
-                android:textSize="10sp"
-                android:typeface="monospace"
-                android:layout_marginTop="3dp"
-                android:maxLines="2" />
-        </LinearLayout>
+            android:layout_marginStart="8dp"
+            android:scaleType="fitStart"
+            android:contentDescription="Dados do Herói" />
     </LinearLayout>
 
     <!-- 4 Missões em cards pixel-art -->
@@ -103,25 +64,10 @@
         android:gravity="center_vertical"
         android:layout_marginTop="6dp">
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_stat_box" android:paddingHorizontal="8dp" android:paddingVertical="4dp" android:orientation="horizontal">
-            <TextView android:id="@+id/w_mis_q1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="⬜ Fazer 1 treino hoje" android:textColor="#F4F1FF" android:textSize="10sp" android:typeface="monospace" />
-            <TextView android:id="@+id/w_mis_r1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+20 XP" android:textColor="#FACC15" android:textSize="10sp" android:textStyle="bold" android:typeface="monospace" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_stat_box" android:paddingHorizontal="8dp" android:paddingVertical="4dp" android:layout_marginTop="4dp" android:orientation="horizontal">
-            <TextView android:id="@+id/w_mis_q2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="⬜ Meta de água (2000 ml)" android:textColor="#F4F1FF" android:textSize="10sp" android:typeface="monospace" />
-            <TextView android:id="@+id/w_mis_r2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+25 XP" android:textColor="#FACC15" android:textSize="10sp" android:textStyle="bold" android:typeface="monospace" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_stat_box" android:paddingHorizontal="8dp" android:paddingVertical="4dp" android:layout_marginTop="4dp" android:orientation="horizontal">
-            <TextView android:id="@+id/w_mis_q3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="⬜ Fazer 1 receita BR fit" android:textColor="#F4F1FF" android:textSize="10sp" android:typeface="monospace" />
-            <TextView android:id="@+id/w_mis_r3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+15 XP" android:textColor="#FACC15" android:textSize="10sp" android:textStyle="bold" android:typeface="monospace" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_stat_box" android:paddingHorizontal="8dp" android:paddingVertical="4dp" android:layout_marginTop="4dp" android:orientation="horizontal">
-            <TextView android:id="@+id/w_mis_q4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="⬜ Vencer 1 fase do Mapa" android:textColor="#F4F1FF" android:textSize="10sp" android:typeface="monospace" />
-            <TextView android:id="@+id/w_mis_r4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+15 XP" android:textColor="#FACC15" android:textSize="10sp" android:textStyle="bold" android:typeface="monospace" />
-        </LinearLayout>
+        <ImageView android:id="@+id/w_mis_q1" android:layout_width="match_parent" android:layout_height="26dp" android:scaleType="fitCenter" android:contentDescription="Missão 1" />
+        <ImageView android:id="@+id/w_mis_q2" android:layout_width="match_parent" android:layout_height="26dp" android:layout_marginTop="4dp" android:scaleType="fitCenter" android:contentDescription="Missão 2" />
+        <ImageView android:id="@+id/w_mis_q3" android:layout_width="match_parent" android:layout_height="26dp" android:layout_marginTop="4dp" android:scaleType="fitCenter" android:contentDescription="Missão 3" />
+        <ImageView android:id="@+id/w_mis_q4" android:layout_width="match_parent" android:layout_height="26dp" android:layout_marginTop="4dp" android:scaleType="fitCenter" android:contentDescription="Missão 4" />
     </LinearLayout>
 
     <include layout="@layout/widget_nav_bar" />

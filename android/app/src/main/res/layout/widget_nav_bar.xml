@@ -3,102 +3,72 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:layout_marginTop="6dp">
+    android:layout_marginTop="5dp">
 
     <ImageView
         android:layout_width="match_parent"
-        android:layout_height="1dp"
+        android:layout_height="2dp"
         android:background="#44396b"
-        android:layout_marginBottom="6dp"
+        android:layout_marginBottom="5dp"
         android:contentDescription="@null" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="38dp"
         android:orientation="horizontal">
 
-        <LinearLayout
+        <ImageView
             android:id="@+id/wnav_hero"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="@drawable/widget_stat_box"
-            android:paddingVertical="4dp"
-            android:layout_marginEnd="3dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🛡️" android:textSize="13sp" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Herói" android:textColor="#E2E8F0" android:textSize="9sp" android:typeface="monospace" android:maxLines="1" />
-        </LinearLayout>
+            android:scaleType="fitCenter"
+            android:layout_marginEnd="2dp"
+            android:contentDescription="Herói" />
 
-        <LinearLayout
+        <ImageView
             android:id="@+id/wnav_royal"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="@drawable/widget_stat_box"
-            android:paddingVertical="4dp"
-            android:layout_marginHorizontal="1.5dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="👑" android:textSize="13sp" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Royal" android:textColor="#E2E8F0" android:textSize="9sp" android:typeface="monospace" android:maxLines="1" />
-        </LinearLayout>
+            android:scaleType="fitCenter"
+            android:layout_marginHorizontal="1dp"
+            android:contentDescription="Royal" />
 
-        <LinearLayout
+        <ImageView
             android:id="@+id/wnav_workouts"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="@drawable/widget_stat_box"
-            android:paddingVertical="4dp"
-            android:layout_marginHorizontal="1.5dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🏋️" android:textSize="13sp" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Treinos" android:textColor="#E2E8F0" android:textSize="9sp" android:typeface="monospace" android:maxLines="1" />
-        </LinearLayout>
+            android:scaleType="fitCenter"
+            android:layout_marginHorizontal="1dp"
+            android:contentDescription="Treinos" />
 
-        <LinearLayout
+        <ImageView
             android:id="@+id/wnav_battle"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="@drawable/widget_stat_box"
-            android:paddingVertical="4dp"
-            android:layout_marginHorizontal="1.5dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🗺️" android:textSize="13sp" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mapa" android:textColor="#E2E8F0" android:textSize="9sp" android:typeface="monospace" android:maxLines="1" />
-        </LinearLayout>
+            android:scaleType="fitCenter"
+            android:layout_marginHorizontal="1dp"
+            android:contentDescription="Mapa" />
 
-        <LinearLayout
+        <ImageView
             android:id="@+id/wnav_health"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="@drawable/widget_stat_box"
-            android:paddingVertical="4dp"
-            android:layout_marginHorizontal="1.5dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="💧" android:textSize="13sp" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Saúde" android:textColor="#E2E8F0" android:textSize="9sp" android:typeface="monospace" android:maxLines="1" />
-        </LinearLayout>
+            android:scaleType="fitCenter"
+            android:layout_marginHorizontal="1dp"
+            android:contentDescription="Saúde" />
 
-        <LinearLayout
+        <ImageView
             android:id="@+id/wnav_config"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="@drawable/widget_stat_box"
-            android:paddingVertical="4dp"
-            android:layout_marginStart="3dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⚙️" android:textSize="13sp" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Config" android:textColor="#E2E8F0" android:textSize="9sp" android:typeface="monospace" android:maxLines="1" />
-        </LinearLayout>
+            android:scaleType="fitCenter"
+            android:layout_marginStart="2dp"
+            android:contentDescription="Config" />
     </LinearLayout>
 </LinearLayout>

@@ -24,6 +24,15 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Download pixel-art fonts (Press Start 2P & VT323)
+        run: |
+          mkdir -p android/app/src/main/assets/fonts
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/pressstart2p/PressStart2P-Regular.ttf" \
+            -o android/app/src/main/assets/fonts/PressStart2P-Regular.ttf
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/vt323/VT323-Regular.ttf" \
+            -o android/app/src/main/assets/fonts/VT323-Regular.ttf
+          ls -lh android/app/src/main/assets/fonts/
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
