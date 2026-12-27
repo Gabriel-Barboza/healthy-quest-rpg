@@ -51,6 +51,7 @@
 
   <script type="module">
     import { loadState, saveState, getTodayKey } from './src/storage.js';
+    import { syncWidgetFromCloud, pushWidgetToCloud } from './src/widget-cloud.js';
     import { WORKOUT_TYPES, calcWorkoutReward, calcSessionWorkoutReward, MAX_ENERGY, xpNeededForLevel } from './src/data.js';
 
     const $ = (id) => document.getElementById(id);
@@ -130,11 +131,13 @@
       state.workouts.unshift({ id: Date.now(), date: getTodayKey(), typeId: entries[0].typeId, name, icon, minutes: sess.minutes, xp: sess.xp, note: 'Via Widget' });
       comboList = [];
       saveState(state);
+      pushWidgetToCloud(state);
       $('wt-msg').textContent = `✅ ${name} (${sess.minutes}m) salvo! +${sess.xp} XP e +${sess.energy} ⚡!`;
       render();
     });
 
     render();
+    syncWidgetFromCloud().then(render);
   </script>
 </body>
 </html>

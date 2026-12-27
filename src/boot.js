@@ -285,10 +285,22 @@ function maybeCountdown() {
   showCountdown(prev, plan);
 }
 
+function updateWidgetLinks() {
+  const s = readLocal();
+  const code = sanitize(s?.cloudCode);
+  if (code.length < 4) return;
+  document.querySelectorAll('#tab-config a[href^="./widget-"]').forEach((a) => {
+    const base = a.getAttribute('href').split('?')[0];
+    a.setAttribute('href', `${base}?code=${encodeURIComponent(code)}`);
+  });
+}
+
 /* ---------- Início ---------- */
 await bootGate();
 await import('./app.js');
 setupAutoSave();
 setupBossRename();
 setupPreviewButton();
+updateWidgetLinks();
+window.addEventListener('hq-saved', updateWidgetLinks);
 maybeCountdown();

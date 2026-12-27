@@ -47,26 +47,29 @@
 
   <script type="module">
     import { loadState } from './src/storage.js';
+    import { syncWidgetFromCloud } from './src/widget-cloud.js';
     import { calcPersonaPlan } from './src/data.js';
 
     const $ = (id) => document.getElementById(id);
-    const state = loadState();
-    const p = state.persona;
-    const plan = calcPersonaPlan(p);
-
-    if (!plan) {
-      $('wr-days').textContent = 'INATIVO';
-      $('wr-sub').textContent = 'ABRA O APP E INICIE O MODO ROYAL';
-    } else {
-      $('wr-days').textContent = plan.daysLeft === 0 ? 'DIA FINAL!' : `FALTAM ${plan.daysLeft} DIAS`;
-      $('wr-sub').textContent = `PRAZO: ${p.deadlineDate} • SEMANA ${plan.currentWeek}/${plan.totalWeeks}`;
-      $('wr-start').textContent = `${p.startWeight.toFixed(1)}kg`;
-      $('wr-cur').textContent = `${p.currentWeight.toFixed(1)}kg`;
-      $('wr-goal').textContent = `${plan.targetWeight}kg`;
-      $('wr-pct').textContent = `${plan.progressPct}% (-${plan.actualLoss} kg)`;
-      $('wr-fill').style.width = `${plan.progressPct}%`;
-      $('wr-meta').textContent = `Meta da semana: -${plan.thisWeekTarget} kg • Barreira do Boss: ${plan.bossBarrierPct}%`;
+    function render(state) {
+      const p = state.persona;
+      const plan = calcPersonaPlan(p);
+      if (!plan) {
+        $('wr-days').textContent = 'INATIVO';
+        $('wr-sub').textContent = 'ABRA O APP E INICIE O MODO ROYAL';
+      } else {
+        $('wr-days').textContent = plan.daysLeft === 0 ? 'DIA FINAL!' : `FALTAM ${plan.daysLeft} DIAS`;
+        $('wr-sub').textContent = `PRAZO: ${p.deadlineDate} • SEMANA ${plan.currentWeek}/${plan.totalWeeks}`;
+        $('wr-start').textContent = `${p.startWeight.toFixed(1)}kg`;
+        $('wr-cur').textContent = `${p.currentWeight.toFixed(1)}kg`;
+        $('wr-goal').textContent = `${plan.targetWeight}kg`;
+        $('wr-pct').textContent = `${plan.progressPct}% (-${plan.actualLoss} kg)`;
+        $('wr-fill').style.width = `${plan.progressPct}%`;
+        $('wr-meta').textContent = `Meta da semana: -${plan.thisWeekTarget} kg • Barreira do Boss: ${plan.bossBarrierPct}%`;
+      }
     }
+    render(loadState());
+    syncWidgetFromCloud().then(render);
   </script>
 </body>
 </html>

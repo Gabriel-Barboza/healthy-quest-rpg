@@ -55,14 +55,69 @@
   .hq-cd.shake, .hq-cd-num.slam, .hq-cd-dragon { animation: none; }
 }
 
-/* v12: Espaçamento limpo no HUD mobile (Rank vs Energia) + Bottom Nav firme no PWA + Barra dos Widgets */
-.top-hud { gap: 8px; padding: 8px 10px; }
-.hud-left { gap: 6px; min-width: 0; }
-.hud-title { font-size: 9px; white-space: nowrap; }
-.rank-pill { white-space: nowrap; font-size: 8px; padding: 3px 6px; margin-right: 4px; flex-shrink: 0; }
-.hud-right { gap: 5px; flex-shrink: 0; }
-.hud-chip { font-size: 16px; padding: 2px 6px; white-space: nowrap; }
+/* v12/v13: Tipografia e espaçamentos responsivos para todos os celulares (360px, 390px, 412px Realme GT 7T+) */
+.top-hud { gap: 6px; padding: 8px 10px; flex-wrap: nowrap; }
+.hud-left { gap: 6px; min-width: 0; align-items: center; }
+.hud-title { font-size: clamp(8px, 2.3vw, 10px); white-space: nowrap; }
+.rank-pill { white-space: nowrap; font-size: clamp(7px, 2vw, 8px); padding: 3px 6px; margin-right: 4px; flex-shrink: 0; }
+.hud-right { gap: 4px; flex-shrink: 0; }
+.hud-chip { font-size: clamp(14px, 3.8vw, 16px); padding: 2px 5px; white-space: nowrap; }
+
+.morning-clock-bar { gap: 8px; padding: 5px 10px; font-size: clamp(14px, 3.7vw, 16px); }
+.morning-clock-bar span:first-child { white-space: nowrap; flex-shrink: 0; }
+.morning-clock-bar span:last-child { text-align: right; line-height: 1.2; }
+
+.card-header { flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.pixel-heading { font-size: clamp(11px, 3.2vw, 13px); line-height: 1.35; }
+.pixel-subheading { font-size: clamp(8.5px, 2.5vw, 10px); line-height: 1.45; }
+.pixel-label { font-size: clamp(8px, 2.3vw, 9px); line-height: 1.4; }
+.muted-tag { white-space: nowrap; flex-shrink: 0; font-size: clamp(14px, 3.7vw, 16px); padding: 2px 7px; }
+.mini-btn { white-space: nowrap; flex-shrink: 0; padding: 3px 7px; }
+
+.hero-royal-banner { padding: 7px 9px; font-size: clamp(15px, 3.8vw, 16px); line-height: 1.25; }
+.hero-royal-banner > span { min-width: 0; flex: 1; }
+
+.hero-subtabs-4 .subtab-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; font-size: clamp(13px, 3.4vw, 15px); padding: 6px 2px; line-height: 1.1; white-space: nowrap;
+}
+
+.pixel-btn { font-size: clamp(8px, 2.4vw, 10px); padding: 9px 8px; line-height: 1.35; }
+.workout-type-btn { font-size: clamp(16px, 4.2vw, 19px); padding: 8px 7px; }
+.workout-type-meta { font-size: clamp(13px, 3.5vw, 15px); line-height: 1.15; }
+.duration-scale { font-size: clamp(12px, 3.2vw, 14px); gap: 4px; }
+
+.shop-item { gap: 8px; }
+.shop-item-left { min-width: 0; flex: 1; }
+.shop-item-left > div { min-width: 0; }
+.shop-item .pixel-btn { flex-shrink: 0; white-space: nowrap; }
+
+.ach-top { flex-wrap: wrap; gap: 4px 8px; }
+.ach-reward { font-size: clamp(13px, 3.5vw, 15px); }
+.history-item > div:first-child { min-width: 0; flex: 1; }
+
+.water-status-top { flex-wrap: wrap; font-size: clamp(17px, 4.4vw, 20px); }
+.water-badge { white-space: nowrap; flex-shrink: 0; }
+.custom-water-row { grid-template-columns: 76px 1fr auto; }
+.goal-adjust-row, .setting-row { flex-wrap: wrap; gap: 6px 10px; }
+.persona-days-num { font-size: clamp(13px, 3.8vw, 16px); }
+.persona-days-sub { font-size: clamp(7.5px, 2.1vw, 8.5px); line-height: 1.4; }
+.persona-boss-row { gap: 8px; }
+.persona-boss-row > div { min-width: 0; }
+
 .bottom-nav { flex-shrink: 0; position: sticky; bottom: 0; z-index: 40; padding-bottom: max(8px, env(safe-area-inset-bottom, 8px)); }
+.bottom-nav.nav-6 .nav-btn { font-size: clamp(12px, 3.3vw, 14px); padding: 7px 1px; white-space: nowrap; }
+.bottom-nav.nav-6 .nav-icon { font-size: clamp(17px, 4.6vw, 20px); }
+
 .widget-nav-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 10px; padding-top: 8px; border-top: 2px solid #362f57; }
-.widget-nav-bar a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; background: #171326; border: 2px solid #3c3463; color: #f4f1ff; text-decoration: none; font-size: 13px; text-align: center; }
+.widget-nav-bar a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; background: #171326; border: 2px solid #3c3463; color: #f4f1ff; text-decoration: none; font-size: clamp(11px, 3vw, 13px); text-align: center; white-space: nowrap; }
 .widget-nav-bar a:active { border-color: #facc15; color: #facc15; }
+
+@media (max-width: 380px) {
+  .main-content { padding: 10px 8px 18px; }
+  .pixel-card { padding: 10px 9px; }
+  .hud-title { font-size: 8px; letter-spacing: 0; }
+  .rank-pill { padding: 2px 4px; font-size: 7px; margin-right: 2px; }
+  .hud-chip { font-size: 14px; padding: 2px 4px; }
+  .evo-timeline-grid { grid-template-columns: repeat(2, 1fr); }
+}

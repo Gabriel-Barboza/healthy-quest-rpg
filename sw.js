@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v12-logo-hud';
+const CACHE_NAME = 'healthyquest-v13-responsive';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const ASSETS = [
   './styles.css',
   './extras.css',
   './src/boot.js',
+  './src/widget-cloud.js',
   './manifest.webmanifest',
   './icon.svg',
   './src/data.js',

@@ -47,42 +47,46 @@
 
   <script type="module">
     import { loadState } from './src/storage.js';
+    import { syncWidgetFromCloud } from './src/widget-cloud.js';
     import { getHeroTier, MAX_ENERGY, SHOP_ITEMS, HERO_TERRAINS, HERO_FRAMES, calcPersonaPlan } from './src/data.js';
     import { drawHeroSprite, drawTerrainScene } from './src/sprites.js';
 
     const $ = (id) => document.getElementById(id);
-    const state = loadState();
-    const tier = getHeroTier(state.level);
-    const armor = SHOP_ITEMS.find((i) => i.id === state.equipped.armor);
-    const weapon = SHOP_ITEMS.find((i) => i.id === state.equipped.weapon);
-    const terrain = HERO_TERRAINS.find((t) => t.id === (state.custom.terrain || 'academia')) || HERO_TERRAINS[0];
-    const frame = HERO_FRAMES.find((f) => f.id === (state.custom.frame || 'padrao')) || HERO_FRAMES[0];
+    function render(state) {
+      const tier = getHeroTier(state.level);
+      const armor = SHOP_ITEMS.find((i) => i.id === state.equipped.armor);
+      const weapon = SHOP_ITEMS.find((i) => i.id === state.equipped.weapon);
+      const terrain = HERO_TERRAINS.find((t) => t.id === (state.custom.terrain || 'academia')) || HERO_TERRAINS[0];
+      const frame = HERO_FRAMES.find((f) => f.id === (state.custom.frame || 'padrao')) || HERO_FRAMES[0];
 
-    $('wm-stage').className = `wm-stage frame-${frame.id}`;
-    drawTerrainScene($('wm-bg'), terrain.id);
-    drawHeroSprite($('wm-hero'), { tierIndex: tier.spriteTier, custom: state.custom, armorColors: armor?.colors, weaponColors: weapon?.colors, hasAura: state.streakWeeks >= 1 });
+      $('wm-stage').className = `wm-stage frame-${frame.id}`;
+      drawTerrainScene($('wm-bg'), terrain.id);
+      drawHeroSprite($('wm-hero'), { tierIndex: tier.spriteTier, custom: state.custom, armorColors: armor?.colors, weaponColors: weapon?.colors, hasAura: state.streakWeeks >= 1 });
 
-    $('wm-name').textContent = `${state.name} (${tier.rank})`;
-    $('wm-meta').textContent = `Nv ${state.level} • ⚡ ${state.energy}/${MAX_ENERGY} • 🔥 ${state.streakWeeks}s`;
+      $('wm-name').textContent = `${state.name} (${tier.rank})`;
+      $('wm-meta').textContent = `Nv ${state.level} • ⚡ ${state.energy}/${MAX_ENERGY} • 🔥 ${state.streakWeeks}s`;
 
-    const plan = calcPersonaPlan(state.persona);
-    $('wm-royal').textContent = plan ? `👑 Dragão do Sedentarismo em ${plan.daysLeft} dias (${plan.progressPct}%)` : '👑 Modo Royal inativo';
+      const plan = calcPersonaPlan(state.persona);
+      $('wm-royal').textContent = plan ? `👑 Dragão do Sedentarismo em ${plan.daysLeft} dias (${plan.progressPct}%)` : '👑 Modo Royal inativo';
 
-    const quests = [
-      { key: 'workout', title: 'Fazer 1 sessão de treino hoje', reward: '+20 XP' },
-      { key: 'water', title: `Bater meta de água (${state.waterGoalMl} ml)`, reward: '+25 XP' },
-      { key: 'recipe', title: 'Fazer 1 receita BR fit', reward: '+15 XP' },
-      { key: 'battle', title: 'Vencer 1 fase do Mapa', reward: '+15 XP' }
-    ];
-    $('wm-quests').innerHTML = quests.map((q) => {
-      const done = state.dailyQuests[q.key];
-      return `
-        <div class="quest-item ${done ? 'done' : ''}">
-          <div class="quest-left"><span class="quest-check">${done ? '✓' : ''}</span><span>${q.title}</span></div>
-          <span class="quest-reward">${done ? 'FEITO!' : q.reward}</span>
-        </div>
-      `;
-    }).join('');
+      const quests = [
+        { key: 'workout', title: 'Fazer 1 sessão de treino hoje', reward: '+20 XP' },
+        { key: 'water', title: `Bater meta de água (${state.waterGoalMl} ml)`, reward: '+25 XP' },
+        { key: 'recipe', title: 'Fazer 1 receita BR fit', reward: '+15 XP' },
+        { key: 'battle', title: 'Vencer 1 fase do Mapa', reward: '+15 XP' }
+      ];
+      $('wm-quests').innerHTML = quests.map((q) => {
+        const done = state.dailyQuests[q.key];
+        return `
+          <div class="quest-item ${done ? 'done' : ''}">
+            <div class="quest-left"><span class="quest-check">${done ? '✓' : ''}</span><span>${q.title}</span></div>
+            <span class="quest-reward">${done ? 'FEITO!' : q.reward}</span>
+          </div>
+        `;
+      }).join('');
+    }
+    render(loadState());
+    syncWidgetFromCloud().then(render);
   </script>
 </body>
 </html>

@@ -52,6 +52,7 @@
 
   <script type="module">
     import { loadState, saveState, getTodayKey } from './src/storage.js';
+    import { syncWidgetFromCloud, pushWidgetToCloud } from './src/widget-cloud.js';
     import { WATER_MILESTONES, MAX_ENERGY, getWaterStreak } from './src/data.js';
 
     const $ = (id) => document.getElementById(id);
@@ -93,11 +94,13 @@
           state.dailyQuests.water = true;
         }
         saveState(state);
+        pushWidgetToCloud(state);
         render();
       });
     });
 
     render();
+    syncWidgetFromCloud().then(render);
   </script>
 </body>
 </html>
