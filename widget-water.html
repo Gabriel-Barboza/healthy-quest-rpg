@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Widget Água — Healthy Quest RPG</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    html, body { height: auto; overflow: auto; background: #12101c; }
+    .widget-box { max-width: 390px; margin: 10px auto; padding: 12px; }
+  </style>
+</head>
+<body>
+  <div class="pixel-card widget-box">
+    <div class="card-header">
+      <span class="pixel-subheading">💧 WIDGET ÁGUA DIÁRIA</span>
+      <a href="./index.html?tab=health" class="muted-tag" style="text-decoration:none; color:#facc15;">Abrir App ↗</a>
+    </div>
+
+    <div style="text-align:center;">
+      <span id="ww-streak" class="water-streak-badge">🔥 Streak de Água: 0 dias</span>
+    </div>
+
+    <div class="big-glass-wrap" style="margin:8px 0 10px;">
+      <div class="big-glass" style="width:128px; height:152px;">
+        <div class="big-glass-fill" id="ww-fill" style="height:0%"><div class="big-glass-wave"></div></div>
+        <div class="big-glass-center">
+          <strong id="ww-pct">0%</strong>
+          <span id="ww-ml">0 ml</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="water-presets-grid">
+      <button type="button" class="pixel-btn btn-water" data-add="200">+200 ml</button>
+      <button type="button" class="pixel-btn btn-primary" data-add="400">+400 ml</button>
+      <button type="button" class="pixel-btn btn-primary" data-add="500">+500 ml</button>
+    </div>
+    <div id="ww-msg" class="history-sub" style="text-align:center;">Meta: 2000 ml</div>
+  </div>
+
+  <script type="module">
+    import { loadState, saveState, getTodayKey } from './src/storage.js';
+    import { WATER_MILESTONES, MAX_ENERGY, getWaterStreak } from './src/data.js';
+
+    const $ = (id) => document.getElementById(id);
+
+    function render() {
+      const state = loadState();
+      const today = getTodayKey();
+      const pct = Math.min(100, Math.round((state.waterTodayMl / Math.max(1, state.waterGoalMl)) * 100));
+      const streak = getWaterStreak(state.waterGoalDays, today);
+      $('ww-streak').textContent = `🔥 Streak de Água: ${streak} dia${streak === 1 ? '' : 's'} seguido${streak === 1 ? '' : 's'}`;
+      $('ww-fill').style.height = `${pct}%`;
+      $('ww-pct').textContent = `${pct}%`;
+      $('ww-ml').textContent = `${state.waterTodayMl} ml`;
+      $('ww-msg').textContent = state.waterTodayMl >= state.waterGoalMl
+        ? `✅ Meta batida! (${state.waterTodayMl}/${state.waterGoalMl} ml)`
+        : `Faltam ${state.waterGoalMl - state.waterTodayMl} ml para a meta (${state.waterGoalMl} ml)`;
+    }
+
+    document.querySelectorAll('[data-add]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ml = Number(btn.dataset.add);
+        const state = loadState();
+        state.waterTodayMl = Math.min(6000, state.waterTodayMl + ml);
+        state.lastWaterTs = Date.now();
+        state.waterMilestonesClaimed = state.waterMilestonesClaimed || [];
+        const pctNow = Math.round((state.waterTodayMl / Math.max(1, state.waterGoalMl)) * 100);
+        for (const m of WATER_MILESTONES) {
+          if (pctNow >= m.pct && !state.waterMilestonesClaimed.includes(m.pct)) {
+            state.waterMilestonesClaimed.push(m.pct);
+            state.xp += m.xp;
+            state.gold += m.gold;
+            state.potions += m.potions;
+            state.energy = Math.min(MAX_ENERGY, state.energy + m.energy);
+          }
+        }
+        if (state.waterTodayMl >= state.waterGoalMl) {
+          const today = getTodayKey();
+          if (!state.waterGoalDays.includes(today)) state.waterGoalDays.push(today);
+          state.dailyQuests.water = true;
+        }
+        saveState(state);
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

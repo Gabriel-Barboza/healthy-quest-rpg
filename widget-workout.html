@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Widget Treino & Combo — Healthy Quest RPG</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    html, body { height: auto; overflow: auto; background: #12101c; }
+    .widget-box { max-width: 390px; margin: 10px auto; padding: 12px; }
+  </style>
+</head>
+<body>
+  <div class="pixel-card widget-box">
+    <div class="card-header">
+      <span class="pixel-subheading">🏋️ TREINO & COMBO</span>
+      <a href="./index.html?tab=workouts" class="muted-tag" style="text-decoration:none; color:#facc15;">Abrir App ↗</a>
+    </div>
+
+    <div id="wt-lock" class="xp-preview-box hidden" style="border-color:#4ade80; background:#142b21;"></div>
+
+    <div class="goal-adjust-row" style="margin-bottom:8px;">
+      <label for="wt-type" class="pixel-label">Treino:</label>
+      <select id="wt-type" class="pixel-select"></select>
+    </div>
+
+    <div class="duration-header">
+      <span class="pixel-label">⏱️ Duração:</span>
+      <span id="wt-min-label" class="duration-badge">30 min</span>
+    </div>
+    <input type="range" id="wt-min" min="5" max="120" step="5" value="30" class="pixel-slider" style="margin-bottom:8px;" />
+
+    <button type="button" id="wt-add-combo" class="pixel-btn btn-warning full-width" style="margin-bottom:8px;">➕ ADICIONAR AO COMBO</button>
+    <div id="wt-combo-list" class="session-combo-list" style="margin-bottom:8px;"></div>
+
+    <div id="wt-preview" class="xp-preview-box"></div>
+    <button type="button" id="wt-submit" class="pixel-btn btn-primary full-width">⚔️ REGISTRAR SESSÃO DE HOJE!</button>
+    <div id="wt-msg" class="history-sub" style="margin-top:8px; text-align:center;">Registre 1 sessão (com ou sem combo) direto da tela inicial!</div>
+  </div>
+
+  <script type="module">
+    import { loadState, saveState, getTodayKey } from './src/storage.js';
+    import { WORKOUT_TYPES, calcWorkoutReward, calcSessionWorkoutReward, MAX_ENERGY, xpNeededForLevel } from './src/data.js';
+
+    const $ = (id) => document.getElementById(id);
+    const sel = $('wt-type');
+    sel.innerHTML = WORKOUT_TYPES.map((w) => `<option value="${w.id}">${w.icon} ${w.name}</option>`).join('');
+
+    let comboList = [];
+
+    function hasTrainedToday(state) {
+      const today = getTodayKey();
+      return (state.workouts || []).some((w) => w.date === today);
+    }
+
+    function render() {
+      const state = loadState();
+      const locked = hasTrainedToday(state);
+      const mins = Number($('wt-min').value);
+      $('wt-min-label').textContent = `${mins} min`;
+
+      $('wt-lock').classList.toggle('hidden', !locked);
+      if (locked) $('wt-lock').textContent = '✅ Sessão de hoje já registrada! Volta amanhã.';
+      $('wt-add-combo').disabled = locked;
+      $('wt-submit').disabled = locked;
+
+      const listEl = $('wt-combo-list');
+      if (comboList.length === 0) {
+        listEl.innerHTML = `<div class="history-sub">Sem combo montado (ou toque em ➕ ADICIONAR para somar 2+ treinos).</div>`;
+      } else {
+        listEl.innerHTML = comboList.map((entry, idx) => {
+          const wObj = WORKOUT_TYPES.find((w) => w.id === entry.typeId) || WORKOUT_TYPES[0];
+          return `<div class="session-chip"><span>${idx + 1}. ${wObj.icon} ${wObj.name} (${entry.minutes}m)</span><button type="button" class="mini-btn" data-rem="${idx}">✖</button></div>`;
+        }).join('');
+        listEl.querySelectorAll('[data-rem]').forEach((b) => {
+          b.addEventListener('click', () => { comboList.splice(Number(b.dataset.rem), 1); render(); });
+        });
+      }
+
+      if (comboList.length > 0) {
+        const s = calcSessionWorkoutReward(comboList, state.streakWeeks);
+        const tag = s.comboPct > 0 ? `COMBO ${s.count}x (+${s.comboPct}%)` : 'SESSÃO (1 treino)';
+        $('wt-preview').innerHTML = `${tag}: <span class="xp-preview-highlight">+${s.xp} XP</span> • +${s.gold} 🪙 • <strong>+${s.energy} ⚡</strong> (${s.minutes}m)`;
+      } else {
+        const r = calcWorkoutReward(sel.value, mins, state.streakWeeks);
+        $('wt-preview').innerHTML = `Ganho: <span class="xp-preview-highlight">+${r.xp} XP</span> • +${r.gold} 🪙 • <strong>+${r.energy} ⚡</strong>`;
+      }
+    }
+
+    sel.addEventListener('change', render);
+    $('wt-min').addEventListener('input', render);
+
+    $('wt-add-combo').addEventListener('click', () => {
+      if (comboList.length >= 6) return;
+      comboList.push({ typeId: sel.value, minutes: Number($('wt-min').value) });
+      render();
+    });
+
+    $('wt-submit').addEventListener('click', () => {
+      const state = loadState();
+      if (hasTrainedToday(state)) return;
+      const entries = comboList.length > 0 ? [...comboList] : [{ typeId: sel.value, minutes: Number($('wt-min').value) }];
+      const sess = calcSessionWorkoutReward(entries, state.streakWeeks);
+      const isCombo = sess.count >= 2;
+      const name = isCombo ? `Combo (${sess.count}x): ${sess.rewards.map((r) => r.type.name.split(' ')[0]).join(' + ')}` : sess.rewards[0].type.name;
+      const icon = isCombo ? '🔥' : sess.rewards[0].type.icon;
+      state.xp += sess.xp;
+      state.gold += sess.gold;
+      state.energy = Math.min(MAX_ENERGY, state.energy + sess.energy);
+      for (const [k, v] of Object.entries(sess.stats)) state.stats[k] = (state.stats[k] || 5) + v;
+      if (isCombo) state.combosCompleted = (state.combosCompleted || 0) + 1;
+      while (state.xp >= xpNeededForLevel(state.level)) {
+        state.xp -= xpNeededForLevel(state.level);
+        state.level += 1;
+        state.stats.str += 1; state.stats.end += 1; state.stats.vit += 1; state.stats.agi += 1;
+      }
+      state.lastWorkoutTs = Date.now();
+      state.dailyQuests.workout = true;
+      state.workouts.unshift({ id: Date.now(), date: getTodayKey(), typeId: entries[0].typeId, name, icon, minutes: sess.minutes, xp: sess.xp, note: 'Via Widget' });
+      comboList = [];
+      saveState(state);
+      $('wt-msg').textContent = `✅ ${name} (${sess.minutes}m) salvo! +${sess.xp} XP e +${sess.energy} ⚡!`;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

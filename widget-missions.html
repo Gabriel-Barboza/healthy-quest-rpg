@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Widget Missões — Healthy Quest RPG</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    html, body { height: auto; overflow: auto; background: #12101c; }
+    .widget-box { max-width: 390px; margin: 10px auto; padding: 12px; }
+    .widget-hero-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .wm-stage { position: relative; width: 96px; height: 96px; overflow: hidden; display: grid; place-items: center; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="pixel-card widget-box">
+    <div class="card-header">
+      <span class="pixel-subheading">📜 MISSÕES DIÁRIAS</span>
+      <a href="./index.html" class="muted-tag" style="text-decoration:none; color:#facc15;">Abrir App ↗</a>
+    </div>
+
+    <div class="widget-hero-row">
+      <div id="wm-stage" class="wm-stage frame-padrao">
+        <canvas id="wm-bg" width="160" height="100" class="hero-bg-canvas pixel-sprite"></canvas>
+        <canvas id="wm-hero" width="84" height="84" class="pixel-sprite hero-idle hero-fg-sprite" style="display:block;"></canvas>
+      </div>
+      <div style="flex:1;">
+        <div class="pixel-heading" id="wm-name" style="font-size:11px;">Herói</div>
+        <div class="history-sub" id="wm-meta">Nv 1 • ⚡ 2/4 • 🔥 0s</div>
+        <div id="wm-royal" class="history-sub" style="color:#fef08a; margin-top:4px;">👑 Royal: Configure sua meta</div>
+      </div>
+    </div>
+
+    <div id="wm-quests" class="quest-list"></div>
+  </div>
+
+  <script type="module">
+    import { loadState } from './src/storage.js';
+    import { getHeroTier, MAX_ENERGY, SHOP_ITEMS, HERO_TERRAINS, HERO_FRAMES, calcPersonaPlan } from './src/data.js';
+    import { drawHeroSprite, drawTerrainScene } from './src/sprites.js';
+
+    const $ = (id) => document.getElementById(id);
+    const state = loadState();
+    const tier = getHeroTier(state.level);
+    const armor = SHOP_ITEMS.find((i) => i.id === state.equipped.armor);
+    const weapon = SHOP_ITEMS.find((i) => i.id === state.equipped.weapon);
+    const terrain = HERO_TERRAINS.find((t) => t.id === (state.custom.terrain || 'academia')) || HERO_TERRAINS[0];
+    const frame = HERO_FRAMES.find((f) => f.id === (state.custom.frame || 'padrao')) || HERO_FRAMES[0];
+
+    $('wm-stage').className = `wm-stage frame-${frame.id}`;
+    drawTerrainScene($('wm-bg'), terrain.id);
+    drawHeroSprite($('wm-hero'), { tierIndex: tier.spriteTier, custom: state.custom, armorColors: armor?.colors, weaponColors: weapon?.colors, hasAura: state.streakWeeks >= 1 });
+
+    $('wm-name').textContent = `${state.name} (${tier.rank})`;
+    $('wm-meta').textContent = `Nv ${state.level} • ⚡ ${state.energy}/${MAX_ENERGY} • 🔥 ${state.streakWeeks}s`;
+
+    const plan = calcPersonaPlan(state.persona);
+    $('wm-royal').textContent = plan ? `👑 Dragão do Sedentarismo em ${plan.daysLeft} dias (${plan.progressPct}%)` : '👑 Modo Royal inativo';
+
+    const quests = [
+      { key: 'workout', title: 'Fazer 1 sessão de treino hoje', reward: '+20 XP' },
+      { key: 'water', title: `Bater meta de água (${state.waterGoalMl} ml)`, reward: '+25 XP' },
+      { key: 'recipe', title: 'Fazer 1 receita BR fit', reward: '+15 XP' },
+      { key: 'battle', title: 'Vencer 1 fase do Mapa', reward: '+15 XP' }
+    ];
+    $('wm-quests').innerHTML = quests.map((q) => {
+      const done = state.dailyQuests[q.key];
+      return `
+        <div class="quest-item ${done ? 'done' : ''}">
+          <div class="quest-left"><span class="quest-check">${done ? '✓' : ''}</span><span>${q.title}</span></div>
+          <span class="quest-reward">${done ? 'FEITO!' : q.reward}</span>
+        </div>
+      `;
+    }).join('');
+  </script>
+</body>
+</html>

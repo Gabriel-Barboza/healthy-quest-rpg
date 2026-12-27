@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bestiário & Arsenal — Healthy Quest RPG</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    html, body { overflow: auto; height: auto; }
+    .atlas-shell { max-width: 860px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; }
+    .dungeon-banner { padding: 12px; border: 3px solid #090710; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .mob-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+    .mob-card { background: #171329; border: 2px solid #423a69; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+    .mob-card.boss { border-color: #facc15; background: #291829; }
+    .mob-role-pill { font-family: var(--font-pixel); font-size: 7px; padding: 3px 5px; background: #2b244a; color: #facc15; }
+    .mob-card.boss .mob-role-pill { background: #dc2626; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="atlas-shell">
+    <div class="pixel-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h1 class="pixel-heading">📖 BESTIÁRIO, MASMORRAS & ARSENAL</h1>
+        <div class="history-sub">Healthy Quest RPG — Todos os Mobs, Chefes, Masmorras, Armaduras, Armas e Amuletos 32-Bit</div>
+      </div>
+      <a href="./index.html" class="pixel-btn btn-primary" style="text-decoration:none;">⬅ VOLTAR AO JOGO</a>
+    </div>
+
+    <div id="atlas-container" style="display:flex; flex-direction:column; gap:16px;"></div>
+
+    <!-- Arsenal / Items Visual Gallery -->
+    <section class="pixel-card">
+      <div class="card-header">
+        <h2 class="pixel-subheading">🛡️ ARSENAL COMPLETO (ARMADURAS, ARMAS & AMULETOS)</h2>
+        <span id="items-count-tag" class="muted-tag">28 Itens 32-Bit</span>
+      </div>
+      <div id="items-gallery" class="mob-cards-grid"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { DUNGEONS, getDungeonStageEnemy, SHOP_ITEMS } from './src/data.js';
+    import { drawMobSprite, drawItemSprite } from './src/sprites.js';
+
+    const container = document.getElementById('atlas-container');
+
+    function createMobCard(enemy, roleLabel, cleanName) {
+      const mCard = document.createElement('div');
+      mCard.className = `mob-card ${enemy.isBoss ? 'boss' : ''}`;
+
+      const pill = document.createElement('span');
+      pill.className = 'mob-role-pill';
+      pill.textContent = roleLabel;
+      mCard.appendChild(pill);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 96;
+      canvas.height = 96;
+      canvas.className = 'pixel-sprite';
+      drawMobSprite(canvas, enemy.sprite, enemy.color, enemy.isBoss);
+      mCard.appendChild(canvas);
+
+      const info = document.createElement('div');
+      info.innerHTML = `
+        <strong>${cleanName}</strong>
+        <div class="history-sub">Nv ${enemy.level} • ❤️ ${enemy.hp}</div>
+        <div class="history-sub">⚔️ ${enemy.atk} • 🛡️ ${enemy.def}</div>
+        <div class="history-sub" style="color:#4ade80;">+${enemy.xp} XP • 🪙 ${enemy.gold}</div>
+      `;
+      mCard.appendChild(info);
+      return mCard;
+    }
+
+    for (const d of DUNGEONS) {
+      const card = document.createElement('section');
+      card.className = 'pixel-card';
+
+      const banner = document.createElement('div');
+      banner.className = 'dungeon-banner';
+      banner.style.background = d.themeBg;
+      banner.innerHTML = `
+        <div>
+          <h2 class="pixel-subheading" style="color:${d.accent}; font-size:11px;">${d.icon} ${d.name}</h2>
+          <div class="history-sub">20 Fases • Nível Base: ${d.baseLevel} • 4 tipos de Mobs + Sub-Chefe (10) + Chefe Final (20)</div>
+        </div>
+        <span class="muted-tag">20 FASES</span>
+      `;
+      card.appendChild(banner);
+
+      const grid = document.createElement('div');
+      grid.className = 'mob-cards-grid';
+      for (const stage of [1, 2, 3, 4, 10, 20]) {
+        const enemy = getDungeonStageEnemy(d.id, stage);
+        const roleLabel = stage === 20 ? 'CHEFE FINAL (20)' : stage === 10 ? 'SUB-CHEFE (10)' : 'MOB COMUM';
+        grid.appendChild(createMobCard(enemy, roleLabel, enemy.name.replace(/ #\d+$/, '')));
+      }
+      card.appendChild(grid);
+      container.appendChild(card);
+    }
+
+    // Infinite Tower preview
+    const infSection = document.createElement('section');
+    infSection.className = 'pixel-card';
+    infSection.innerHTML = `
+      <div class="dungeon-banner" style="background:linear-gradient(180deg, #160d2e 0%, #2a1447 65%, #241933 65%, #120b1c 100%);">
+        <div>
+          <h2 class="pixel-subheading" style="color:#c084fc; font-size:11px;">🌌 Torre Infinita ∞ (Endgame Sem Fim)</h2>
+          <div class="history-sub">Andares infinitos! Sub-chefe a cada 5 andares e Chefe Lendário a cada 10 andares!</div>
+        </div>
+        <span class="muted-tag">∞ ANDARES</span>
+      </div>
+    `;
+    const infGrid = document.createElement('div');
+    infGrid.className = 'mob-cards-grid';
+    for (const fl of [1, 5, 10, 20]) {
+      const enemy = getDungeonStageEnemy('infinita', fl);
+      infGrid.appendChild(createMobCard(enemy, enemy.role, enemy.name));
+    }
+    infSection.appendChild(infGrid);
+    container.appendChild(infSection);
+
+    // Modo Royal Super Boss preview
+    const royalSection = document.createElement('section');
+    royalSection.className = 'pixel-card';
+    royalSection.innerHTML = `
+      <div class="dungeon-banner" style="background:linear-gradient(180deg, #2b0f1b 0%, #450a0a 65%, #241018 65%, #12070c 100%);">
+        <div>
+          <h2 class="pixel-subheading" style="color:#f87171; font-size:11px;">👑 Modo Royal — Super Boss do Palácio</h2>
+          <div class="history-sub">Enfrentado ao final do seu prazo de peso! Perca kg nas pesagens semanais para quebrar sua barreira.</div>
+        </div>
+        <span class="muted-tag">SUPER BOSS</span>
+      </div>
+    `;
+    const royalGrid = document.createElement('div');
+    royalGrid.className = 'mob-cards-grid';
+    royalGrid.appendChild(createMobCard(
+      { name: 'Dragão do Sedentarismo', sprite: 'hydra3', color: '#dc2626', isBoss: true, level: '∞', hp: 1500, atk: 45, def: 20, xp: 600, gold: 400 },
+      'SUPER BOSS ROYAL',
+      'Dragão do Sedentarismo'
+    ));
+    royalSection.appendChild(royalGrid);
+    container.appendChild(royalSection);
+
+    // Shop Items Gallery
+    const itemsGallery = document.getElementById('items-gallery');
+    const itemsCountTag = document.getElementById('items-count-tag');
+    if (itemsCountTag) itemsCountTag.textContent = `${SHOP_ITEMS.length} Itens 32-Bit`;
+    const slotLabels = { armor: 'ARMADURA', weapon: 'ARMA', amulet: 'AMULETO' };
+    for (const item of SHOP_ITEMS) {
+      const card = document.createElement('div');
+      card.className = 'mob-card';
+
+      const pill = document.createElement('span');
+      pill.className = 'mob-role-pill';
+      pill.textContent = slotLabels[item.slot] || 'ITEM';
+      card.appendChild(pill);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      canvas.className = 'pixel-sprite';
+      drawItemSprite(canvas, item);
+      card.appendChild(canvas);
+
+      const info = document.createElement('div');
+      info.innerHTML = `
+        <strong>${item.name}</strong>
+        <div class="history-sub">${item.desc}</div>
+        <div class="history-sub" style="color:#facc15;">Nv ${item.minLevel} • 🪙 ${item.price}</div>
+      `;
+      card.appendChild(info);
+      itemsGallery.appendChild(card);
+    }
+  </script>
+</body>
+</html>

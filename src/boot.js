@@ -1,0 +1,294 @@
+// Healthy Quest RPG — boot: código pessoal obrigatório, auto-save na nuvem, prévia de cosméticos,
+// contagem regressiva diária do Dragão do Sedentarismo e renome do chefe.
+import { loadState, getTodayKey } from './storage.js';
+import { calcPersonaPlan, HERO_TERRAINS, HERO_FRAMES, ACHIEVEMENTS, getHeroTier, SHOP_ITEMS } from './data.js';
+import { drawHeroSprite, drawTerrainScene, drawMobSprite } from './sprites.js';
+
+const KEY = 'fitquest_32bit_save_v2';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sanitize = (c) => String(c || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 36);
+const readLocal = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+const writeLocal = (o) => localStorage.setItem(KEY, JSON.stringify(o));
+const hasProgress = (s) => Boolean(s && (s.level > 1 || s.xp > 0 || s.waterTodayMl > 0 || s.persona?.active || (s.waterGoalDays || []).length > 0 || (s.ownedItems || []).length > 0 || (s.workouts || []).length > 0));
+let pendingPush = false;
+let dirty = false;
+
+async function cloudGet(code, ms = 5000) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(`/api/cloud-save?code=${encodeURIComponent(code)}`, { signal: ctl.signal, cache: 'no-store' });
+    if (r.status === 404) return { status: 'none' };
+    if (!r.ok) return { status: 'error' };
+    const d = await r.json();
+    return d.state ? { status: 'ok', state: d.state } : { status: 'none' };
+  } catch { return { status: 'error' }; } finally { clearTimeout(t); }
+}
+
+/* ---------- Código pessoal obrigatório ---------- */
+function askCode(local) {
+  return new Promise((resolve) => {
+    const ov = document.createElement('div');
+    ov.className = 'modal-overlay hq-gate';
+    ov.innerHTML = `<div class="pixel-card modal-box onboarding-box hq-gate-box">
+      <div class="modal-sparkle">☁️ SALVAMENTO NA NUVEM</div>
+      <div style="font-size:40px;margin:2px 0;">🔑</div>
+      <h2 class="pixel-heading" style="margin-bottom:8px;">Escolha seu código pessoal</h2>
+      <p class="helper-text" style="color:#f4f1ff;font-size:19px;">Ele guarda seu Herói, treinos, água e Modo Royal na nuvem <strong>automaticamente</strong> — você nunca perde progresso, nem trocando de celular. Anote o código!</p>
+      <input id="hq-code" class="pixel-input" maxlength="32" placeholder="ex: gabriel-2026" autocomplete="off" autocapitalize="off" />
+      <div id="hq-msg" class="history-sub" style="min-height:22px;color:#fde047;margin-bottom:8px;"></div>
+      <div id="hq-choice" class="hidden"></div>
+      <button id="hq-go" type="button" class="pixel-btn btn-primary full-width">🚀 ENTRAR NO JOGO</button>
+      <button id="hq-skip" type="button" class="mini-btn" style="margin-top:10px;width:100%;">Continuar sem nuvem agora (não recomendado)</button>
+    </div>`;
+    document.body.appendChild(ov);
+    const q = (s) => ov.querySelector(s);
+    const msg = (t) => { q('#hq-msg').textContent = t; };
+    const finish = (chosen, code) => {
+      writeLocal({ ...(chosen || {}), cloudCode: code, _savedAt: Date.now() });
+      pendingPush = true;
+      ov.remove();
+      resolve();
+    };
+    q('#hq-skip').addEventListener('click', () => { ov.remove(); resolve(); });
+    q('#hq-go').addEventListener('click', async () => {
+      const code = sanitize(q('#hq-code').value);
+      if (code.length < 4) { msg('Use pelo menos 4 letras ou números (sem espaços).'); return; }
+      q('#hq-go').disabled = true;
+      msg('Conectando à nuvem…');
+      const res = await cloudGet(code, 7000);
+      if (res.status === 'error') { msg('Sem conexão com a nuvem. Tente de novo.'); q('#hq-go').disabled = false; return; }
+      let chosen = local;
+      if (res.status === 'ok') {
+        const cloudHas = hasProgress(res.state), localHas = hasProgress(local);
+        if (cloudHas && localHas) {
+          q('#hq-go').classList.add('hidden');
+          q('#hq-skip').classList.add('hidden');
+          const box = q('#hq-choice');
+          box.classList.remove('hidden');
+          box.innerHTML = `<div class="history-sub" style="margin-bottom:6px;">Achamos um save nesse código. Qual manter?</div>
+            <div class="battle-controls">
+              <button type="button" class="pixel-btn btn-water" data-pick="cloud">☁️ NUVEM<br>Nv ${res.state.level || 1}</button>
+              <button type="button" class="pixel-btn btn-warning" data-pick="local">📱 ESTE APARELHO<br>Nv ${local.level || 1}</button>
+            </div>`;
+          box.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => finish(b.dataset.pick === 'cloud' ? res.state : local, code)));
+          msg('');
+          return;
+        }
+        if (cloudHas) chosen = res.state;
+      }
+      finish(chosen, code);
+    });
+  });
+}
+
+async function bootGate() {
+  const local = readLocal();
+  const code = sanitize(local?.cloudCode);
+  if (code.length >= 4) {
+    const res = await cloudGet(code);
+    if (res.status === 'ok') {
+      const cloudAt = res.state._savedAt || 0, localAt = local._savedAt || 0;
+      if (cloudAt > localAt) writeLocal({ ...res.state, cloudCode: code });
+      else if (localAt > cloudAt) pendingPush = true;
+    } else if (res.status === 'none') pendingPush = true;
+    return;
+  }
+  await askCode(local);
+}
+
+/* ---------- Auto-save na nuvem ---------- */
+function setPill() {
+  const t = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const a = document.getElementById('cloud-sync-status');
+  const b = document.getElementById('royal-cloud-pill');
+  if (a) a.textContent = `Nuvem ${t} ✅`;
+  if (b) b.textContent = `☁️ ${t} ✅`;
+}
+
+async function pushCloud(useBeacon = false) {
+  const s = readLocal();
+  const code = sanitize(s?.cloudCode);
+  if (!s || code.length < 4) return;
+  const body = JSON.stringify({ code, state: s });
+  dirty = false;
+  if (useBeacon && body.length < 60000 && navigator.sendBeacon) {
+    if (navigator.sendBeacon('/api/cloud-save', new Blob([body], { type: 'application/json' }))) return;
+  }
+  try {
+    const r = await fetch('/api/cloud-save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: body.length < 60000 });
+    if (r.ok) setPill(); else dirty = true;
+  } catch { dirty = true; }
+}
+
+function setupAutoSave() {
+  let timer = null;
+  window.addEventListener('hq-saved', () => {
+    dirty = true;
+    clearTimeout(timer);
+    timer = setTimeout(() => pushCloud(), 4000);
+  });
+  const flush = () => { if (dirty || pendingPush) { clearTimeout(timer); pendingPush = false; pushCloud(true); } };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  window.addEventListener('pagehide', flush);
+  window.addEventListener('online', () => pushCloud());
+  if (pendingPush) { pendingPush = false; pushCloud(); }
+}
+
+/* ---------- Renome do chefe ---------- */
+const RENAMES = [
+  [/DRAG[ÃA]O TRIC[ÉE]FALO ROYAL/g, 'DRAGÃO DO SEDENTARISMO'],
+  [/Drag[ãa]o Tric[ée]falo Royal/g, 'Dragão do Sedentarismo'],
+  [/Drag[ãa]o Royal/g, 'Dragão do Sedentarismo']
+];
+function fixNode(node) {
+  if (node.nodeType === 3) {
+    const before = node.nodeValue;
+    let after = before;
+    for (const [re, v] of RENAMES) after = after.replace(re, v);
+    if (after !== before) node.nodeValue = after;
+  } else if (node.nodeType === 1) {
+    const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) fixNode(n);
+  }
+}
+function setupBossRename() {
+  fixNode(document.body);
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      if (m.type === 'characterData') fixNode(m.target);
+      else m.addedNodes.forEach(fixNode);
+    }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+}
+
+/* ---------- Prévia de terrenos e molduras (inclusive bloqueados) ---------- */
+function openPreview() {
+  const s = loadState();
+  const tier = getHeroTier(s.level);
+  const armor = SHOP_ITEMS.find((i) => i.id === s.equipped?.armor);
+  const weapon = SHOP_ITEMS.find((i) => i.id === s.equipped?.weapon);
+  const heroOpts = { tierIndex: tier.spriteTier, custom: s.custom, armorColors: armor?.colors || null, weaponColors: weapon?.colors || null, hasAura: (s.streakWeeks || 0) >= 1 };
+  const ov = document.createElement('div');
+  ov.className = 'modal-overlay';
+  ov.innerHTML = `<div class="pixel-card modal-box hq-prev-box">
+    <div class="card-header"><span class="pixel-subheading">👁️ PRÉVIA DE COSMÉTICOS</span><button type="button" class="mini-btn" id="hq-prev-x">✖</button></div>
+    <p class="helper-text">Veja como ficam todos os terrenos e molduras, até os bloqueados. Desbloqueie pelas Conquistas na aba Mapa!</p>
+    <div class="pixel-label" style="margin:6px 0;">🌄 TERRENOS</div><div class="hq-prev-grid" id="hq-pt"></div>
+    <div class="pixel-label" style="margin:12px 0 6px;">🖼️ MOLDURAS</div><div class="hq-prev-grid" id="hq-pf"></div>
+  </div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove();
+  ov.querySelector('#hq-prev-x').addEventListener('click', close);
+  ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+
+  const makeCard = (kind, item) => {
+    const ach = ACHIEVEMENTS.find((a) => a.id === item.unlockAch);
+    const unlocked = !ach || ach.getVal(s) >= ach.target;
+    const card = document.createElement('div');
+    card.className = 'hq-prev-card';
+    const stage = document.createElement('div');
+    stage.className = `hq-prev-stage${kind === 'frame' ? ` frame-${item.id}` : ''}`;
+    const bg = document.createElement('canvas');
+    bg.width = 320; bg.height = 200; bg.className = 'hq-prev-bg pixel-sprite';
+    drawTerrainScene(bg, kind === 'terrain' ? item.id : (s.custom?.terrain || 'academia'));
+    const hero = document.createElement('canvas');
+    hero.width = 96; hero.height = 96; hero.className = 'hq-prev-hero pixel-sprite';
+    drawHeroSprite(hero, heroOpts);
+    stage.append(bg, hero);
+    if (kind === 'frame') {
+      const em = document.createElement('span');
+      em.className = 'hq-prev-emblem'; em.textContent = item.emblem || '🛡️';
+      stage.appendChild(em);
+    }
+    const info = document.createElement('div');
+    const cur = ach ? Math.min(ach.target, ach.getVal(s)) : 0;
+    info.innerHTML = `<strong>${unlocked ? '✅' : '🔒'} ${item.label}</strong>
+      <div class="history-sub" style="font-size:14px;">${unlocked ? 'Desbloqueado! Use em 🎨 Visual' : `${ach.icon} ${ach.title} (${cur}/${ach.target})`}</div>`;
+    card.append(stage, info);
+    return card;
+  };
+  const gt = ov.querySelector('#hq-pt'), gf = ov.querySelector('#hq-pf');
+  HERO_TERRAINS.forEach((t) => gt.appendChild(makeCard('terrain', t)));
+  HERO_FRAMES.forEach((f) => gf.appendChild(makeCard('frame', f)));
+}
+
+function setupPreviewButton() {
+  const box = document.querySelector('#heropanel-customize .custom-box');
+  if (!box || document.getElementById('hq-open-preview')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'hq-open-preview';
+  btn.className = 'pixel-btn btn-water full-width';
+  btn.style.marginBottom = '10px';
+  btn.textContent = '👁️ PRÉVIA DE TODOS OS TERRENOS E MOLDURAS';
+  btn.addEventListener('click', openPreview);
+  box.prepend(btn);
+}
+
+/* ---------- Animação diária da contagem regressiva ---------- */
+function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+async function showCountdown(prev, plan) {
+  const urgent = plan.daysLeft <= 7;
+  const ov = document.createElement('div');
+  ov.className = `hq-cd${urgent ? ' urgent' : ''}`;
+  ov.innerHTML = `<div class="hq-cd-flash"></div>
+    <canvas class="hq-cd-dragon pixel-sprite" width="192" height="192"></canvas>
+    <div class="hq-cd-label">O DRAGÃO DO SEDENTARISMO CHEGA EM</div>
+    <div class="hq-cd-num">${prev}</div>
+    <div class="hq-cd-unit">DIAS</div>
+    <div class="hq-cd-msg"></div>
+    <div class="hq-cd-tap">toque para continuar</div>`;
+  document.body.appendChild(ov);
+  drawMobSprite(ov.querySelector('canvas'), 'hydra3', urgent ? '#dc2626' : '#b91c1c', true);
+  const num = ov.querySelector('.hq-cd-num'), unit = ov.querySelector('.hq-cd-unit'), msg = ov.querySelector('.hq-cd-msg'), tap = ov.querySelector('.hq-cd-tap'), flash = ov.querySelector('.hq-cd-flash');
+  let closed = false, canClose = false;
+  const close = () => { if (closed || !canClose) return; closed = true; ov.classList.add('out'); setTimeout(() => ov.remove(), 450); };
+  ov.addEventListener('click', close);
+
+  await sleep(1200);
+  const steps = prev - plan.daysLeft;
+  const gap = steps > 6 ? 150 : 620;
+  for (let d = prev - 1; d >= plan.daysLeft; d--) {
+    num.textContent = d;
+    unit.textContent = d === 1 ? 'DIA' : 'DIAS';
+    restart(num, 'slam'); restart(ov, 'shake'); restart(flash, 'go');
+    if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(urgent ? [70, 40, 140] : 70);
+    await sleep(gap);
+  }
+  const n = plan.daysLeft;
+  if (n === 0) { num.textContent = '0'; msg.textContent = '💀 É HOJE! O Dragão do Sedentarismo chegou. Prepare-se para a batalha final!'; }
+  else if (n <= 3) msg.textContent = `🔥 Restam só ${n} dia(s)! Ele já ruge na sua porta. Treine e beba água hoje!`;
+  else if (n <= 7) msg.textContent = '⚠️ Última semana! Cada treino e cada gole d\'água enfraquecem a barreira dele.';
+  else msg.textContent = `Cada dia parado alimenta o dragão. Barreira dele: ${plan.bossBarrierPct}% • Sua meta: ${plan.progressPct}%. Não o deixe chegar!`;
+  msg.classList.add('show');
+  await sleep(1300);
+  canClose = true;
+  tap.classList.add('show');
+  await sleep(5000);
+  close();
+}
+
+function maybeCountdown() {
+  const s = loadState();
+  if (!s.onboardingDone) return;
+  const plan = calcPersonaPlan(s.persona);
+  if (!plan) return;
+  const today = getTodayKey();
+  let seen = null;
+  try { seen = JSON.parse(localStorage.getItem('hq_countdown') || 'null'); } catch { seen = null; }
+  if (seen?.date === today) return;
+  const prev = seen && typeof seen.daysLeft === 'number' && seen.daysLeft > plan.daysLeft ? seen.daysLeft : plan.daysLeft + 1;
+  localStorage.setItem('hq_countdown', JSON.stringify({ date: today, daysLeft: plan.daysLeft }));
+  showCountdown(prev, plan);
+}
+
+/* ---------- Início ---------- */
+await bootGate();
+await import('./app.js');
+setupAutoSave();
+setupBossRename();
+setupPreviewButton();
+maybeCountdown();

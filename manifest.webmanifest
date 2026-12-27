@@ -1,0 +1,44 @@
+{
+  "name": "Healthy Quest RPG",
+  "short_name": "HealthyQuest",
+  "description": "Evolua seu herói 32-bit treinando na vida real, vencendo masmorras, bebendo água e comendo bem!",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12101c",
+  "theme_color": "#1a162b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Widget Missões Diárias",
+      "short_name": "Missões",
+      "url": "./widget-missions.html",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Widget Modo Royal",
+      "short_name": "Royal",
+      "url": "./widget-royal.html",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Widget Treino Rápido",
+      "short_name": "Treino",
+      "url": "./widget-workout.html",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Widget Água",
+      "short_name": "Água",
+      "url": "./widget-water.html",
+      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+    }
+  ]
+}

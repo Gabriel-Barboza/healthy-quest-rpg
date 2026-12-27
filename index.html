@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a162b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Healthy Quest RPG — 32-Bit</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./extras.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top HUD -->
+    <header class="top-hud">
+      <div class="hud-left">
+        <span class="hud-title">HEALTHY QUEST</span>
+        <span id="hud-rank-badge" class="rank-pill">RANK E</span>
+      </div>
+      <div class="hud-right">
+        <span id="hud-energy" class="hud-chip energy" title="Energia de Batalha (recarrega treinando e bebendo água)">⚡ 3/12</span>
+        <span id="hud-streak" class="hud-chip" title="Sequência de semanas batendo a meta">🔥 0s</span>
+        <span id="hud-gold" class="hud-chip gold" title="Ouro para a Loja">🪙 0</span>
+        <button id="btn-install-pwa" class="hud-install hidden" title="Instalar app no celular">⬇ APP</button>
+      </div>
+    </header>
+
+    <!-- Live Morning Bonus Clock (< 12:30) -->
+    <div id="morning-clock-bar" class="morning-clock-bar">
+      <span id="live-clock-time">🕐 00:00</span>
+      <span id="live-clock-status">🌅 Bônus Manhã (&lt;12:30)</span>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <main id="main-content" class="main-content">
+      <!-- TAB 1: HERÓI -->
+      <section id="tab-hero" class="tab-panel active" aria-label="Herói">
+        <div class="pixel-card hero-stage">
+          <div class="hero-stage-header">
+            <div>
+              <div class="hero-name-row">
+                <h1 id="hero-name" class="pixel-heading">Herói</h1>
+                <button id="btn-edit-name" class="mini-btn" title="Mudar nome">✏️</button>
+              </div>
+              <div id="hero-class" class="hero-class-label">Novato da Academia</div>
+            </div>
+            <div class="level-box">
+              <span class="level-label">NV</span>
+              <span id="hero-level" class="level-num">1</span>
+            </div>
+          </div>
+
+          <div id="hero-royal-countdown" class="hero-royal-banner">
+            <span>👑 Modo Royal: Trace sua meta para começar!</span>
+            <button type="button" id="btn-hero-open-royal" class="mini-btn" style="color:#facc15;">ABRIR ↗</button>
+          </div>
+
+          <div id="hero-arena-preview" class="hero-arena-preview frame-padrao">
+            <canvas id="hero-bg-canvas" width="320" height="200" class="hero-bg-canvas pixel-sprite"></canvas>
+            <span id="hero-frame-emblem" class="hero-frame-emblem" aria-hidden="true">🛡️</span>
+            <canvas id="hero-canvas" width="128" height="128" class="hd-sprite pixel-sprite hero-idle hero-fg-sprite" style="cursor:pointer;" title="Toque para pular!"></canvas>
+            <div class="hero-buffs hero-fg-ui" id="hero-buffs"></div>
+          </div>
+
+          <!-- Quick Sub-tabs right below Hero (4 tabs including Evolução!) -->
+          <div class="hero-subtabs hero-subtabs-4" style="margin-top: 0; margin-bottom: 12px;">
+            <button type="button" class="subtab-btn active" data-heropanel="quests">📜 Missões</button>
+            <button type="button" class="subtab-btn" data-heropanel="customize">🎨 Visual</button>
+            <button type="button" class="subtab-btn" data-heropanel="shop">🛡️ Armaduras</button>
+            <button type="button" class="subtab-btn" data-heropanel="evolution">🧬 Evolução</button>
+          </div>
+
+          <!-- Subpanel: Hero Customization (including Achievement Cosmetics!) -->
+          <div id="heropanel-customize" class="hero-subpanel hidden" style="margin-bottom: 12px;">
+            <div class="custom-box">
+              <div class="custom-group">
+                <span class="pixel-label">Gênero do Herói:</span>
+                <div id="custom-genders" class="swatch-row"></div>
+              </div>
+              <div class="custom-group">
+                <span class="pixel-label">Tom de Pele:</span>
+                <div id="custom-skins" class="swatch-row"></div>
+              </div>
+              <div class="custom-group">
+                <span class="pixel-label">Cor do Cabelo:</span>
+                <div id="custom-hairs" class="swatch-row"></div>
+              </div>
+              <div class="custom-group">
+                <span class="pixel-label">Cor da Roupa / Capa:</span>
+                <div id="custom-outfits" class="swatch-row"></div>
+              </div>
+              <div class="custom-group">
+                <span class="pixel-label">🌄 Terreno (Desbloqueie nas Conquistas):</span>
+                <div id="custom-terrains" class="swatch-row"></div>
+              </div>
+              <div class="custom-group" style="margin-bottom: 0;">
+                <span class="pixel-label">🖼️ Moldura (Desbloqueie nas Conquistas):</span>
+                <div id="custom-frames" class="swatch-row"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subpanel: Hero Physical & Gear Evolution -->
+          <div id="heropanel-evolution" class="hero-subpanel hidden" style="margin-bottom: 12px;">
+            <div class="custom-box">
+              <div class="card-header" style="margin-bottom: 6px;">
+                <span class="pixel-subheading">🧬 EVOLUÇÃO DO HERÓI</span>
+                <span id="evo-tier-tag" class="muted-tag">Estágio 1/12</span>
+              </div>
+              <p class="helper-text">Veja como seu Herói começou no Nível 1, como está hoje e todas as 12 evoluções físicas/visuais até o Nível 60!</p>
+              <div id="evolution-compare" class="evo-compare-grid"></div>
+              <div class="pixel-label" style="margin: 10px 0 6px;">LINHA DO TEMPO DE EVOLUÇÃO (12 ESTÁGIOS):</div>
+              <div id="evolution-timeline" class="evo-timeline-grid"></div>
+            </div>
+          </div>
+
+          <!-- Subpanel: Balanced Armor, Weapon, Amulet & Infinite Forge Shop -->
+          <div id="heropanel-shop" class="hero-subpanel hidden" style="margin-bottom: 12px;">
+            <div class="card-header" style="margin-bottom: 6px;">
+              <span class="pixel-subheading">🛡️ LOJA & FORJA INFINITA ∞</span>
+              <span id="shop-gold-tag" class="muted-tag">🪙 0</span>
+            </div>
+            <p class="helper-text">28 equipamentos (Nv 1–42) + Forja Infinita (+1, +2... ∞). Itens fortes exigem Nível de treino para manter o jogo balanceado!</p>
+            <div id="shop-filters" class="filter-chips" style="margin-bottom: 8px;">
+              <button type="button" class="chip active" data-shopcat="all">Todos</button>
+              <button type="button" class="chip" data-shopcat="armor">🛡️ Armaduras</button>
+              <button type="button" class="chip" data-shopcat="weapon">⚔️ Armas</button>
+              <button type="button" class="chip" data-shopcat="amulet">🔮 Amuletos</button>
+              <button type="button" class="chip" data-shopcat="forge">🔥 Forja ∞</button>
+            </div>
+            <div id="shop-items-list" class="shop-list"></div>
+          </div>
+
+          <!-- Bars -->
+          <div class="bars-stack">
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>❤️ HP</span>
+                <span id="hero-hp-text">100 / 100</span>
+              </div>
+              <div class="pixel-bar hp-bar"><div id="hero-hp-fill" class="pixel-bar-fill" style="width: 100%"></div></div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>⭐ XP</span>
+                <span id="hero-xp-text">0 / 100</span>
+              </div>
+              <div class="pixel-bar xp-bar"><div id="hero-xp-fill" class="pixel-bar-fill" style="width: 0%"></div></div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>⚡ ENERGIA DE MASMORRA</span>
+                <span id="hero-energy-text">3 / 12</span>
+              </div>
+              <div class="pixel-bar energy-bar"><div id="hero-energy-fill" class="pixel-bar-fill" style="width: 25%"></div></div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>💧 ÁGUA HOJE</span>
+                <span id="hero-water-text">0 / 2000 ml</span>
+              </div>
+              <div class="pixel-bar water-bar"><div id="hero-water-fill" class="pixel-bar-fill" style="width: 0%"></div></div>
+            </div>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-box"><span class="stat-label">⚔️ FOR</span><span id="stat-str" class="stat-val">5</span></div>
+            <div class="stat-box"><span class="stat-label">🛡️ RES</span><span id="stat-end" class="stat-val">5</span></div>
+            <div class="stat-box"><span class="stat-label">💚 VIT</span><span id="stat-vit" class="stat-val">5</span></div>
+            <div class="stat-box"><span class="stat-label">⚡ AGI</span><span id="stat-agi" class="stat-val">5</span></div>
+          </div>
+
+          <div class="power-banner">
+            PODER: <strong id="hero-power">20</strong> • POÇÕES: <strong id="hero-potions">1</strong> 🧪 • BÔNUS STREAK: <strong id="hero-streak-bonus">+0%</strong>
+          </div>
+        </div>
+
+        <!-- Subpanel: Daily Quests -->
+        <div id="heropanel-quests" class="hero-subpanel">
+          <div class="pixel-card">
+            <div class="card-header">
+              <h2 class="pixel-subheading">📜 MISSÕES DIÁRIAS</h2>
+              <span id="weekly-progress-pill" class="muted-tag">Semana: 0/4</span>
+            </div>
+            <div id="daily-quests-list" class="quest-list"></div>
+          </div>
+          <div class="pixel-card tip-card">
+            <div class="tip-title">💬 DICA DO MESTRE 32-BIT</div>
+            <p id="daily-tip-text" class="tip-body"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TREINOS & CALENDÁRIO -->
+      <section id="tab-workouts" class="tab-panel" aria-label="Treinos e Calendário">
+        <div class="pixel-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading">🏋️ REGISTRAR TREINO</h2>
+            <span class="muted-tag">Ganha XP + ⚡</span>
+          </div>
+          <p class="helper-text">Treinar recarrega sua <strong>Energia ⚡</strong> para enfrentar masmorras, além de dar XP e atributos proporcionais ao tempo!</p>
+
+          <div id="workout-types-grid" class="workout-grid"></div>
+
+          <div class="duration-section">
+            <div class="duration-header">
+              <label for="duration-slider" class="pixel-label">⏱️ DURAÇÃO</label>
+              <span id="duration-display" class="duration-badge">30 min</span>
+            </div>
+            <div class="duration-presets" id="duration-presets">
+              <button type="button" class="preset-btn" data-min="15">15m</button>
+              <button type="button" class="preset-btn active" data-min="30">30m</button>
+              <button type="button" class="preset-btn" data-min="45">45m</button>
+              <button type="button" class="preset-btn" data-min="60">60m</button>
+              <button type="button" class="preset-btn" data-min="90">90m</button>
+            </div>
+            <input type="range" id="duration-slider" min="5" max="120" step="5" value="30" class="pixel-slider" />
+            <div class="duration-scale">
+              <span>5 min</span>
+              <span>15 min (+1⚡)</span>
+              <span>60 min (+4⚡ bônus)</span>
+              <span>120m</span>
+            </div>
+          </div>
+
+          <!-- Multi-Workout Combo Session Builder (2, 3, 4+ workouts!) -->
+          <div class="duration-section" style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <span class="pixel-label" style="color:#facc15;">🔥 MONTAR COMBO (2, 3+ TREINOS)</span>
+              <button type="button" id="btn-add-to-session" class="pixel-btn btn-warning" style="padding:6px 8px;">➕ ADICIONAR</button>
+            </div>
+            <div id="session-combo-list" class="session-combo-list">
+              <div class="history-sub">Quer combinar Musculação + HIIT + Alongamento? Escolha acima e toque em <strong>➕ ADICIONAR</strong>!</div>
+            </div>
+          </div>
+
+          <div id="workout-daily-lock" class="xp-preview-box hidden" style="border-color:#4ade80; background:#142b21;"></div>
+
+          <div id="workout-preview" class="xp-preview-box"></div>
+
+          <input type="text" id="workout-note" class="pixel-input" maxlength="60" placeholder="Nota opcional (ex: Peito e tríceps, corrida 5km...)" />
+
+          <button id="btn-complete-workout" class="pixel-btn btn-primary full-width">
+            ⚔️ CONCLUIR TREINO E GANHAR XP + ⚡!
+          </button>
+        </div>
+
+        <!-- Weekly Goal & Calendar Card -->
+        <div class="pixel-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading">📅 CALENDÁRIO & META SEMANAL</h2>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <button type="button" id="btn-cal-prev" class="mini-btn" title="Mês anterior">◀</button>
+              <span id="calendar-month-label" class="muted-tag">Mês</span>
+              <button type="button" id="btn-cal-next" class="mini-btn" title="Próximo mês">▶</button>
+            </div>
+          </div>
+          <div class="goal-adjust-row" style="margin-bottom: 10px;">
+            <label for="weekly-goal-select" class="pixel-label">Meta de treinos/semana:</label>
+            <select id="weekly-goal-select" class="pixel-select">
+              <option value="2">2 dias / semana</option>
+              <option value="3">3 dias / semana</option>
+              <option value="4" selected>4 dias / semana</option>
+              <option value="5">5 dias / semana</option>
+              <option value="6">6 dias / semana</option>
+              <option value="7">7 dias / semana</option>
+            </select>
+          </div>
+          <div id="weekly-goal-status" class="xp-preview-box" style="margin-bottom: 10px;"></div>
+          <div class="calendar-weekdays">
+            <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+          </div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+          <div class="calendar-legend">
+            <span>🟩 Treinou</span>
+            <span>🟦 Água</span>
+            <span>🟩🟦 Ambos</span>
+            <span>⭐ Hoje</span>
+          </div>
+        </div>
+
+        <!-- History -->
+        <div class="pixel-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading">📋 HISTÓRICO RECENTE</h2>
+            <span id="today-minutes-badge" class="muted-tag">Hoje: 0 min</span>
+          </div>
+          <div id="workout-history-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MAPA DO MUNDO (ESTILO POKÉMON) & MASMORRA -->
+      <section id="tab-battle" class="tab-panel" aria-label="Mapa e Masmorras">
+        <!-- VIEW 1: ALOLA-STYLE PIXEL ART ARCHIPELAGO MAP -->
+        <div id="overworld-view" class="pixel-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading">🗺️ ARQUIPÉLAGO ROYAL</h2>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <a href="./bestiario.html" class="muted-tag" style="text-decoration:none; color:#facc15;">📖 Bestiário</a>
+              <span id="battle-daily-pill" class="muted-tag">⚔️ 0/2 hoje</span>
+              <span id="battle-energy-pill" class="muted-tag">⚡ 2/4</span>
+            </div>
+          </div>
+
+          <!-- Royal Lock Gate (hero must start Modo Royal first!) -->
+          <div id="map-royal-gate" class="xp-preview-box hidden" style="border-color:#f87171; background:#2b141f;">
+            <div style="margin-bottom:8px;">👑 <strong>Trace seu objetivo no Modo Royal primeiro!</strong> Vincule seu Herói ao seu destino (peso, meta e prazo) para liberar as Ilhas do Arquipélago!</div>
+            <button type="button" id="btn-goto-royal" class="pixel-btn btn-danger full-width">👑 IR PARA O MODO ROYAL</button>
+          </div>
+
+          <p class="helper-text">Toque em uma ilha no mapa para batalhar (máximo <strong>2 fases por dia</strong> para manter sua jornada equilibrada)!</p>
+
+          <div class="overworld-map" id="overworld-map">
+            <canvas id="archipelago-canvas" width="320" height="240" class="overworld-svg pixel-sprite"></canvas>
+            <div id="overworld-pins" class="overworld-pins"></div>
+          </div>
+        </div>
+
+        <!-- ACHIEVEMENTS SECTION BELOW THE MAP -->
+        <div id="map-achievements-card" class="pixel-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading">🏆 CONQUISTAS & COSMÉTICOS</h2>
+            <span id="ach-count-tag" class="muted-tag">0 / 20</span>
+          </div>
+          <p class="helper-text">20 conquistas ligadas à rotina de 66 dias, água, receitas, combos e chefes — desbloqueiam <strong>Cenários Pixel-Art</strong> e <strong>Molduras Ornamentadas</strong>!</p>
+          <div id="achievements-list" class="ach-list"></div>
+        </div>
+
+        <!-- VIEW 2: INSIDE DUNGEON (REPLACES MAP WHEN ENTERING!) -->
+        <div id="dungeon-battle-view" class="pixel-card battle-arena-card hidden">
+          <div class="card-header">
+            <button type="button" id="btn-back-map" class="mini-btn">⬅ MAPA</button>
+            <h2 id="battle-dungeon-title" class="pixel-subheading">🐊 Pântano da Preguiça</h2>
+            <span id="battle-stage-label" class="muted-tag">FASE 1/20</span>
+          </div>
+
+          <div class="battle-stage" id="battle-stage">
+            <!-- LEFT SIDE: HERO -->
+            <div class="combatant hero-side">
+              <div class="combatant-name">
+                <span id="battle-hero-name">Herói</span>
+                <span id="battle-hero-lv" class="hero-lv-tag">Nv 1</span>
+              </div>
+              <div class="pixel-bar hp-bar"><div id="battle-hero-hp-fill" class="pixel-bar-fill" style="width: 100%"></div></div>
+              <div id="battle-hero-hp-text" class="mini-hp-text">100 / 100</div>
+              <div class="sprite-wrapper">
+                <canvas id="battle-hero-canvas" width="128" height="128" class="hd-sprite pixel-sprite battle-sprite"></canvas>
+                <div id="hero-float-layer" class="float-layer"></div>
+              </div>
+            </div>
+
+            <div class="vs-divider">VS</div>
+
+            <!-- RIGHT SIDE: ENEMY -->
+            <div class="combatant enemy-side">
+              <div class="combatant-name">
+                <span id="enemy-name">Slime #1</span>
+                <span id="enemy-level" class="enemy-lv">Nv 1</span>
+              </div>
+              <div class="pixel-bar enemy-hp-bar"><div id="enemy-hp-fill" class="pixel-bar-fill" style="width: 100%"></div></div>
+              <div id="enemy-hp-text" class="mini-hp-text">85 / 85</div>
+              <div class="sprite-wrapper">
+                <canvas id="enemy-canvas" width="128" height="128" class="hd-sprite pixel-sprite battle-sprite"></canvas>
+                <div id="enemy-float-layer" class="float-layer"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="battle-log" class="battle-log">Clique em ENTRAR NA FASE (1 ⚡) para começar o combate!</div>
+
+          <div class="battle-controls">
+            <button id="btn-start-stage" class="pixel-btn btn-primary full-span">⚡ ENTRAR NA FASE (1 ENERGIA)</button>
+            <button id="btn-attack" class="pixel-btn btn-danger" disabled>⚔️ ATACAR</button>
+            <button id="btn-special" class="pixel-btn btn-warning" disabled>💥 ESPECIAL (0/3)</button>
+            <button id="btn-heal" class="pixel-btn btn-water" disabled>🧪 POÇÃO (0)</button>
+            <button id="btn-next-stage" class="pixel-btn btn-secondary hidden">➡️ PRÓXIMA FASE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SAÚDE (ÁGUA + RECEITAS BRASILEIRAS) -->
+      <section id="tab-health" class="tab-panel" aria-label="Saúde">
+        <div class="pixel-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading">💧 CHECKLIST DE ÁGUA</h2>
+            <span id="water-goal-label" class="muted-tag">Meta: 2000 ml</span>
+          </div>
+
+          <!-- Big Clear Daily Water Progress Banner -->
+          <div id="water-status-banner" class="water-status-banner">
+            <div class="water-status-top">
+              <strong id="water-today-big">0 / 2000 ml (0%)</strong>
+              <span id="water-goal-badge" class="water-badge pending">Faltam 2000 ml</span>
+            </div>
+            <div class="pixel-bar water-bar" style="margin: 6px 0;">
+              <div id="health-water-fill" class="pixel-bar-fill" style="width: 0%"></div>
+            </div>
+            <div id="water-morning-hint" class="history-sub">🌅 Bônus Manhã (50% antes das 12:30): Faltam 1000 ml</div>
+            <div id="water-streak-hint" class="history-sub" style="color:#7dd3fc;">🔥 Sequência de água: 0 dia(s) seguidos</div>
+          </div>
+
+          <p class="helper-text">Bônus baseado na sua meta diária: <strong>25%</strong> (+8 XP), <strong>50%</strong> (+10 XP +1 🧪), <strong>75%</strong> (+12 XP +1 ⚡) e <strong>100%</strong> (+20 XP +1 🧪 +1 ⚡)!</p>
+
+          <!-- Big Animated Filling Water Glass -->
+          <div class="big-glass-wrap">
+            <div class="big-glass" id="big-water-glass" aria-label="Copo de água diário">
+              <div class="big-glass-fill" id="big-glass-fill" style="height: 0%">
+                <div class="big-glass-wave"></div>
+              </div>
+              <div class="big-glass-marks">
+                <span>100%</span>
+                <span>75%</span>
+                <span>50%</span>
+                <span>25%</span>
+              </div>
+              <div class="big-glass-center">
+                <strong id="big-glass-pct">0%</strong>
+                <span id="big-glass-ml">0 ml</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="water-presets-grid" id="water-presets-grid">
+            <button type="button" class="pixel-btn btn-water" data-water-add="100">+100 ml</button>
+            <button type="button" class="pixel-btn btn-water" data-water-add="200">+200 ml</button>
+            <button type="button" class="pixel-btn btn-water" data-water-add="250">+250 ml</button>
+            <button type="button" class="pixel-btn btn-primary" data-water-add="400">+400 ml</button>
+            <button type="button" class="pixel-btn btn-primary" data-water-add="500">+500 ml</button>
+            <button type="button" class="pixel-btn btn-primary" data-water-add="1000">+1 Litro</button>
+          </div>
+
+          <div class="custom-water-row">
+            <input type="number" id="custom-water-input" class="pixel-input compact" min="50" max="2000" step="50" value="300" placeholder="ml..." />
+            <button type="button" id="btn-custom-water-add" class="pixel-btn btn-water">+ ADICIONAR ML</button>
+            <button type="button" id="btn-custom-water-sub" class="pixel-btn btn-secondary">- TIRAR</button>
+          </div>
+
+          <div class="goal-adjust-row">
+            <label for="water-goal-select" class="pixel-label">Meta diária:</label>
+            <select id="water-goal-select" class="pixel-select">
+              <option value="1500">1.5 L (1500 ml)</option>
+              <option value="2000" selected>2.0 L (2000 ml)</option>
+              <option value="2500">2.5 L (2500 ml)</option>
+              <option value="3000">3.0 L (3000 ml)</option>
+              <option value="3500">3.5 L (3500 ml)</option>
+              <option value="4000">4.0 L (4000 ml)</option>
+              <option value="4500">4.5 L (4500 ml)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Brazilian Healthy Recipes + Infinite Generator -->
+        <div class="pixel-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading">🇧🇷 RECEITAS BRASILEIRAS FIT</h2>
+            <span class="muted-tag">+25 XP & +1⚡</span>
+          </div>
+          <p class="helper-text">Escolha o que você tem na geladeira (ou deixe aleatório) e clique no botão para montar uma receita brasileira fit nova na hora!</p>
+
+          <div class="goal-adjust-row" style="margin-bottom: 8px;">
+            <label for="recipe-protein-select" class="pixel-label">Tenho em casa:</label>
+            <select id="recipe-protein-select" class="pixel-select">
+              <option value="any">🎲 Qualquer proteína</option>
+              <option value="frango">🍗 Frango</option>
+              <option value="ovo">🥚 Ovo</option>
+              <option value="carne">🥩 Carne / Patinho</option>
+              <option value="peixe">🐟 Peixe / Atum</option>
+            </select>
+          </div>
+          <button id="btn-generate-recipe" class="pixel-btn btn-warning full-width" style="margin-bottom: 10px;">
+            🎲 GERAR NOVA RECEITA BRASILEIRA FIT!
+          </button>
+          <div id="generated-recipe-slot"></div>
+
+          <div id="recipe-filters" class="filter-chips">
+            <button class="chip active" data-cat="todas">Todas</button>
+            <button class="chip" data-cat="cafe">Café</button>
+            <button class="chip" data-cat="almoco">Almoço/Jantar</button>
+            <button class="chip" data-cat="lanche">Lanche/Pré</button>
+            <button class="chip" data-cat="proteica">Alta Proteína</button>
+          </div>
+          <div id="recipes-list" class="recipes-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MODO DESTINO (PERSONA) & NUVEM -->
+      <section id="tab-rank" class="tab-panel" aria-label="Modo Destino e Configurações">
+        <!-- Persona-style Weight Goal & Super Boss Mode -->
+        <div class="pixel-card persona-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading" style="color:#f87171;">👑 MODO ROYAL (DRAGÃO DO SEDENTARISMO)</h2>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <span id="royal-cloud-pill" class="muted-tag">☁️ Local</span>
+              <span id="persona-season-badge" class="muted-tag">Cap. 1</span>
+            </div>
+          </div>
+
+          <!-- Setup Form (shown when inactive or editing) -->
+          <div id="persona-setup-panel">
+            <p class="helper-text">Defina seu peso, altura, quantos kg quer perder e o prazo final. Calculamos uma <strong>meta semanal ponderada saudável para sedentários</strong> (OMS/CDC: início um pouco mais forte pela perda inicial de retenção + ritmo sustentável depois)!</p>
+            <div class="persona-form-grid">
+              <div>
+                <label class="pixel-label" for="p-weight">Peso atual (kg)</label>
+                <input type="number" id="p-weight" class="pixel-input" step="0.1" min="35" max="250" value="90" />
+              </div>
+              <div>
+                <label class="pixel-label" for="p-height">Altura (cm)</label>
+                <input type="number" id="p-height" class="pixel-input" min="120" max="230" value="175" />
+              </div>
+              <div>
+                <label class="pixel-label" for="p-loss">Quero perder (kg)</label>
+                <input type="number" id="p-loss" class="pixel-input" step="0.5" min="1" max="80" value="6" />
+              </div>
+              <div>
+                <label class="pixel-label" for="p-deadline">Data Final (Prazo)</label>
+                <input type="date" id="p-deadline" class="pixel-input" />
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label class="pixel-label" for="p-weighin-day">Dia oficial da pesagem (1x/semana)</label>
+                <select id="p-weighin-day" class="pixel-select">
+                  <option value="0">Domingo</option>
+                  <option value="1" selected>Segunda-feira</option>
+                  <option value="2">Terça-feira</option>
+                  <option value="3">Quarta-feira</option>
+                  <option value="4">Quinta-feira</option>
+                  <option value="5">Sexta-feira</option>
+                  <option value="6">Sábado</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" id="btn-start-persona" class="pixel-btn btn-danger full-width">🎭 INICIAR JORNADA DO PALÁCIO!</button>
+          </div>
+
+          <!-- Active Persona Dashboard -->
+          <div id="persona-active-panel" class="hidden">
+            <div class="persona-deadline-banner">
+              <div class="persona-days-num" id="persona-days-left">30 DIAS</div>
+              <div class="persona-days-sub" id="persona-deadline-sub">ATÉ O SUPER BOSS DO PALÁCIO</div>
+            </div>
+
+            <div id="persona-health-box" class="xp-preview-box" style="margin-bottom:10px;"></div>
+
+            <div class="bars-stack">
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>⚖️ PROGRESSO DE PESO</span>
+                  <span id="persona-weight-txt">90.0 → 84.0 kg</span>
+                </div>
+                <div class="pixel-bar xp-bar"><div id="persona-weight-fill" class="pixel-bar-fill" style="width:0%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-meta">
+                  <span>🛡️ BARREIRA DO SUPER BOSS</span>
+                  <span id="persona-barrier-txt">100% (Intacta)</span>
+                </div>
+                <div class="pixel-bar enemy-hp-bar"><div id="persona-barrier-fill" class="pixel-bar-fill" style="width:100%"></div></div>
+              </div>
+            </div>
+
+            <div class="power-banner" id="persona-stats-banner" style="margin-bottom:10px;">
+              IMC: 29.4 → 27.4 • Pontos de Destino: 0 ⭐
+            </div>
+
+            <!-- Weekly Weigh-in (1x per week on chosen official day!) -->
+            <div class="duration-section">
+              <div class="pixel-label" style="margin-bottom:4px;">⚖️ PESAGEM SEMANAL (Meta desta semana: <span id="persona-week-target">0.8 kg</span>)</div>
+              <div id="persona-weighin-schedule" class="history-sub" style="margin-bottom:6px; color:#fde047;">📅 Dia oficial: Segunda-feira</div>
+              <div class="custom-water-row" style="margin-bottom:0;">
+                <input type="number" id="p-weighin-input" class="pixel-input compact" step="0.1" min="35" max="250" placeholder="kg hoje" />
+                <button type="button" id="btn-log-weighin" class="pixel-btn btn-primary">⚖️ REGISTRAR PESO</button>
+              </div>
+            </div>
+
+            <!-- Super Boss Battle Area -->
+            <div class="persona-boss-box">
+              <div class="persona-boss-row">
+                <canvas id="persona-boss-canvas" width="96" height="96" class="pixel-sprite"></canvas>
+                <div style="flex:1;">
+                  <div class="pixel-subheading" style="color:#f87171;">🐉 DRAGÃO DO SEDENTARISMO</div>
+                  <div class="history-sub" id="persona-boss-desc">Perca peso nas pesagens semanais para quebrar a Barreira dele antes do dia final!</div>
+                  <div class="pixel-bar enemy-hp-bar" style="margin-top:6px;"><div id="persona-boss-hp-fill" class="pixel-bar-fill" style="width:100%"></div></div>
+                  <div class="mini-hp-text" id="persona-boss-hp-txt">HP: 1500 / 1500</div>
+                </div>
+              </div>
+              <div id="persona-boss-log" class="battle-log" style="margin-top:8px;">Treinos e água dão bônus de preparação, mas perder kg quebra o escudo do Super Boss!</div>
+              <div class="battle-controls">
+                <button type="button" id="btn-persona-attack" class="pixel-btn btn-danger full-span">⚔️ ENFRENTAR SUPER BOSS!</button>
+                <button type="button" id="btn-persona-extend" class="pixel-btn btn-secondary">⏳ +14 DIAS PRAZO</button>
+                <button type="button" id="btn-persona-newseason" class="pixel-btn btn-warning">🔄 NOVA TEMPORADA</button>
+              </div>
+            </div>
+
+            <div id="persona-weighins-list" class="history-list" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: CONFIGURAÇÕES (NUVEM, NOTIFICAÇÕES AUTOMÁTICAS, BACKUP) -->
+      <section id="tab-config" class="tab-panel" aria-label="Configurações">
+        <!-- Cloud Save (Vercel Blob) -->
+        <div class="pixel-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading">☁️ SALVAMENTO NA NUVEM (DEFINITIVO)</h2>
+            <span id="cloud-sync-status" class="muted-tag">Local</span>
+          </div>
+          <p class="helper-text">Crie um <strong>Código Pessoal</strong> (ex: <code>gabriel-fit-99</code>) para salvar seu progresso na nuvem da Vercel. Assim você nunca perde nada, mesmo trocando de celular!</p>
+          <input type="text" id="cloud-code-input" class="pixel-input" maxlength="32" placeholder="Seu código secreto (ex: gabriel-2026)" />
+          <div class="battle-controls">
+            <button type="button" id="btn-cloud-save" class="pixel-btn btn-primary">☁️ SALVAR NUVEM</button>
+            <button type="button" id="btn-cloud-load" class="pixel-btn btn-water">⬇ RESTAURAR NUVEM</button>
+          </div>
+        </div>
+
+        <!-- Android Notifications & Native Calendar Alarms (.ics) -->
+        <div class="pixel-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading">🔔 NOTIFICAÇÕES NO CELULAR</h2>
+            <span id="notif-status-tag" class="muted-tag">Inativo</span>
+          </div>
+          <p class="helper-text">No Android, ative as notificações do navegador E baixe o arquivo <strong>.ics</strong> para o Google Agenda — assim o celular toca mesmo com o app fechado!</p>
+
+          <div class="settings-stack">
+            <button id="btn-enable-notifs" class="pixel-btn btn-primary full-width">🔔 ATIVAR NOTIFICAÇÕES DO APP</button>
+
+            <div class="setting-row">
+              <label for="notif-water-interval">Lembrar água a cada:</label>
+              <select id="notif-water-interval" class="pixel-select">
+                <option value="0">Desligado</option>
+                <option value="30">30 minutos</option>
+                <option value="60" selected>1 hora</option>
+                <option value="90">1h 30min</option>
+                <option value="120">2 horas</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <label for="notif-workout-time">Horário do treino:</label>
+              <input type="time" id="notif-workout-time" class="pixel-input compact" value="18:00" />
+            </div>
+
+            <button id="btn-download-ics" class="pixel-btn btn-water full-width">📅 ADICIONAR ALARMES AO CELULAR (.ICS)</button>
+            <button id="btn-test-notif" class="pixel-btn btn-secondary full-width">📣 TESTAR NOTIFICAÇÃO AGORA</button>
+          </div>
+        </div>
+
+        <!-- Widgets & Tutorial Hub -->
+        <div class="pixel-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading">📱 WIDGETS & TUTORIAL</h2>
+            <span class="muted-tag">4 Widgets</span>
+          </div>
+          <p class="helper-text">Abra qualquer widget abaixo e toque em <strong>Adicionar à tela inicial</strong> no navegador do seu celular para fixar como atalho/widget!</p>
+          <div class="battle-controls" style="margin-bottom:8px;">
+            <a href="./widget-missions.html" class="pixel-btn btn-primary" style="text-decoration:none; text-align:center;">📜 MISSÕES</a>
+            <a href="./widget-royal.html" class="pixel-btn btn-danger" style="text-decoration:none; text-align:center;">👑 ROYAL</a>
+            <a href="./widget-workout.html" class="pixel-btn btn-warning" style="text-decoration:none; text-align:center;">🏋️ TREINO</a>
+            <a href="./widget-water.html" class="pixel-btn btn-water" style="text-decoration:none; text-align:center;">💧 ÁGUA</a>
+          </div>
+          <button type="button" id="btn-open-onboarding" class="pixel-btn btn-secondary full-width">📖 VER TUTORIAL DO JOGO NOVAMENTE</button>
+        </div>
+
+        <!-- Backup & Reset -->
+        <div class="pixel-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading">💾 SALVAMENTO LOCAL</h2>
+          </div>
+          <div class="backup-actions">
+            <button id="btn-export-save" class="pixel-btn btn-secondary">⬇ EXPORTAR SAVE</button>
+            <label class="pixel-btn btn-secondary file-btn">
+              ⬆ IMPORTAR SAVE
+              <input type="file" id="input-import-save" accept="application/json" hidden />
+            </label>
+            <button id="btn-reset-save" class="pixel-btn btn-danger">🗑️ ZERAR PROGRESSO</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation (6 Tabs: Royal right after Herói!) -->
+    <nav class="bottom-nav nav-6" aria-label="Navegação principal">
+      <button class="nav-btn active" data-tab="hero">
+        <span class="nav-icon">🛡️</span>
+        <span class="nav-label">Herói</span>
+      </button>
+      <button class="nav-btn" data-tab="rank">
+        <span class="nav-icon">👑</span>
+        <span class="nav-label">Royal</span>
+      </button>
+      <button class="nav-btn" data-tab="workouts">
+        <span class="nav-icon">🏋️</span>
+        <span class="nav-label">Treinos</span>
+      </button>
+      <button class="nav-btn" data-tab="battle">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-label">Mapa</span>
+      </button>
+      <button class="nav-btn" data-tab="health">
+        <span class="nav-icon">💧</span>
+        <span class="nav-label">Saúde</span>
+      </button>
+      <button class="nav-btn" data-tab="config">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Config</span>
+      </button>
+    </nav>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <div id="levelup-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="pixel-card modal-box">
+        <div class="modal-sparkle">✨ LEVEL UP 32-BIT! ✨</div>
+        <h2 id="levelup-title" class="pixel-heading">NÍVEL 2!</h2>
+        <p id="levelup-desc" class="helper-text"></p>
+        <button id="btn-close-levelup" class="pixel-btn btn-primary full-width">CONTINUAR AVENTURA!</button>
+      </div>
+    </div>
+
+    <!-- Onboarding / First-time Tutorial Modal -->
+    <div id="onboarding-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div class="pixel-card modal-box onboarding-box">
+        <div class="modal-sparkle" id="ob-step-tag">PASSO 1 DE 5</div>
+        <div id="ob-icon" style="font-size:44px; margin:4px 0;">🛡️</div>
+        <h2 id="ob-title" class="pixel-heading" style="margin-bottom:8px;">Bem-vindo ao Healthy Quest RPG!</h2>
+        <p id="ob-desc" class="helper-text" style="font-size:19px; color:#f4f1ff;"></p>
+        <div class="battle-controls" style="margin-top:12px;">
+          <button type="button" id="btn-ob-prev" class="pixel-btn btn-secondary">⬅ ANTERIOR</button>
+          <button type="button" id="btn-ob-next" class="pixel-btn btn-primary">PRÓXIMO ➡️</button>
+        </div>
+        <button type="button" id="btn-ob-skip" class="mini-btn" style="margin-top:10px; width:100%;">Pular Tutorial</button>
+      </div>
+    </div>
+
+    <!-- 3 Distinct Victory Modals (Mob / Boss / Super Boss Final Royal) -->
+    <div id="victory-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+      <div id="victory-box" class="pixel-card modal-box victory-mob">
+        <div id="victory-badge" class="modal-sparkle">⚔️ VITÓRIA! ⚔️</div>
+        <canvas id="victory-canvas" width="96" height="96" class="pixel-sprite" style="margin:6px auto; display:block;"></canvas>
+        <h2 id="victory-title" class="pixel-heading" style="margin-bottom:8px;">INIMIGO DERROTADO!</h2>
+        <p id="victory-desc" class="helper-text" style="color:#f4f1ff;"></p>
+        <div id="victory-loot" class="xp-preview-box" style="margin-bottom:12px;"></div>
+        <button type="button" id="btn-close-victory" class="pixel-btn btn-primary full-width">CONTINUAR!</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/boot.js"></script>
+</body>
+</html>
