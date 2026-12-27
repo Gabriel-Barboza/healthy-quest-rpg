@@ -24,6 +24,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
 
+    private val pullJs = "(function(){try{var raw=localStorage.getItem('fitquest_32bit_save_v2');if(raw&&window.AndroidBridge){window.AndroidBridge.syncStateJson(raw);}}catch(e){}})();"
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,11 +51,7 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
-                // Pull cloudCode if already saved in localStorage
-                view?.evaluateJavascript(
-                    "(function(){try{var s=JSON.parse(localStorage.getItem('fitquest_32bit_save_v2')||'{}');if(s.cloudCode&&window.AndroidBridge){window.AndroidBridge.setCloudCode(s.cloudCode);}}catch(e){}})();",
-                    null
-                )
+                view?.evaluateJavascript(pullJs, null)
             }
         }
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
@@ -77,6 +75,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        if (::webView.isInitialized) {
+            webView.evaluateJavascript(pullJs, null)
+        }
         refreshAllWidgets(applicationContext)
     }
 
@@ -112,6 +113,14 @@ class MainActivity : AppCompatActivity() {
             val clean = code.trim().lowercase().replace(Regex("[^a-z0-9_-]"), "").take(36)
             if (clean.length >= 4) {
                 CloudSync.saveCode(applicationContext, clean)
+                refreshAllWidgets(applicationContext)
+            }
+        }
+
+        @JavascriptInterface
+        fun syncStateJson(rawJson: String) {
+            if (rawJson.isNotBlank()) {
+                CloudSync.saveLocalStateFromWebView(applicationContext, rawJson)
                 refreshAllWidgets(applicationContext)
             }
         }

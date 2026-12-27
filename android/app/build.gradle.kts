@@ -11,8 +11,8 @@ android {
         applicationId = "com.healthyquest.rpg"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.15.0"
+        versionCode = 3
+        versionName = "1.16.0"
     }
 
     buildTypes {

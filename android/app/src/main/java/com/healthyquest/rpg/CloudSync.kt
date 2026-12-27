@@ -90,6 +90,15 @@ object CloudSync {
             .edit().putString(KEY_CACHE, state.toString()).apply()
     }
 
+    fun saveLocalStateFromWebView(context: Context, rawJson: String) {
+        try {
+            val st = JSONObject(rawJson)
+            saveCache(context, st)
+            val c = st.optString("cloudCode", "").trim().lowercase().replace(Regex("[^a-z0-9_-]"), "").take(36)
+            if (c.length >= 4) saveCode(context, c)
+        } catch (_: Exception) {}
+    }
+
     fun todayKey(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
     private fun dateKeyOffset(daysOffset: Int): String {
@@ -224,8 +233,8 @@ object CloudSync {
         }
     }
 
-    fun addWaterAndSync(context: Context, deltaMl: Int): JSONObject? {
-        val state = fetchState(context) ?: return null
+    fun addWaterAndSync(context: Context, deltaMl: Int): JSONObject {
+        val state = fetchState(context) ?: getCachedState(context) ?: JSONObject()
         val today = todayKey()
         resetDailyIfNeeded(state, today)
 
@@ -268,6 +277,7 @@ object CloudSync {
             state.put("dailyQuests", dq)
         }
 
+        saveCache(context, state)
         pushState(context, state)
         return state
     }
@@ -344,8 +354,8 @@ object CloudSync {
         return false
     }
 
-    fun logWorkoutSessionAndSync(context: Context): JSONObject? {
-        val state = fetchState(context) ?: return null
+    fun logWorkoutSessionAndSync(context: Context): JSONObject {
+        val state = fetchState(context) ?: getCachedState(context) ?: JSONObject()
         val today = todayKey()
         resetDailyIfNeeded(state, today)
         if (hasTrainedToday(state)) return state
@@ -411,6 +421,7 @@ object CloudSync {
         state.put("workouts", newList)
 
         clearDraftCombo(context)
+        saveCache(context, state)
         pushState(context, state)
         return state
     }

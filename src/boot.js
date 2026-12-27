@@ -292,10 +292,16 @@ const APK_DOWNLOAD_URL = 'https://github.com/Gabriel-Barboza/healthy-quest-rpg/r
 
 function syncAndroidBridge() {
   const s = readLocal();
-  const code = sanitize(s?.cloudCode);
-  if (code.length >= 4 && window.AndroidBridge && typeof window.AndroidBridge.setCloudCode === 'function') {
-    try { window.AndroidBridge.setCloudCode(code); } catch {}
-  }
+  if (!s || !window.AndroidBridge) return;
+  try {
+    if (typeof window.AndroidBridge.syncStateJson === 'function') {
+      window.AndroidBridge.syncStateJson(JSON.stringify(s));
+    }
+    const code = sanitize(s?.cloudCode);
+    if (code.length >= 4 && typeof window.AndroidBridge.setCloudCode === 'function') {
+      window.AndroidBridge.setCloudCode(code);
+    }
+  } catch {}
 }
 
 function setupInstallBanner() {

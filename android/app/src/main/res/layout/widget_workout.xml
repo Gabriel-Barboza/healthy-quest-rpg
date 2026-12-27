@@ -7,6 +7,7 @@
     android:background="@drawable/widget_bg"
     android:padding="10dp">
 
+    <!-- Cabeçalho 1:1 com widget-workout.html -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -20,15 +21,21 @@
             android:text="🏋️ TREINO &amp; COMBO"
             android:textColor="#FACC15"
             android:textSize="12sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:typeface="monospace" />
 
         <TextView
-            android:id="@+id/w_wrk_status"
+            android:id="@+id/w_wrk_open"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="1x/dia"
-            android:textColor="#94A3B8"
-            android:textSize="10sp" />
+            android:background="@drawable/widget_stat_box"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="Abrir App ↗"
+            android:textColor="#FACC15"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:typeface="monospace" />
     </LinearLayout>
 
     <!-- Seletor de tipo de treino -->
@@ -41,7 +48,7 @@
 
         <Button
             android:id="@+id/w_wrk_type_prev"
-            android:layout_width="38dp"
+            android:layout_width="36dp"
             android:layout_height="32dp"
             android:background="@drawable/widget_btn"
             android:text="◀"
@@ -52,17 +59,20 @@
         <TextView
             android:id="@+id/w_wrk_type_label"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="30dp"
             android:layout_weight="1"
             android:gravity="center"
+            android:layout_marginHorizontal="4dp"
+            android:background="@drawable/widget_stat_box"
             android:text="🏋️ Musculação"
             android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:typeface="monospace" />
 
         <Button
             android:id="@+id/w_wrk_type_next"
-            android:layout_width="38dp"
+            android:layout_width="36dp"
             android:layout_height="32dp"
             android:background="@drawable/widget_btn"
             android:text="▶"
@@ -81,51 +91,59 @@
 
         <Button
             android:id="@+id/w_wrk_min_dec"
-            android:layout_width="42dp"
-            android:layout_height="30dp"
+            android:layout_width="40dp"
+            android:layout_height="32dp"
             android:background="@drawable/widget_btn"
             android:text="-15"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:typeface="monospace"
             android:padding="0dp" />
 
         <TextView
             android:id="@+id/w_wrk_min_label"
-            android:layout_width="48dp"
-            android:layout_height="wrap_content"
+            android:layout_width="54dp"
+            android:layout_height="30dp"
             android:gravity="center"
-            android:text="30m"
-            android:textColor="#38BDF8"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:layout_marginHorizontal="3dp"
+            android:background="@drawable/widget_streak_box"
+            android:text="30 min"
+            android:textColor="#7DD3FC"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:typeface="monospace" />
 
         <Button
             android:id="@+id/w_wrk_min_inc"
-            android:layout_width="42dp"
-            android:layout_height="30dp"
+            android:layout_width="40dp"
+            android:layout_height="32dp"
             android:background="@drawable/widget_btn"
             android:text="+15"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:typeface="monospace"
             android:padding="0dp" />
 
         <Button
             android:id="@+id/w_wrk_add_combo"
             android:layout_width="0dp"
-            android:layout_height="30dp"
+            android:layout_height="32dp"
             android:layout_weight="1"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="5dp"
             android:background="@drawable/widget_btn_amber"
             android:text="➕ COMBO"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold"
+            android:typeface="monospace"
             android:padding="0dp" />
 
         <Button
             android:id="@+id/w_wrk_clear_combo"
-            android:layout_width="32dp"
-            android:layout_height="30dp"
+            android:layout_width="30dp"
+            android:layout_height="32dp"
             android:layout_marginStart="4dp"
             android:background="@drawable/widget_stat_box"
             android:text="✖"
@@ -134,34 +152,54 @@
             android:padding="0dp" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/w_wrk_combo_text"
+    <!-- Lista de combo + preview -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:text="Toque ➕ COMBO para somar 2+ treinos"
-        android:textColor="#FDE047"
-        android:textSize="10sp"
-        android:maxLines="2" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:layout_marginTop="5dp">
 
-    <TextView
-        android:id="@+id/w_wrk_preview"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="Ganho: +40 XP • +18 🪙 • +1 ⚡"
-        android:textColor="#CBD5E1"
-        android:textSize="11sp" />
+        <TextView
+            android:id="@+id/w_wrk_combo_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_stat_box"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:text="Sem combo (toque ➕ COMBO para 2+ treinos)"
+            android:textColor="#FDE047"
+            android:textSize="10sp"
+            android:typeface="monospace"
+            android:maxLines="2" />
+
+        <TextView
+            android:id="@+id/w_wrk_preview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/widget_stat_box"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:text="Ganho: +40 XP • +18 🪙 • +1 ⚡"
+            android:textColor="#E2E8F0"
+            android:textSize="10sp"
+            android:typeface="monospace" />
+    </LinearLayout>
 
     <Button
         android:id="@+id/w_wrk_submit"
         android:layout_width="match_parent"
-        android:layout_height="34dp"
-        android:layout_marginTop="6dp"
+        android:layout_height="36dp"
+        android:layout_marginTop="5dp"
         android:background="@drawable/widget_btn_green"
-        android:text="⚔️ REGISTRAR SESSÃO!"
+        android:text="⚔️ REGISTRAR SESSÃO DE HOJE!"
         android:textColor="#FFFFFF"
-        android:textSize="12sp"
+        android:textSize="11sp"
         android:textStyle="bold"
+        android:typeface="monospace"
         android:padding="0dp" />
+
+    <include layout="@layout/widget_nav_bar" />
 </LinearLayout>

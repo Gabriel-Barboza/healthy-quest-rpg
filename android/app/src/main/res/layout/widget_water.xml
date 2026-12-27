@@ -5,9 +5,9 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_bg"
-    android:padding="10dp"
-    android:gravity="center_horizontal">
+    android:padding="10dp">
 
+    <!-- Cabeçalho 1:1 com widget-water.html -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -18,85 +18,118 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="💧 ÁGUA DIÁRIA"
-            android:textColor="#38BDF8"
+            android:text="💧 WIDGET ÁGUA DIÁRIA"
+            android:textColor="#FACC15"
             android:textSize="12sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:typeface="monospace" />
+
+        <TextView
+            android:id="@+id/w_water_open"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_stat_box"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="Abrir App ↗"
+            android:textColor="#FACC15"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:typeface="monospace" />
+    </LinearLayout>
+
+    <!-- Streak centralizado com borda ciano -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginTop="6dp">
 
         <TextView
             android:id="@+id/w_water_streak"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/widget_stat_box"
-            android:paddingHorizontal="6dp"
-            android:paddingVertical="2dp"
-            android:text="🔥 0 dias"
-            android:textColor="#7DD3FC"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            android:background="@drawable/widget_streak_box"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="4dp"
+            android:text="🔥 Streak de Água: 0 dias seguidos"
+            android:textColor="#E0F2FE"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:typeface="monospace" />
     </LinearLayout>
 
+    <!-- Copo grande preenchendo o espaço central -->
     <ImageView
         android:id="@+id/w_water_glass"
-        android:layout_width="96dp"
-        android:layout_height="100dp"
-        android:layout_marginTop="4dp"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginVertical="6dp"
         android:scaleType="fitCenter"
         android:contentDescription="Copo de água" />
 
-    <TextView
-        android:id="@+id/w_water_msg"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:layout_marginTop="2dp"
-        android:text="Meta: 2000 ml"
-        android:textColor="#CBD5E1"
-        android:textSize="11sp" />
-
+    <!-- 3 botões 3D pixel-art -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="6dp">
+        android:orientation="horizontal">
 
         <Button
             android:id="@+id/w_btn_200"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="36dp"
             android:layout_weight="1"
-            android:layout_marginEnd="4dp"
+            android:layout_marginEnd="5dp"
             android:background="@drawable/widget_btn"
-            android:text="+200ml"
+            android:text="+200 ml"
             android:textColor="#FFFFFF"
             android:textSize="11sp"
             android:textStyle="bold"
+            android:typeface="monospace"
             android:padding="0dp" />
 
         <Button
             android:id="@+id/w_btn_400"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="36dp"
             android:layout_weight="1"
-            android:layout_marginHorizontal="2dp"
+            android:layout_marginHorizontal="2.5dp"
             android:background="@drawable/widget_btn_green"
-            android:text="+400ml"
+            android:text="+400 ml"
             android:textColor="#FFFFFF"
             android:textSize="11sp"
             android:textStyle="bold"
+            android:typeface="monospace"
             android:padding="0dp" />
 
         <Button
             android:id="@+id/w_btn_500"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="36dp"
             android:layout_weight="1"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="5dp"
             android:background="@drawable/widget_btn_green"
-            android:text="+500ml"
+            android:text="+500 ml"
             android:textColor="#FFFFFF"
             android:textSize="11sp"
             android:textStyle="bold"
+            android:typeface="monospace"
             android:padding="0dp" />
     </LinearLayout>
+
+    <!-- Status da meta -->
+    <TextView
+        android:id="@+id/w_water_msg"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginTop="5dp"
+        android:text="Faltam 2000 ml para a meta (2000 ml)"
+        android:textColor="#CBD5E1"
+        android:textSize="11sp"
+        android:typeface="monospace" />
+
+    <!-- Barra inferior de 6 abas -->
+    <include layout="@layout/widget_nav_bar" />
 </LinearLayout>
