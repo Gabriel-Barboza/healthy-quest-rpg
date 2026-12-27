@@ -3,35 +3,112 @@
     android:id="@+id/w_mis_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:background="@drawable/widget_bg"
+    android:padding="10dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="📜 MISSÕES DIÁRIAS — HEALTHY QUEST"
-        android:textColor="#facc15"
-        android:textSize="10sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/w_mis_hero"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="🛡️ Herói • Nv 1 • ⚡2/4"
-        android:textColor="#ffffff"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
-    <TextView
-        android:id="@+id/w_mis_list"
+        <ImageView
+            android:id="@+id/w_mis_hero_img"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Herói" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="10dp">
+
+            <TextView
+                android:id="@+id/w_mis_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Herói (RANK E)"
+                android:textColor="#FACC15"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:maxLines="1" />
+
+            <TextView
+                android:id="@+id/w_mis_meta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Nv 1 • ⚡ 2/4 • 🔥 0s"
+                android:textColor="#E2E8F0"
+                android:textSize="11sp"
+                android:layout_marginTop="2dp" />
+
+            <TextView
+                android:id="@+id/w_mis_royal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="👑 Modo Royal inativo"
+                android:textColor="#FEF08A"
+                android:textSize="11sp"
+                android:layout_marginTop="3dp"
+                android:maxLines="2" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:lineSpacingExtra="4dp"
-        android:text="⬜ Treino do dia   ⬜ Meta de água\n⬜ Receita BR fit   ⬜ Fase no Mapa"
-        android:textColor="#e2e8f0"
-        android:textSize="13sp" />
+        android:orientation="vertical"
+        android:layout_marginTop="8dp">
+
+        <TextView
+            android:id="@+id/w_mis_q1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_stat_box"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:text="⬜ Treino do dia (+20 XP)"
+            android:textColor="#F4F1FF"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/w_mis_q2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_stat_box"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:layout_marginTop="4dp"
+            android:text="⬜ Meta de água (+25 XP)"
+            android:textColor="#F4F1FF"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/w_mis_q3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_stat_box"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:layout_marginTop="4dp"
+            android:text="⬜ Receita BR fit (+15 XP)"
+            android:textColor="#F4F1FF"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/w_mis_q4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_stat_box"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:layout_marginTop="4dp"
+            android:text="⬜ Fase no Mapa (+15 XP)"
+            android:textColor="#F4F1FF"
+            android:textSize="11sp" />
+    </LinearLayout>
 </LinearLayout>

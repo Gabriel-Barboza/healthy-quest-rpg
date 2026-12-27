@@ -114,7 +114,7 @@
                 <span class="pixel-subheading">🧬 EVOLUÇÃO DO HERÓI</span>
                 <span id="evo-tier-tag" class="muted-tag">Estágio 1/12</span>
               </div>
-              <p class="helper-text">Veja como seu Herói começou no Nível 1, como está hoje e todas as 12 evoluções físicas/visuais até o Nível 60!</p>
+              <p class="helper-text">12 estágios de evolução visual (Nv 1 → 60).</p>
               <div id="evolution-compare" class="evo-compare-grid"></div>
               <div class="pixel-label" style="margin: 10px 0 6px;">LINHA DO TEMPO DE EVOLUÇÃO (12 ESTÁGIOS):</div>
               <div id="evolution-timeline" class="evo-timeline-grid"></div>
@@ -127,7 +127,7 @@
               <span class="pixel-subheading">🛡️ LOJA & FORJA INFINITA ∞</span>
               <span id="shop-gold-tag" class="muted-tag">🪙 0</span>
             </div>
-            <p class="helper-text">28 equipamentos (Nv 1–42) + Forja Infinita (+1, +2... ∞). Itens fortes exigem Nível de treino para manter o jogo balanceado!</p>
+            <p class="helper-text">28 itens (Nv 1–42) + Forja ∞.</p>
             <div id="shop-filters" class="filter-chips" style="margin-bottom: 8px;">
               <button type="button" class="chip active" data-shopcat="all">Todos</button>
               <button type="button" class="chip" data-shopcat="armor">🛡️ Armaduras</button>
@@ -209,8 +209,6 @@
             <h2 class="pixel-subheading">🏋️ REGISTRAR TREINO</h2>
             <span class="muted-tag">Ganha XP + ⚡</span>
           </div>
-          <p class="helper-text">Treinar recarrega sua <strong>Energia ⚡</strong> para enfrentar masmorras, além de dar XP e atributos proporcionais ao tempo!</p>
-
           <div id="workout-types-grid" class="workout-grid"></div>
 
           <div class="duration-section">
@@ -241,7 +239,7 @@
               <button type="button" id="btn-add-to-session" class="pixel-btn btn-warning" style="padding:6px 8px;">➕ ADICIONAR</button>
             </div>
             <div id="session-combo-list" class="session-combo-list">
-              <div class="history-sub">Quer combinar Musculação + HIIT + Alongamento? Escolha acima e toque em <strong>➕ ADICIONAR</strong>!</div>
+              <div class="history-sub">Toque em <strong>➕ ADICIONAR</strong> para combinar 2+ treinos.</div>
             </div>
           </div>
 
@@ -313,13 +311,12 @@
             </div>
           </div>
 
-          <!-- Royal Lock Gate (hero must start Modo Royal first!) -->
           <div id="map-royal-gate" class="xp-preview-box hidden" style="border-color:#f87171; background:#2b141f;">
-            <div style="margin-bottom:8px;">👑 <strong>Trace seu objetivo no Modo Royal primeiro!</strong> Vincule seu Herói ao seu destino (peso, meta e prazo) para liberar as Ilhas do Arquipélago!</div>
+            <div style="margin-bottom:8px;">👑 <strong>Inicie o Modo Royal primeiro</strong> para liberar o Arquipélago!</div>
             <button type="button" id="btn-goto-royal" class="pixel-btn btn-danger full-width">👑 IR PARA O MODO ROYAL</button>
           </div>
 
-          <p class="helper-text">Toque em uma ilha no mapa para batalhar (máximo <strong>2 fases por dia</strong> para manter sua jornada equilibrada)!</p>
+          <p class="helper-text">Toque em uma ilha para batalhar (até 2 fases/dia).</p>
 
           <div class="overworld-map" id="overworld-map">
             <canvas id="archipelago-canvas" width="320" height="240" class="overworld-svg pixel-sprite"></canvas>
@@ -333,7 +330,7 @@
             <h2 class="pixel-subheading">🏆 CONQUISTAS & COSMÉTICOS</h2>
             <span id="ach-count-tag" class="muted-tag">0 / 20</span>
           </div>
-          <p class="helper-text">20 conquistas ligadas à rotina de 66 dias, água, receitas, combos e chefes — desbloqueiam <strong>Cenários Pixel-Art</strong> e <strong>Molduras Ornamentadas</strong>!</p>
+          <p class="helper-text">Complete conquistas para liberar Cenários e Molduras.</p>
           <div id="achievements-list" class="ach-list"></div>
         </div>
 
@@ -410,7 +407,7 @@
             <div id="water-streak-hint" class="history-sub" style="color:#7dd3fc;">🔥 Sequência de água: 0 dia(s) seguidos</div>
           </div>
 
-          <p class="helper-text">Bônus baseado na sua meta diária: <strong>25%</strong> (+8 XP), <strong>50%</strong> (+10 XP +1 🧪), <strong>75%</strong> (+12 XP +1 ⚡) e <strong>100%</strong> (+20 XP +1 🧪 +1 ⚡)!</p>
+          <p class="helper-text">Marcos: 25% • 50% (+🧪) • 75% (+⚡) • 100% (+🧪⚡)</p>
 
           <!-- Big Animated Filling Water Glass -->
           <div class="big-glass-wrap">
@@ -466,8 +463,6 @@
             <h2 class="pixel-subheading">🇧🇷 RECEITAS BRASILEIRAS FIT</h2>
             <span class="muted-tag">+25 XP & +1⚡</span>
           </div>
-          <p class="helper-text">Escolha o que você tem na geladeira (ou deixe aleatório) e clique no botão para montar uma receita brasileira fit nova na hora!</p>
-
           <div class="goal-adjust-row" style="margin-bottom: 8px;">
             <label for="recipe-protein-select" class="pixel-label">Tenho em casa:</label>
             <select id="recipe-protein-select" class="pixel-select">
@@ -508,7 +503,7 @@
 
           <!-- Setup Form (shown when inactive or editing) -->
           <div id="persona-setup-panel">
-            <p class="helper-text">Defina seu peso, altura, quantos kg quer perder e o prazo final. Calculamos uma <strong>meta semanal ponderada saudável para sedentários</strong> (OMS/CDC: início um pouco mais forte pela perda inicial de retenção + ritmo sustentável depois)!</p>
+            <p class="helper-text">Defina sua meta de peso e prazo para enfrentar o Dragão do Sedentarismo.</p>
             <div class="persona-form-grid">
               <div>
                 <label class="pixel-label" for="p-weight">Peso atual (kg)</label>
@@ -588,12 +583,12 @@
                 <canvas id="persona-boss-canvas" width="96" height="96" class="pixel-sprite"></canvas>
                 <div style="flex:1;">
                   <div class="pixel-subheading" style="color:#f87171;">🐉 DRAGÃO DO SEDENTARISMO</div>
-                  <div class="history-sub" id="persona-boss-desc">Perca peso nas pesagens semanais para quebrar a Barreira dele antes do dia final!</div>
+                  <div class="history-sub" id="persona-boss-desc">Perca peso toda semana para quebrar a barreira!</div>
                   <div class="pixel-bar enemy-hp-bar" style="margin-top:6px;"><div id="persona-boss-hp-fill" class="pixel-bar-fill" style="width:100%"></div></div>
                   <div class="mini-hp-text" id="persona-boss-hp-txt">HP: 1500 / 1500</div>
                 </div>
               </div>
-              <div id="persona-boss-log" class="battle-log" style="margin-top:8px;">Treinos e água dão bônus de preparação, mas perder kg quebra o escudo do Super Boss!</div>
+              <div id="persona-boss-log" class="battle-log" style="margin-top:8px;">Treinos/água fortalecem você; perder peso quebra o escudo.</div>
               <div class="battle-controls">
                 <button type="button" id="btn-persona-attack" class="pixel-btn btn-danger full-span">⚔️ ENFRENTAR SUPER BOSS!</button>
                 <button type="button" id="btn-persona-extend" class="pixel-btn btn-secondary">⏳ +14 DIAS PRAZO</button>
@@ -614,7 +609,7 @@
             <h2 class="pixel-subheading">☁️ SALVAMENTO NA NUVEM (DEFINITIVO)</h2>
             <span id="cloud-sync-status" class="muted-tag">Local</span>
           </div>
-          <p class="helper-text">Crie um <strong>Código Pessoal</strong> (ex: <code>gabriel-fit-99</code>) para salvar seu progresso na nuvem da Vercel. Assim você nunca perde nada, mesmo trocando de celular!</p>
+          <p class="helper-text">Código pessoal para salvar automaticamente na nuvem.</p>
           <input type="text" id="cloud-code-input" class="pixel-input" maxlength="32" placeholder="Seu código secreto (ex: gabriel-2026)" />
           <div class="battle-controls">
             <button type="button" id="btn-cloud-save" class="pixel-btn btn-primary">☁️ SALVAR NUVEM</button>
@@ -628,7 +623,7 @@
             <h2 class="pixel-subheading">🔔 NOTIFICAÇÕES NO CELULAR</h2>
             <span id="notif-status-tag" class="muted-tag">Inativo</span>
           </div>
-          <p class="helper-text">No Android, ative as notificações do navegador E baixe o arquivo <strong>.ics</strong> para o Google Agenda — assim o celular toca mesmo com o app fechado!</p>
+          <p class="helper-text">Lembretes de água e treino no celular.</p>
 
           <div class="settings-stack">
             <button id="btn-enable-notifs" class="pixel-btn btn-primary full-width">🔔 ATIVAR NOTIFICAÇÕES DO APP</button>
@@ -660,7 +655,6 @@
             <h2 class="pixel-subheading">🎵 MÚSICA & SONS 32-BIT</h2>
             <span class="muted-tag">Chiptune</span>
           </div>
-          <p class="helper-text">Música retrô de exploração/batalha + sons dos ataques, dano recebido e rugidos dos mobs!</p>
           <div class="battle-controls">
             <button type="button" id="btn-toggle-music" class="pixel-btn btn-primary">🎵 MÚSICA: LIGADA</button>
             <button type="button" id="btn-toggle-sfx" class="pixel-btn btn-water">🔊 SONS: LIGADOS</button>
@@ -673,7 +667,7 @@
             <h2 class="pixel-subheading">📱 APP ANDROID (.APK) & WIDGETS</h2>
             <span class="muted-tag">4 Widgets</span>
           </div>
-          <p class="helper-text">No Android, baixe o <strong>APK oficial</strong> para ter os 4 widgets vivos na tela inicial e notificações nativas! No iPhone, use <strong>Compartilhar ⬆️ → Tela de Início</strong>.</p>
+          <p class="helper-text">Android: baixe o APK (4 widgets nativos). iPhone: Compartilhar ⬆️ → Tela de Início.</p>
           <a href="https://github.com/Gabriel-Barboza/healthy-quest-rpg/releases/latest/download/HealthyQuestRPG.apk" class="pixel-btn btn-primary full-width" style="display:block; text-decoration:none; text-align:center; margin-bottom:8px;">⬇ BAIXAR APP ANDROID (.APK)</a>
           <div class="battle-controls" style="margin-bottom:8px;">
             <a href="./widget-missions.html" class="pixel-btn btn-primary" style="text-decoration:none; text-align:center;">📜 MISSÕES</a>

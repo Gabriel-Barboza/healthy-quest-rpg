@@ -3,44 +3,171 @@
     android:id="@+id/w_royal_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg_royal"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:background="@drawable/widget_bg_royal"
+    android:padding="10dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="👑 MODO ROYAL — DRAGÃO DO SEDENTARISMO"
-        android:textColor="#fca5a5"
-        android:textSize="10sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/w_royal_days"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="🐉 FALTAM 66 DIAS"
-        android:textColor="#fef08a"
-        android:textSize="17sp"
-        android:textStyle="bold" />
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="@drawable/widget_royal_banner"
+        android:paddingVertical="6dp"
+        android:paddingHorizontal="8dp">
+
+        <TextView
+            android:id="@+id/w_royal_days"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🐉 FALTAM -- DIAS"
+            android:textColor="#FEF08A"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/w_royal_sub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ATÉ O DRAGÃO DO SEDENTARISMO"
+            android:textColor="#FCA5A5"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/widget_stat_box"
+            android:paddingVertical="6dp"
+            android:layout_marginEnd="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="INÍCIO"
+                android:textColor="#94A3B8"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_royal_start"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="--"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/widget_stat_box"
+            android:paddingVertical="6dp"
+            android:layout_marginHorizontal="2dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ATUAL"
+                android:textColor="#94A3B8"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_royal_cur"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="--"
+                android:textColor="#FACC15"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/widget_stat_box"
+            android:paddingVertical="6dp"
+            android:layout_marginStart="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="OBJETIVO"
+                android:textColor="#94A3B8"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_royal_goal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="--"
+                android:textColor="#4ADE80"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="⚖️ Progresso"
+            android:textColor="#E2E8F0"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/w_royal_pct"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0%"
+            android:textColor="#FACC15"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <ProgressBar
         android:id="@+id/w_royal_prog"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="10dp"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="3dp"
         android:max="100"
         android:progress="0"
-        android:progressTint="#facc15" />
+        android:progressTint="#FACC15"
+        android:progressBackgroundTint="#334155" />
 
     <TextView
-        android:id="@+id/w_royal_weights"
+        android:id="@+id/w_royal_meta"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:text="Abra o app para sincronizar"
-        android:textColor="#f4f1ff"
-        android:textSize="12sp" />
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:text="Meta semana: -- kg • Barreira: 100%"
+        android:textColor="#CBD5E1"
+        android:textSize="11sp" />
 </LinearLayout>

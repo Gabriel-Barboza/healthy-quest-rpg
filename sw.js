@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v14-audio-apk';
+const CACHE_NAME = 'healthyquest-v15-widgets-clean';
 const ASSETS = [
   './',
   './index.html',

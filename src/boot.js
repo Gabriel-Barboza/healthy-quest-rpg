@@ -35,7 +35,7 @@ function askCode(local) {
       <div class="modal-sparkle">☁️ SALVAMENTO NA NUVEM</div>
       <div style="font-size:40px;margin:2px 0;">🔑</div>
       <h2 class="pixel-heading" style="margin-bottom:8px;">Escolha seu código pessoal</h2>
-      <p class="helper-text" style="color:#f4f1ff;font-size:19px;">Ele guarda seu Herói, treinos, água e Modo Royal na nuvem <strong>automaticamente</strong> — você nunca perde progresso, nem trocando de celular. Anote o código!</p>
+      <p class="helper-text" style="color:#f4f1ff;font-size:19px;">Salva seu progresso automaticamente na nuvem. Anote seu código!</p>
       <input id="hq-code" class="pixel-input" maxlength="32" placeholder="ex: gabriel-2026" autocomplete="off" autocapitalize="off" />
       <div id="hq-msg" class="history-sub" style="min-height:22px;color:#fde047;margin-bottom:8px;"></div>
       <div id="hq-choice" class="hidden"></div>
@@ -175,7 +175,7 @@ function openPreview() {
   ov.className = 'modal-overlay';
   ov.innerHTML = `<div class="pixel-card modal-box hq-prev-box">
     <div class="card-header"><span class="pixel-subheading">👁️ PRÉVIA DE COSMÉTICOS</span><button type="button" class="mini-btn" id="hq-prev-x">✖</button></div>
-    <p class="helper-text">Veja como ficam todos os terrenos e molduras, até os bloqueados. Desbloqueie pelas Conquistas na aba Mapa!</p>
+    <p class="helper-text">Prévia de todos os cenários e molduras (inclusive bloqueados).</p>
     <div class="pixel-label" style="margin:6px 0;">🌄 TERRENOS</div><div class="hq-prev-grid" id="hq-pt"></div>
     <div class="pixel-label" style="margin:12px 0 6px;">🖼️ MOLDURAS</div><div class="hq-prev-grid" id="hq-pf"></div>
   </div>`;
@@ -265,7 +265,7 @@ async function showCountdown(prev, plan) {
   if (n === 0) { num.textContent = '0'; msg.textContent = '💀 É HOJE! O Dragão do Sedentarismo chegou. Prepare-se para a batalha final!'; }
   else if (n <= 3) msg.textContent = `🔥 Restam só ${n} dia(s)! Ele já ruge na sua porta. Treine e beba água hoje!`;
   else if (n <= 7) msg.textContent = '⚠️ Última semana! Cada treino e cada gole d\'água enfraquecem a barreira dele.';
-  else msg.textContent = `Cada dia parado alimenta o dragão. Barreira dele: ${plan.bossBarrierPct}% • Sua meta: ${plan.progressPct}%. Não o deixe chegar!`;
+  else msg.textContent = `Barreira do dragão: ${plan.bossBarrierPct}% • Sua meta: ${plan.progressPct}%.`;
   msg.classList.add('show');
   await sleep(1300);
   canClose = true;
