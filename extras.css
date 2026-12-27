@@ -54,3 +54,15 @@
   .tab-panel.active, .hero-subpanel:not(.hidden), .modal-overlay:not(.hidden) .modal-box { animation: none; }
   .hq-cd.shake, .hq-cd-num.slam, .hq-cd-dragon { animation: none; }
 }
+
+/* v12: Espaçamento limpo no HUD mobile (Rank vs Energia) + Bottom Nav firme no PWA + Barra dos Widgets */
+.top-hud { gap: 8px; padding: 8px 10px; }
+.hud-left { gap: 6px; min-width: 0; }
+.hud-title { font-size: 9px; white-space: nowrap; }
+.rank-pill { white-space: nowrap; font-size: 8px; padding: 3px 6px; margin-right: 4px; flex-shrink: 0; }
+.hud-right { gap: 5px; flex-shrink: 0; }
+.hud-chip { font-size: 16px; padding: 2px 6px; white-space: nowrap; }
+.bottom-nav { flex-shrink: 0; position: sticky; bottom: 0; z-index: 40; padding-bottom: max(8px, env(safe-area-inset-bottom, 8px)); }
+.widget-nav-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 10px; padding-top: 8px; border-top: 2px solid #362f57; }
+.widget-nav-bar a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 2px; background: #171326; border: 2px solid #3c3463; color: #f4f1ff; text-decoration: none; font-size: 13px; text-align: center; }
+.widget-nav-bar a:active { border-color: #facc15; color: #facc15; }

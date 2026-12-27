@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v11-1-autosave';
+const CACHE_NAME = 'healthyquest-v12-logo-hud';
 const ASSETS = [
   './',
   './index.html',

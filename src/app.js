@@ -33,6 +33,7 @@ import {
   getNotifPermission,
   requestNotifPermission,
   sendNotification,
+  buildTestNotification,
   setupReminderTimers,
   downloadAndroidCalendarAlarms
 } from './notifications.js';
@@ -1132,7 +1133,7 @@ function bindEvents() {
   $('notif-water-interval').addEventListener('change', (e) => { state.notifications.waterIntervalMin = Number(e.target.value); saveState(state); setupReminderTimers(() => state, saveState, getTodayKey, showToast); });
   $('notif-workout-time').addEventListener('change', (e) => { state.notifications.workoutTime = e.target.value; saveState(state); setupReminderTimers(() => state, saveState, getTodayKey, showToast); });
   $('btn-download-ics').addEventListener('click', () => { downloadAndroidCalendarAlarms(state.notifications.workoutTime || '18:00'); showToast('📅 Arquivo .ics baixado!'); });
-  $('btn-test-notif').addEventListener('click', () => sendNotification('⚔️ Healthy Quest RPG', 'Bora beber água e treinar!', showToast));
+  $('btn-test-notif').addEventListener('click', () => { const n = buildTestNotification(state); sendNotification(n.title, n.body, showToast); });
   $('btn-export-save').addEventListener('click', () => { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `healthy-quest-rpg-${getTodayKey()}.json`; a.click(); URL.revokeObjectURL(url); showToast('💾 Backup exportado!'); });
   $('input-import-save').addEventListener('change', (e) => {
     const file = e.target.files?.[0]; if (!file) return;
