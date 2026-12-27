@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher_dragon"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_launcher_dragon"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.HealthyQuest"
+        android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Widget 1: Água Diária (+200ml / +400ml ao vivo) -->
+        <receiver
+            android:name=".WaterWidgetProvider"
+            android:exported="true"
+            android:label="Healthy Quest — Água 💧">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.healthyquest.rpg.ACTION_WATER_200" />
+                <action android:name="com.healthyquest.rpg.ACTION_WATER_400" />
+                <action android:name="com.healthyquest.rpg.ACTION_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_water_info" />
+        </receiver>
+
+        <!-- Widget 2: Modo Royal (Dragão do Sedentarismo) -->
+        <receiver
+            android:name=".RoyalWidgetProvider"
+            android:exported="true"
+            android:label="Healthy Quest — Royal 👑">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.healthyquest.rpg.ACTION_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_royal_info" />
+        </receiver>
+
+        <!-- Widget 3: Missões Diárias -->
+        <receiver
+            android:name=".MissionsWidgetProvider"
+            android:exported="true"
+            android:label="Healthy Quest — Missões 📜">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.healthyquest.rpg.ACTION_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_missions_info" />
+        </receiver>
+
+        <!-- Widget 4: Treino Rápido -->
+        <receiver
+            android:name=".WorkoutWidgetProvider"
+            android:exported="true"
+            android:label="Healthy Quest — Treino 🏋️">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.healthyquest.rpg.ACTION_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_workout_info" />
+        </receiver>
+
+    </application>
+</manifest>

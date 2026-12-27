@@ -31,10 +31,11 @@
       </div>
     </header>
 
-    <!-- Live Morning Bonus Clock (< 12:30) -->
+    <!-- Live Morning Bonus Clock (< 12:30) + Quick Audio Mute -->
     <div id="morning-clock-bar" class="morning-clock-bar">
       <span id="live-clock-time">🕐 00:00</span>
       <span id="live-clock-status">🌅 Bônus Manhã (&lt;12:30)</span>
+      <button type="button" id="btn-quick-mute" class="mini-btn" title="Ligar/Desligar Som" style="padding:1px 6px;">🔊</button>
     </div>
 
     <!-- Main Scrollable Content -->
@@ -653,13 +654,27 @@
           </div>
         </div>
 
+        <!-- Audio & Music Controls (32-Bit Chiptune + Combat SFX) -->
+        <div class="pixel-card">
+          <div class="card-header">
+            <h2 class="pixel-subheading">🎵 MÚSICA & SONS 32-BIT</h2>
+            <span class="muted-tag">Chiptune</span>
+          </div>
+          <p class="helper-text">Música retrô de exploração/batalha + sons dos ataques, dano recebido e rugidos dos mobs!</p>
+          <div class="battle-controls">
+            <button type="button" id="btn-toggle-music" class="pixel-btn btn-primary">🎵 MÚSICA: LIGADA</button>
+            <button type="button" id="btn-toggle-sfx" class="pixel-btn btn-water">🔊 SONS: LIGADOS</button>
+          </div>
+        </div>
+
         <!-- Widgets & Tutorial Hub -->
         <div class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">📱 WIDGETS & TUTORIAL</h2>
+            <h2 class="pixel-subheading">📱 APP ANDROID (.APK) & WIDGETS</h2>
             <span class="muted-tag">4 Widgets</span>
           </div>
-          <p class="helper-text">No Android, PWAs usam <strong>Atalhos Rápidos</strong> (segure o ícone do app na tela inicial) ou abra um widget abaixo e toque no menu <strong>⋮ → Adicionar à tela inicial</strong>!</p>
+          <p class="helper-text">No Android, baixe o <strong>APK oficial</strong> para ter os 4 widgets vivos na tela inicial e notificações nativas! No iPhone, use <strong>Compartilhar ⬆️ → Tela de Início</strong>.</p>
+          <a href="https://github.com/Gabriel-Barboza/healthy-quest-rpg/releases/latest/download/HealthyQuestRPG.apk" class="pixel-btn btn-primary full-width" style="display:block; text-decoration:none; text-align:center; margin-bottom:8px;">⬇ BAIXAR APP ANDROID (.APK)</a>
           <div class="battle-controls" style="margin-bottom:8px;">
             <a href="./widget-missions.html" class="pixel-btn btn-primary" style="text-decoration:none; text-align:center;">📜 MISSÕES</a>
             <a href="./widget-royal.html" class="pixel-btn btn-danger" style="text-decoration:none; text-align:center;">👑 ROYAL</a>

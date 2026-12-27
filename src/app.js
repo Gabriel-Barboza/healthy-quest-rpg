@@ -37,6 +37,23 @@ import {
   setupReminderTimers,
   downloadAndroidCalendarAlarms
 } from './notifications.js';
+import {
+  unlockAudio,
+  getAudioPrefs,
+  setAudioPrefs,
+  setBgmMode,
+  playHeroAttack,
+  playSpecialAttack,
+  playHeroHurt,
+  playMobSound,
+  playHeal,
+  playVictory,
+  playDefeat,
+  playLevelUp,
+  playWater,
+  playWorkout,
+  playJump
+} from './audio.js';
 
 let state = loadState();
 let selectedWorkoutType = WORKOUT_TYPES[0].id;
@@ -182,6 +199,7 @@ function grantXpAndGold(xpAmount, goldAmount = 0, applyStreak = true) {
   }
   saveState(state);
   if (leveledUp) {
+    playLevelUp();
     const tier = getHeroTier(state.level);
     $('levelup-title').textContent = `NÍVEL ${state.level}!`;
     $('levelup-desc').textContent = `Você subiu ${levelsGained} nível(is)! +${levelsGained} em todos atributos. Classe: ${tier.title} (${tier.rank}). Confira a aba 🧬 Evolução!`;
@@ -577,6 +595,7 @@ function completeWorkout() {
   syncBattleMaxHp(false);
   renderAll();
   showToast(morningNow ? `🌅 BÔNUS MANHÃ (+10%)! ${labelName} (${sess.minutes}m): +${sess.xp} XP e +${gainedEnergy} ⚡!` : `${labelIcon} ${labelName} (${sess.minutes}m)! +${sess.xp} XP e +${gainedEnergy} ⚡ Energia!`);
+  playWorkout();
 }
 
 function isDungeonUnlocked(dungeonId) {
@@ -686,6 +705,8 @@ function startDungeonFight() {
   state.energy -= 1; state.stagesPlayedToday = (state.stagesPlayedToday || 0) + 1;
   battle.inCombat = true; battle.busy = false; battle.specialCharge = 0; battle.enemyHp = battle.enemyMaxHp;
   syncBattleMaxHp(true); saveState(state);
+  setBgmMode(battle.enemy?.isBoss ? 'boss' : 'battle');
+  playMobSound(battle.enemy?.sprite, battle.enemy?.isBoss);
   $('battle-log').textContent = `⚔️ Combate iniciado contra ${battle.enemy.name}! Ataque agora!`;
   renderAll();
 }
@@ -714,6 +735,7 @@ function performPlayerAttack(isSpecial = false) {
   const dmg = Math.max(4, Math.round(rawDmg * (0.9 + Math.random() * 0.2)));
   battle.specialCharge = isSpecial ? 0 : Math.min(3, battle.specialCharge + 1);
   battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+  if (isSpecial) playSpecialAttack(); else playHeroAttack(isCrit);
   triggerShake('enemy-canvas');
   spawnFloatText('enemy-float-layer', `-${dmg}${isCrit ? '!' : ''}`, isCrit || isSpecial ? 'crit' : '');
 
@@ -742,6 +764,8 @@ function performPlayerAttack(isSpecial = false) {
     checkDailyQuest('battle', 15, 'Vitória na Masmorra');
     $('battle-log').textContent = `🏆 VITÓRIA! ${battle.enemy.name} derrotado! +${granted.finalXp} XP e +${granted.finalGold} 🪙!`;
     saveState(state); autoSyncCloud(); battle.busy = false; renderAll();
+    setBgmMode('explore');
+    playVictory(battle.enemy.isBoss ? 'boss' : 'mob');
     showVictoryModal(battle.enemy.isBoss ? 'boss' : 'mob', {
       title: battle.enemy.isBoss ? 'CHEFE DERROTADO!' : 'VITÓRIA NA FASE!',
       desc: battle.enemy.isBoss ? `Você derrubou ${battle.enemy.name} (${battle.enemy.role})! Que conquista épica!` : `${battle.enemy.name} foi derrotado com sucesso!`,
@@ -756,9 +780,10 @@ function performPlayerAttack(isSpecial = false) {
   setTimeout(() => {
     const enemyDmg = Math.max(2, Math.round((battle.enemy.atk - combat.def * 0.45) * (0.85 + Math.random() * 0.3)));
     battle.heroHp = Math.max(0, battle.heroHp - enemyDmg);
+    playHeroHurt();
     triggerShake('battle-hero-canvas');
     spawnFloatText('hero-float-layer', `-${enemyDmg}`, 'hurt');
-    if (battle.heroHp <= 0) { battle.inCombat = false; $('battle-log').textContent = '💀 Derrota! Treine na vida real para ficar mais forte e volte!'; }
+    if (battle.heroHp <= 0) { battle.inCombat = false; setBgmMode('explore'); playDefeat(); $('battle-log').textContent = '💀 Derrota! Treine na vida real para ficar mais forte e volte!'; }
     else { $('battle-log').textContent = `${battle.enemy.name} contra-atacou causando ${enemyDmg} de dano!`; }
     battle.busy = false; renderBattleTab(); renderHeroTab();
   }, 340);
@@ -769,6 +794,7 @@ function useHealPotion() {
   state.potions -= 1;
   const healAmt = Math.round(battle.heroMaxHp * 0.45);
   battle.heroHp = Math.min(battle.heroMaxHp, battle.heroHp + healAmt);
+  playHeal();
   spawnFloatText('hero-float-layer', `+${healAmt}`, 'heal');
   $('battle-log').textContent = `🧪 Poção de Água usada! +${healAmt} HP recuperado!`;
   saveState(state); renderBattleTab(); renderHeroTab();
@@ -809,6 +835,7 @@ function addWater(deltaMl) {
   state.waterTodayMl = Math.max(0, Math.min(6000, state.waterTodayMl + deltaMl));
   state.waterMilestonesClaimed = state.waterMilestonesClaimed || [];
   if (deltaMl > 0) {
+    playWater();
     state.lastWaterTs = Date.now();
     const pctNow = Math.round((state.waterTodayMl / Math.max(1, state.waterGoalMl)) * 100);
     let gainedXp = 0, gainedGold = 0, gainedPot = 0, gainedEn = 0;
@@ -1038,10 +1065,12 @@ function attackPersonaBoss() {
   const barrierReduction = Math.max(0.15, 1 - (plan.bossBarrierPct / 100) * 0.85);
   const dmg = Math.max(8, Math.round(combat.atk * 2.2 * prepMult * barrierReduction));
   personaBoss.hp = Math.max(0, personaBoss.hp - dmg);
+  playSpecialAttack();
   if (personaBoss.hp <= 0) {
     p.bossDefeated = true;
     state.royalBossesDefeated = (state.royalBossesDefeated || 0) + 1;
     grantXpAndGold(600, 450); addEnergy(4);
+    playVictory('royal');
     $('persona-boss-log').textContent = `🏆 DRAGÃO DO SEDENTARISMO DERROTADO! Você venceu o Capítulo ${p.season}! +600 XP e +450 🪙!`;
     saveState(state); autoSyncCloud();
     showVictoryModal('royal', {
@@ -1093,6 +1122,7 @@ function bindEvents() {
   $('btn-cloud-load').addEventListener('click', cloudLoad);
 
   $('hero-canvas').addEventListener('click', () => {
+    playJump();
     const cv = $('hero-canvas');
     cv.classList.remove('hero-jump'); void cv.offsetWidth; cv.classList.add('hero-jump');
     setTimeout(() => cv.classList.remove('hero-jump'), 450);
@@ -1116,7 +1146,7 @@ function bindEvents() {
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-rank'));
     $('main-content').scrollTop = 0;
   });
-  $('btn-back-map').addEventListener('click', () => { battle.viewMode = 'map'; battle.inCombat = false; renderBattleTab(); });
+  $('btn-back-map').addEventListener('click', () => { battle.viewMode = 'map'; battle.inCombat = false; setBgmMode('explore'); renderBattleTab(); });
   $('btn-start-stage').addEventListener('click', startDungeonFight);
   $('btn-attack').addEventListener('click', () => performPlayerAttack(false));
   $('btn-special').addEventListener('click', () => performPlayerAttack(true));
@@ -1187,6 +1217,23 @@ function init() {
   loadDungeonStage(startDungeon, startDungeon === 'infinita' ? startStage : Math.min(20, startStage));
   setupReminderTimers(() => state, saveState, getTodayKey, showToast);
   renderAll();
+  const syncAudioUi = () => {
+    const ap = getAudioPrefs();
+    if ($('btn-toggle-music')) $('btn-toggle-music').textContent = ap.music ? '🎵 MÚSICA: LIGADA' : '🔇 MÚSICA: DESLIGADA';
+    if ($('btn-toggle-sfx')) $('btn-toggle-sfx').textContent = ap.sfx ? '🔊 SONS: LIGADOS' : '🔇 SONS: DESLIGADOS';
+    if ($('btn-quick-mute')) $('btn-quick-mute').textContent = (ap.music || ap.sfx) ? '🔊' : '🔇';
+  };
+  document.addEventListener('pointerdown', unlockAudio, { once: true });
+  $('btn-toggle-music')?.addEventListener('click', () => { unlockAudio(); setAudioPrefs({ music: !getAudioPrefs().music }); syncAudioUi(); });
+  $('btn-toggle-sfx')?.addEventListener('click', () => { unlockAudio(); setAudioPrefs({ sfx: !getAudioPrefs().sfx }); syncAudioUi(); });
+  $('btn-quick-mute')?.addEventListener('click', () => {
+    unlockAudio();
+    const ap = getAudioPrefs();
+    const turnOn = !(ap.music || ap.sfx);
+    setAudioPrefs({ music: turnOn, sfx: turnOn });
+    syncAudioUi();
+  });
+  syncAudioUi();
   if (!state.onboardingDone) openOnboarding(0);
 }
 

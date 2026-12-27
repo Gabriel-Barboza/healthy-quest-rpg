@@ -3,6 +3,7 @@
 import { loadState, getTodayKey } from './storage.js';
 import { calcPersonaPlan, HERO_TERRAINS, HERO_FRAMES, ACHIEVEMENTS, getHeroTier, SHOP_ITEMS } from './data.js';
 import { drawHeroSprite, drawTerrainScene, drawMobSprite } from './sprites.js';
+import { playCountdownSlam, playMobSound } from './audio.js';
 
 const KEY = 'fitquest_32bit_save_v2';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -255,6 +256,8 @@ async function showCountdown(prev, plan) {
     num.textContent = d;
     unit.textContent = d === 1 ? 'DIA' : 'DIAS';
     restart(num, 'slam'); restart(ov, 'shake'); restart(flash, 'go');
+    playCountdownSlam();
+    if (d === plan.daysLeft) playMobSound('hydra3', true);
     if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(urgent ? [70, 40, 140] : 70);
     await sleep(gap);
   }
@@ -285,9 +288,51 @@ function maybeCountdown() {
   showCountdown(prev, plan);
 }
 
+const APK_DOWNLOAD_URL = 'https://github.com/Gabriel-Barboza/healthy-quest-rpg/releases/latest/download/HealthyQuestRPG.apk';
+
+function syncAndroidBridge() {
+  const s = readLocal();
+  const code = sanitize(s?.cloudCode);
+  if (code.length >= 4 && window.AndroidBridge && typeof window.AndroidBridge.setCloudCode === 'function') {
+    try { window.AndroidBridge.setCloudCode(code); } catch {}
+  }
+}
+
+function setupInstallBanner() {
+  const ua = navigator.userAgent || '';
+  const isApk = ua.includes('HealthyQuestAPK') || Boolean(window.AndroidBridge);
+  const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true;
+  if (isApk) return;
+
+  const isAndroid = /Android/i.test(ua);
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  if (!isAndroid && !(isIOS && !isStandalone)) return;
+
+  const dismissedAt = Number(localStorage.getItem('hq_install_dismissed') || 0);
+  if (Date.now() - dismissedAt < 3 * 86400000) return;
+
+  const bar = document.createElement('div');
+  bar.id = 'hq-install-banner';
+  bar.className = 'hq-install-banner';
+  if (isAndroid) {
+    bar.innerHTML = `<div class="hq-ib-text"><strong>📱 App Android (.APK)</strong><span>Widgets vivos na tela inicial + notificações nativas!</span></div>
+      <div class="hq-ib-actions"><a href="${APK_DOWNLOAD_URL}" class="pixel-btn btn-primary" style="text-decoration:none;">⬇ BAIXAR APK</a><button type="button" class="mini-btn" id="hq-ib-close">✖</button></div>`;
+  } else {
+    bar.innerHTML = `<div class="hq-ib-text"><strong>📲 Instale no iPhone</strong><span>Toque em <strong>Compartilhar ⬆️</strong> → <strong>Adicionar à Tela de Início</strong>!</span></div>
+      <div class="hq-ib-actions"><button type="button" class="mini-btn" id="hq-ib-close">OK</button></div>`;
+  }
+  const clockBar = document.getElementById('morning-clock-bar');
+  if (clockBar && clockBar.parentNode) clockBar.parentNode.insertBefore(bar, clockBar.nextSibling);
+  bar.querySelector('#hq-ib-close')?.addEventListener('click', () => {
+    localStorage.setItem('hq_install_dismissed', String(Date.now()));
+    bar.remove();
+  });
+}
+
 function updateWidgetLinks() {
   const s = readLocal();
   const code = sanitize(s?.cloudCode);
+  syncAndroidBridge();
   if (code.length < 4) return;
   document.querySelectorAll('#tab-config a[href^="./widget-"]').forEach((a) => {
     const base = a.getAttribute('href').split('?')[0];
@@ -301,6 +346,7 @@ await import('./app.js');
 setupAutoSave();
 setupBossRename();
 setupPreviewButton();
+setupInstallBanner();
 updateWidgetLinks();
 window.addEventListener('hq-saved', updateWidgetLinks);
 maybeCountdown();
