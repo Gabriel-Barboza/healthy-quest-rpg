@@ -23,10 +23,10 @@
         <span class="hud-title">HEALTHY QUEST</span>
       </div>
       <div class="hud-right">
-        <span id="hud-energy" class="hud-chip energy" title="Energia de Batalha">⚡ 3/12</span>
-        <span id="hud-streak" class="hud-chip" title="Sequência de semanas">🔥 0s</span>
-        <span id="hud-gold" class="hud-chip gold" title="Ouro">🪙 0</span>
-        <button type="button" id="btn-quick-mute" class="mini-btn" title="Ligar/Desligar Som" style="padding:2px 6px;">🔊</button>
+        <span id="hud-energy" class="hud-chip energy" title="Energia de Batalha"><span data-px-icon="energy"></span><span id="hud-energy-val">3/4</span></span>
+        <span id="hud-streak" class="hud-chip" title="Sequência de semanas"><span data-px-icon="streak"></span><span id="hud-streak-val">0s</span></span>
+        <span id="hud-gold" class="hud-chip gold" title="Ouro"><span data-px-icon="gold"></span><span id="hud-gold-val">0</span></span>
+        <button type="button" id="btn-quick-mute" class="mini-btn" title="Ligar/Desligar Som" style="padding:2px 6px;" data-px-icon="soundOn"></button>
         <button id="btn-install-pwa" class="hud-install hidden" title="Instalar app no celular">⬇ APP</button>
       </div>
     </header>
@@ -179,10 +179,10 @@
 
           <!-- Stats Grid -->
           <div class="stats-grid">
-            <div class="stat-box"><span class="stat-label">⚔️ FOR</span><span id="stat-str" class="stat-val">5</span></div>
-            <div class="stat-box"><span class="stat-label">🛡️ RES</span><span id="stat-end" class="stat-val">5</span></div>
-            <div class="stat-box"><span class="stat-label">💚 VIT</span><span id="stat-vit" class="stat-val">5</span></div>
-            <div class="stat-box"><span class="stat-label">💨 AGI</span><span id="stat-agi" class="stat-val">5</span></div>
+            <div class="stat-box"><span class="stat-label"><span data-px-icon="str"></span> FOR</span><span id="stat-str" class="stat-val">5</span></div>
+            <div class="stat-box"><span class="stat-label"><span data-px-icon="end"></span> RES</span><span id="stat-end" class="stat-val">5</span></div>
+            <div class="stat-box"><span class="stat-label"><span data-px-icon="vit"></span> VIT</span><span id="stat-vit" class="stat-val">5</span></div>
+            <div class="stat-box"><span class="stat-label"><span data-px-icon="agi"></span> AGI</span><span id="stat-agi" class="stat-val">5</span></div>
           </div>
         </div>
 
@@ -338,7 +338,7 @@
                 <span id="battle-hero-name">Herói</span>
                 <span id="battle-hero-lv" class="hero-lv-tag">Nv 1</span>
               </div>
-              <div class="pixel-bar hp-bar"><div id="battle-hero-hp-fill" class="pixel-bar-fill" style="width: 100%"></div></div>
+              <div class="pixel-bar hp-bar has-trail"><div id="battle-hero-hp-trail" class="hp-trail" style="width: 100%"></div><div id="battle-hero-hp-fill" class="pixel-bar-fill" style="width: 100%"></div></div>
               <div id="battle-hero-hp-text" class="mini-hp-text">100 / 100</div>
               <div class="sprite-wrapper">
                 <canvas id="battle-hero-canvas" width="128" height="128" class="hd-sprite pixel-sprite battle-sprite"></canvas>
@@ -354,7 +354,7 @@
                 <span id="enemy-name">Slime #1</span>
                 <span id="enemy-level" class="enemy-lv">Nv 1</span>
               </div>
-              <div class="pixel-bar enemy-hp-bar"><div id="enemy-hp-fill" class="pixel-bar-fill" style="width: 100%"></div></div>
+              <div class="pixel-bar enemy-hp-bar has-trail"><div id="enemy-hp-trail" class="hp-trail" style="width: 100%"></div><div id="enemy-hp-fill" class="pixel-bar-fill" style="width: 100%"></div></div>
               <div id="enemy-hp-text" class="mini-hp-text">85 / 85</div>
               <div class="sprite-wrapper">
                 <canvas id="enemy-canvas" width="128" height="128" class="hd-sprite pixel-sprite battle-sprite"></canvas>
@@ -713,30 +713,30 @@
       </section>
     </main>
 
-    <!-- Bottom Tab Navigation (6 Tabs: Royal right after Herói!) -->
+    <!-- Bottom Tab Navigation (6 Tabs with crisp 16x16 Pixel-Art SVG Icons!) -->
     <nav class="bottom-nav nav-6" aria-label="Navegação principal">
       <button class="nav-btn active" data-tab="hero">
-        <span class="nav-icon">🛡️</span>
+        <span class="nav-icon" data-px-icon="hero"></span>
         <span class="nav-label">Herói</span>
       </button>
       <button class="nav-btn" data-tab="rank">
-        <span class="nav-icon">👑</span>
+        <span class="nav-icon" data-px-icon="royal"></span>
         <span class="nav-label">Royal</span>
       </button>
       <button class="nav-btn" data-tab="workouts">
-        <span class="nav-icon">🏋️</span>
+        <span class="nav-icon" data-px-icon="workouts"></span>
         <span class="nav-label">Treinos</span>
       </button>
       <button class="nav-btn" data-tab="battle">
-        <span class="nav-icon">🗺️</span>
+        <span class="nav-icon" data-px-icon="battle"></span>
         <span class="nav-label">Mapa</span>
       </button>
       <button class="nav-btn" data-tab="health">
-        <span class="nav-icon">💧</span>
+        <span class="nav-icon" data-px-icon="health"></span>
         <span class="nav-label">Saúde</span>
       </button>
       <button class="nav-btn" data-tab="config">
-        <span class="nav-icon">⚙️</span>
+        <span class="nav-icon" data-px-icon="config"></span>
         <span class="nav-label">Config</span>
       </button>
     </nav>

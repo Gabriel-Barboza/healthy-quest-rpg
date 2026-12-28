@@ -29,7 +29,8 @@ import {
   getHeroMoodState
 } from './data.js';
 import { HERO_CUSTOM_OPTIONS, drawHeroSprite, drawTerrainScene, drawMobSprite, drawItemSprite, drawArchipelagoMap } from './sprites.js';
-import { loadState, saveState, resetState, getTodayKey, getWeekKey } from './storage.js';
+import { loadState, saveState, resetState, getTodayKey, getWeekKey, mergeStates } from './storage.js';
+import { pxIcon, hydratePixelIcons } from './icons.js';
 import {
   getNotifPermission,
   requestNotifPermission,
@@ -69,8 +70,52 @@ let calViewYear = new Date().getFullYear();
 let calViewMonth = new Date().getMonth();
 let onboardingStep = 0;
 let lastVictoryKind = null;
+let spriteAnimFrame = 0;
 const personaBoss = { hp: 1500, maxHp: 1500, busy: false };
 const STAT_ICONS = { str: '⚔️', end: '🛡️', vit: '💚', agi: '💨' };
+
+function haptic(pattern = 18) {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern);
+    }
+  } catch {}
+}
+
+function spawnPixelBurst(targetEl, color = '#facc15', count = 8) {
+  if (!targetEl) return;
+  try {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = targetEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('span');
+      p.className = 'px-particle';
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const dist = 22 + Math.random() * 28;
+      p.style.left = `${cx - 3}px`;
+      p.style.top = `${cy - 3}px`;
+      p.style.background = i % 3 === 0 ? '#fef9c3' : color;
+      p.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
+      p.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist - 10)}px`);
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 560);
+    }
+  } catch {}
+}
+
+function toastCategory(msg) {
+  const s = String(msg || '');
+  if (s.includes('ml') || s.includes('ÁGUA') || s.includes('água')) return 'water';
+  if (s.includes('Híbrido') || s.includes('adicionado ao')) return 'combo';
+  if (s.includes('Treino') || s.includes('Sessão')) return 'workout';
+  if (s.includes('Nuvem') || s.includes('nuvem') || s.includes('Backup')) return 'sync';
+  if (s.includes('Forja') || s.includes('equipou') || s.includes('comprou')) return 'shop';
+  return 'gen:' + s.slice(0, 18);
+}
+
+const _toastTimers = new Map();
 
 const ONBOARDING_STEPS = [
   { icon: '🛡️', title: 'Bem-vindo ao Healthy Quest RPG!', desc: 'Aqui o seu Herói 32-Bit evolui em 12 estágios enquanto VOCÊ cria uma rotina sólida de 66 dias! Treinar, beber água e comer bem fortalecem seu personagem e desbloqueiam cenários e molduras.' },
@@ -89,11 +134,31 @@ function escapeHtml(str) {
 
 function showToast(message, isWarn = false) {
   const container = $('toast-container');
+  if (!container) return;
+  const key = toastCategory(message);
+  // Deduplica: se já existe toast da mesma categoria, atualiza no lugar em vez de empilhar!
+  const existing = Array.from(container.children).find((c) => c.dataset.toastKey === key || c.textContent === message);
+  if (existing) {
+    existing.textContent = message;
+    existing.className = `toast${isWarn ? ' warn' : ''}`;
+    void existing.offsetWidth;
+    existing.classList.add('toast-bump');
+    if (_toastTimers.has(existing)) clearTimeout(_toastTimers.get(existing));
+    _toastTimers.set(existing, setTimeout(() => { existing.remove(); _toastTimers.delete(existing); }, 2800));
+    return;
+  }
+  // Máximo de 2 toasts visíveis ao mesmo tempo
+  while (container.children.length >= 2) {
+    const oldest = container.firstElementChild;
+    if (_toastTimers.has(oldest)) { clearTimeout(_toastTimers.get(oldest)); _toastTimers.delete(oldest); }
+    oldest.remove();
+  }
   const el = document.createElement('div');
   el.className = `toast${isWarn ? ' warn' : ''}`;
+  el.dataset.toastKey = key;
   el.textContent = message;
   container.appendChild(el);
-  setTimeout(() => el.remove(), 3500);
+  _toastTimers.set(el, setTimeout(() => { el.remove(); _toastTimers.delete(el); }, 3000));
 }
 
 function hasTrainedToday() {
@@ -179,7 +244,7 @@ function getHeroCombatStats() {
   return { maxHp, atk, def, critChance, power, hydration, armor, weapon, amulet };
 }
 
-function getHeroSpriteOptions() {
+function getHeroSpriteOptions(frameOverride = null) {
   const tier = getHeroTier(state.level);
   const { armor, weapon } = getEquippedGear();
   const mood = getHeroMoodState(state);
@@ -189,7 +254,8 @@ function getHeroSpriteOptions() {
     armorColors: armor?.colors || null,
     weaponColors: weapon?.colors || null,
     hasAura: state.streakWeeks >= 1,
-    mood: mood.id
+    mood: mood.id,
+    frame: frameOverride === null ? spriteAnimFrame : frameOverride
   };
 }
 
@@ -239,10 +305,13 @@ function renderAll() {
 
 function renderHud() {
   const tier = getHeroTier(state.level);
-  $('hud-rank-badge').textContent = tier.rank;
-  $('hud-energy').textContent = `⚡ ${state.energy}/${MAX_ENERGY}`;
-  $('hud-streak').textContent = `🔥 ${state.streakWeeks}s`;
-  $('hud-gold').textContent = `🪙 ${state.gold}`;
+  if ($('hud-rank-badge')) $('hud-rank-badge').textContent = tier.rank;
+  if ($('hud-energy-val')) $('hud-energy-val').textContent = `${state.energy}/${MAX_ENERGY}`;
+  else if ($('hud-energy')) $('hud-energy').textContent = `⚡ ${state.energy}/${MAX_ENERGY}`;
+  if ($('hud-streak-val')) $('hud-streak-val').textContent = `${state.streakWeeks}s`;
+  else if ($('hud-streak')) $('hud-streak').textContent = `🔥 ${state.streakWeeks}s`;
+  if ($('hud-gold-val')) $('hud-gold-val').textContent = `${state.gold}`;
+  else if ($('hud-gold')) $('hud-gold').textContent = `🪙 ${state.gold}`;
 }
 
 function getP5ObjectiveText(plan) {
@@ -741,13 +810,17 @@ function renderBattleTab() {
   $('battle-hero-name').textContent = state.name;
   $('battle-hero-lv').textContent = `Nv ${state.level}`;
   $('battle-hero-hp-text').textContent = `${battle.heroHp} / ${battle.heroMaxHp}`;
-  $('battle-hero-hp-fill').style.width = `${Math.max(0, Math.round((battle.heroHp / battle.heroMaxHp) * 100))}%`;
+  const heroHpPct = `${Math.max(0, Math.round((battle.heroHp / battle.heroMaxHp) * 100))}%`;
+  $('battle-hero-hp-fill').style.width = heroHpPct;
+  if ($('battle-hero-hp-trail')) $('battle-hero-hp-trail').style.width = heroHpPct;
   drawHeroSprite($('battle-hero-canvas'), getHeroSpriteOptions());
   $('enemy-name').textContent = battle.enemy.name;
   $('enemy-level').textContent = `Nv ${battle.enemy.level}`;
   $('enemy-hp-text').textContent = `${battle.enemyHp} / ${battle.enemyMaxHp}`;
-  $('enemy-hp-fill').style.width = `${Math.max(0, Math.round((battle.enemyHp / battle.enemyMaxHp) * 100))}%`;
-  drawMobSprite($('enemy-canvas'), battle.enemy.sprite, battle.enemy.color, battle.enemy.isBoss);
+  const enemyHpPct = `${Math.max(0, Math.round((battle.enemyHp / battle.enemyMaxHp) * 100))}%`;
+  $('enemy-hp-fill').style.width = enemyHpPct;
+  if ($('enemy-hp-trail')) $('enemy-hp-trail').style.width = enemyHpPct;
+  drawMobSprite($('enemy-canvas'), battle.enemy.sprite, battle.enemy.color, battle.enemy.isBoss, spriteAnimFrame);
 
   const startBtn = $('btn-start-stage'), prevBtn = $('btn-prev-stage'), nextBtn = $('btn-next-stage');
   const defeated = battle.enemyHp <= 0, heroDead = battle.heroHp <= 0;
@@ -802,7 +875,9 @@ function performPlayerAttack(isSpecial = false) {
   battle.specialCharge = isSpecial ? 0 : Math.min(3, battle.specialCharge + 1);
   battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
   if (isSpecial) playSpecialAttack(); else playHeroAttack(isCrit);
+  haptic(isSpecial ? [24, 30, 38] : isCrit ? [22, 20, 22] : 16);
   triggerShake('enemy-canvas');
+  spawnPixelBurst($('enemy-canvas'), isSpecial ? '#facc15' : isCrit ? '#fb923c' : '#f8fafc', isSpecial ? 14 : isCrit ? 10 : 7);
   spawnFloatText('enemy-float-layer', `-${dmg}${isCrit ? '!' : ''}`, isCrit || isSpecial ? 'crit' : '');
 
   if (battle.enemyHp <= 0) {
@@ -847,7 +922,9 @@ function performPlayerAttack(isSpecial = false) {
     const enemyDmg = Math.max(2, Math.round((battle.enemy.atk - combat.def * 0.45) * (0.85 + Math.random() * 0.3)));
     battle.heroHp = Math.max(0, battle.heroHp - enemyDmg);
     playHeroHurt();
+    haptic([35, 25, 35]);
     triggerShake('battle-hero-canvas');
+    spawnPixelBurst($('battle-hero-canvas'), '#f87171', 7);
     spawnFloatText('hero-float-layer', `-${enemyDmg}`, 'hurt');
     if (battle.heroHp <= 0) { battle.inCombat = false; setBgmMode('explore'); playDefeat(); $('battle-log').textContent = '💀 Derrota! Treine na vida real para ficar mais forte e volte!'; }
     else { $('battle-log').textContent = `${battle.enemy.name} contra-atacou causando ${enemyDmg} de dano!`; }
@@ -903,6 +980,8 @@ function addWater(deltaMl) {
   state.waterMilestonesClaimed = state.waterMilestonesClaimed || [];
   if (deltaMl > 0) {
     playWater();
+    haptic(14);
+    spawnPixelBurst($('big-water-glass'), '#38bdf8', 7);
     state.lastWaterTs = Date.now();
     const pctNow = Math.round((state.waterTodayMl / Math.max(1, state.waterGoalMl)) * 100);
     let gainedXp = 0, gainedGold = 0, gainedPot = 0, gainedEn = 0;
@@ -1008,14 +1087,27 @@ async function cloudSave(silent = false) {
   if (code.length < 4) { if (!silent) showToast('Digite um código pessoal com pelo menos 4 caracteres!', true); return; }
   state.cloudCode = code; saveState(state);
   try {
-    const res = await fetch('/api/cloud-save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, state }) });
+    // Conflict-safe merge: pull remote first and merge so offline widget/device logs are never lost!
+    let merged = state;
+    try {
+      const checkRes = await fetch(`/api/cloud-save?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
+      if (checkRes.ok) {
+        const remoteData = await checkRes.json();
+        if (remoteData?.state) {
+          merged = mergeStates({ ...state, cloudCode: code }, { ...remoteData.state, cloudCode: code });
+          state = merged;
+          saveState(state);
+        }
+      }
+    } catch {}
+    const res = await fetch('/api/cloud-save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, state: merged }) });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Erro');
     state.lastCloudSync = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     saveState(state);
     if ($('cloud-sync-status')) $('cloud-sync-status').textContent = `Nuvem ${state.lastCloudSync} ✅`;
     if ($('royal-cloud-pill')) $('royal-cloud-pill').textContent = `☁️ ${state.lastCloudSync} ✅`;
-    if (!silent) showToast('☁️ Progresso (e Modo Royal) salvos definitivamente na nuvem!');
+    if (!silent) showToast('☁️ Sincronizado na nuvem (merge seguro sem perdas)!');
   } catch (err) { if (!silent) showToast(`Erro na nuvem: ${err.message}`, true); }
 }
 
@@ -1023,14 +1115,14 @@ async function cloudLoad() {
   const code = ($('cloud-code-input')?.value || state.cloudCode || '').trim().toLowerCase();
   if (code.length < 4) { showToast('Digite seu código pessoal para restaurar!', true); return; }
   try {
-    const res = await fetch(`/api/cloud-save?code=${encodeURIComponent(code)}`);
+    const res = await fetch(`/api/cloud-save?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
     const data = await res.json();
     if (!res.ok || !data.state) throw new Error(data.error || 'Save não encontrado');
-    state = { ...resetState(), ...data.state, cloudCode: code };
+    state = mergeStates({ ...state, cloudCode: code }, { ...data.state, cloudCode: code });
     saveState(state);
     loadDungeonStage(state.selectedDungeonId || 'floresta', state.dungeonProgress[state.selectedDungeonId || 'floresta'] || 1);
     renderAll();
-    showToast('✅ Progresso (incluindo Modo Royal) restaurado da nuvem!');
+    showToast('✅ Progresso mesclado com a nuvem sem perdas!');
   } catch (err) { showToast(`Não encontrado: ${err.message}`, true); }
 }
 
@@ -1299,9 +1391,30 @@ function closeOnboarding() { state.onboardingDone = true; saveState(state); $('o
 
 function init() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  hydratePixelIcons(document);
   bindEvents();
   updateMorningClock();
   setInterval(updateMorningClock, 15000);
+  // Real multi-frame pixel sprite animation loop (respeita prefers-reduced-motion)
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion) {
+    setInterval(() => {
+      if (document.hidden) return;
+      spriteAnimFrame = (spriteAnimFrame + 1) % 4;
+      const heroTabActive = $('tab-hero')?.classList.contains('active');
+      const battleTabActive = $('tab-battle')?.classList.contains('active') && battle.viewMode !== 'map';
+      const rankTabActive = $('tab-rank')?.classList.contains('active');
+      if (heroTabActive) drawHeroSprite($('hero-canvas'), getHeroSpriteOptions(spriteAnimFrame));
+      if (battleTabActive && battle.enemy) {
+        drawHeroSprite($('battle-hero-canvas'), getHeroSpriteOptions(spriteAnimFrame));
+        drawMobSprite($('enemy-canvas'), battle.enemy.sprite, battle.enemy.color, battle.enemy.isBoss, spriteAnimFrame);
+      }
+      if (rankTabActive && state.persona?.active) {
+        const plan = calcPersonaPlan(state.persona);
+        if (plan) drawMobSprite($('persona-boss-canvas'), 'hydra3', plan.bossBarrierPct <= 25 ? '#c084fc' : '#b91c1c', true, spriteAnimFrame);
+      }
+    }, 380);
+  }
   const switchToTab = (tabName) => {
     if (!tabName || !document.getElementById(`tab-${tabName}`)) return;
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
@@ -1324,7 +1437,7 @@ function init() {
     const ap = getAudioPrefs();
     if ($('btn-toggle-music')) $('btn-toggle-music').textContent = ap.music ? '🎵 MÚSICA: LIGADA' : '🔇 MÚSICA: DESLIGADA';
     if ($('btn-toggle-sfx')) $('btn-toggle-sfx').textContent = ap.sfx ? '🔊 SONS: LIGADOS' : '🔇 SONS: DESLIGADOS';
-    if ($('btn-quick-mute')) $('btn-quick-mute').textContent = (ap.music || ap.sfx) ? '🔊' : '🔇';
+    if ($('btn-quick-mute')) $('btn-quick-mute').innerHTML = pxIcon((ap.music || ap.sfx) ? 'soundOn' : 'soundOff');
   };
   document.addEventListener('pointerdown', unlockAudio, { once: true });
   $('btn-toggle-music')?.addEventListener('click', () => { unlockAudio(); setAudioPrefs({ music: !getAudioPrefs().music }); syncAudioUi(); });

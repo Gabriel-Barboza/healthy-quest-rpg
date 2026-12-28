@@ -1,5 +1,5 @@
-// Cloud sync helper for widgets (?code=SEU-CODIGO) so external Android Web Widgets / Hermit / browsers stay live-synced!
-import { loadState, saveState } from './storage.js';
+// Cloud sync helper for widgets (?code=SEU-CODIGO) with conflict-safe merge!
+import { loadState, saveState, mergeStates } from './storage.js';
 
 function getCodeFromUrlOrState(state) {
   const param = new URLSearchParams(window.location.search).get('code');
@@ -16,12 +16,8 @@ export async function syncWidgetFromCloud() {
     if (res.ok) {
       const data = await res.json();
       if (data?.state) {
-        const cloudAt = data.state._savedAt || 0;
-        const localAt = state._savedAt || 0;
-        if (cloudAt >= localAt || new URLSearchParams(window.location.search).has('code')) {
-          state = { ...state, ...data.state, cloudCode: code };
-          saveState(state);
-        }
+        state = mergeStates({ ...state, cloudCode: code }, { ...data.state, cloudCode: code });
+        saveState(state);
       }
     }
   } catch {}
@@ -32,10 +28,21 @@ export async function pushWidgetToCloud(state) {
   const code = getCodeFromUrlOrState(state);
   if (!code) return;
   try {
+    let toSend = { ...state, cloudCode: code };
+    try {
+      const getRes = await fetch(`/api/cloud-save?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
+      if (getRes.ok) {
+        const d = await getRes.json();
+        if (d?.state) {
+          toSend = mergeStates(toSend, { ...d.state, cloudCode: code });
+          saveState(toSend);
+        }
+      }
+    } catch {}
     await fetch('/api/cloud-save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, state: { ...state, cloudCode: code } }),
+      body: JSON.stringify({ code, state: toSend }),
       keepalive: true
     });
   } catch {}

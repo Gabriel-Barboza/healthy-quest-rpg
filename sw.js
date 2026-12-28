@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v27-sky-beam';
+const CACHE_NAME = 'healthyquest-v28-pro-polish';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const ASSETS = [
   './styles.css',
   './extras.css',
   './src/boot.js',
+  './src/icons.js',
   './src/widget-cloud.js',
   './src/audio.js',
   './manifest.webmanifest',

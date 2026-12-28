@@ -137,3 +137,125 @@ export function resetState() {
   saveState(fresh);
   return fresh;
 }
+
+/**
+ * Merge seguro contra conflito entre save local e save da nuvem (ou widget offline).
+ * Preserva água, treinos, progresso de masmorras, conquistas e itens sem sobrescrever ganhos mais novos!
+ */
+export function mergeStates(localRaw, remoteRaw) {
+  const def = createDefaultState();
+  const a = applyDailyRollover({ ...def, ...(localRaw || {}) });
+  const b = applyDailyRollover({ ...def, ...(remoteRaw || {}) });
+  const aTs = Number(a._savedAt) || 0;
+  const bTs = Number(b._savedAt) || 0;
+  const newer = bTs >= aTs ? b : a;
+  const older = bTs >= aTs ? a : b;
+  const today = getTodayKey();
+
+  // Union workouts by unique signature (id or date+name+minutes)
+  const wMap = new Map();
+  for (const w of [...(older.workouts || []), ...(newer.workouts || [])]) {
+    if (!w || !w.date) continue;
+    const key = w.id ? `id:${w.id}` : `${w.date}|${w.name}|${w.minutes}`;
+    const existing = wMap.get(key);
+    if (!existing || (w.xp || 0) >= (existing.xp || 0)) wMap.set(key, w);
+  }
+  const mergedWorkouts = Array.from(wMap.values())
+    .sort((x, y) => (y.date || '').localeCompare(x.date || '') || (Number(y.id) || 0) - (Number(x.id) || 0))
+    .slice(0, 365);
+
+  // Union water days & milestones; keep max water for today
+  const sameDay = a.lastActiveDate === today && b.lastActiveDate === today;
+  const waterTodayMl = sameDay
+    ? Math.max(Number(a.waterTodayMl) || 0, Number(b.waterTodayMl) || 0)
+    : Number(newer.waterTodayMl) || 0;
+  const waterMilestonesClaimed = Array.from(new Set([
+    ...(sameDay ? (a.waterMilestonesClaimed || []) : []),
+    ...(sameDay ? (b.waterMilestonesClaimed || []) : []),
+    ...(newer.waterMilestonesClaimed || [])
+  ]));
+  const waterGoalDays = Array.from(new Set([...(a.waterGoalDays || []), ...(b.waterGoalDays || [])])).sort();
+
+  // Dungeon progress: keep max stage per dungeon
+  const dungeonProgress = { ...def.dungeonProgress };
+  for (const k of new Set([...Object.keys(def.dungeonProgress), ...Object.keys(a.dungeonProgress || {}), ...Object.keys(b.dungeonProgress || {})])) {
+    dungeonProgress[k] = Math.max(Number(a.dungeonProgress?.[k]) || 0, Number(b.dungeonProgress?.[k]) || 0);
+  }
+
+  // Forge levels: keep max per slot
+  const forgeLevels = {
+    armor: Math.max(Number(a.forgeLevels?.armor) || 0, Number(b.forgeLevels?.armor) || 0),
+    weapon: Math.max(Number(a.forgeLevels?.weapon) || 0, Number(b.forgeLevels?.weapon) || 0),
+    amulet: Math.max(Number(a.forgeLevels?.amulet) || 0, Number(b.forgeLevels?.amulet) || 0)
+  };
+
+  // Level & XP: highest progression wins
+  const aLv = Number(a.level) || 1;
+  const bLv = Number(b.level) || 1;
+  const level = Math.max(aLv, bLv);
+  const xp = aLv === bLv ? Math.max(Number(a.xp) || 0, Number(b.xp) || 0) : (bLv > aLv ? Number(b.xp) || 0 : Number(a.xp) || 0);
+
+  // Owned items union
+  const ownedItems = Array.from(new Set([...(a.ownedItems || []), ...(b.ownedItems || [])]));
+
+  // Persona / Modo Royal: keep active/richer history, preferring newer weigh-ins
+  const pA = a.persona || def.persona;
+  const pB = b.persona || def.persona;
+  const wInsMap = new Map();
+  for (const wi of [...(pA.weighIns || []), ...(pB.weighIns || [])]) {
+    if (wi && wi.date) wInsMap.set(`${wi.date}|${wi.week}`, wi);
+  }
+  const mergedPersona = {
+    ...def.persona,
+    ...(newer.persona || {}),
+    destinyPoints: Math.max(Number(pA.destinyPoints) || 0, Number(pB.destinyPoints) || 0),
+    bossDefeated: Boolean(pA.bossDefeated || pB.bossDefeated),
+    weighIns: Array.from(wInsMap.values()).sort((x, y) => (y.date || '').localeCompare(x.date || ''))
+  };
+
+  // Daily quests: union true flags for today
+  const dailyQuests = {
+    workout: Boolean((a.dailyQuests?.workout) || (b.dailyQuests?.workout)),
+    water: Boolean((a.dailyQuests?.water) || (b.dailyQuests?.water)),
+    recipe: Boolean((a.dailyQuests?.recipe) || (b.dailyQuests?.recipe)),
+    battle: Boolean((a.dailyQuests?.battle) || (b.dailyQuests?.battle))
+  };
+
+  return applyDailyRollover({
+    ...def,
+    ...newer,
+    level,
+    xp,
+    gold: Math.max(Number(a.gold) || 0, Number(b.gold) || 0),
+    potions: Math.max(Number(a.potions) || 0, Number(b.potions) || 0),
+    energy: Math.max(Number(a.energy) || 0, Number(b.energy) || 0),
+    stagesPlayedToday: sameDay ? Math.max(Number(a.stagesPlayedToday) || 0, Number(b.stagesPlayedToday) || 0) : (Number(newer.stagesPlayedToday) || 0),
+    combosCompleted: Math.max(Number(a.combosCompleted) || 0, Number(b.combosCompleted) || 0),
+    bossesDefeated: Math.max(Number(a.bossesDefeated) || 0, Number(b.bossesDefeated) || 0),
+    royalBossesDefeated: Math.max(Number(a.royalBossesDefeated) || 0, Number(b.royalBossesDefeated) || 0),
+    recipesTotalCount: Math.max(Number(a.recipesTotalCount) || 0, Number(b.recipesTotalCount) || 0),
+    recipesMadeToday: Array.from(new Set([...(sameDay ? (a.recipesMadeToday || []) : []), ...(sameDay ? (b.recipesMadeToday || []) : [])])),
+    stats: {
+      str: Math.max(Number(a.stats?.str) || 5, Number(b.stats?.str) || 5),
+      end: Math.max(Number(a.stats?.end) || 5, Number(b.stats?.end) || 5),
+      vit: Math.max(Number(a.stats?.vit) || 5, Number(b.stats?.vit) || 5),
+      agi: Math.max(Number(a.stats?.agi) || 5, Number(b.stats?.agi) || 5)
+    },
+    custom: { ...def.custom, ...(older.custom || {}), ...(newer.custom || {}) },
+    equipped: { ...def.equipped, ...(older.equipped || {}), ...(newer.equipped || {}) },
+    ownedItems,
+    forgeLevels,
+    dungeonProgress,
+    workouts: mergedWorkouts,
+    waterTodayMl,
+    waterMilestonesClaimed,
+    waterGoalDays,
+    lastWaterTs: Math.max(Number(a.lastWaterTs) || 0, Number(b.lastWaterTs) || 0) || null,
+    lastWorkoutTs: Math.max(Number(a.lastWorkoutTs) || 0, Number(b.lastWorkoutTs) || 0) || null,
+    streakWeeks: Math.max(Number(a.streakWeeks) || 0, Number(b.streakWeeks) || 0),
+    persona: mergedPersona,
+    dailyQuests,
+    cloudCode: newer.cloudCode || older.cloudCode || '',
+    _savedAt: Date.now()
+  });
+}

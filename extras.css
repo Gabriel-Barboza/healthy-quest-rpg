@@ -919,3 +919,86 @@ a,
     animation: none;
   }
 }
+
+/* ===== v28: Pixel-Art SVG Icons, HP Damage Trail, Pixel Particles & Toast Dedup ===== */
+.px-icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+}
+.bottom-nav .nav-icon .px-icon {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+}
+.hud-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.hud-chip .px-icon {
+  width: 15px;
+  height: 15px;
+  vertical-align: 0;
+}
+.stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.stat-label .px-icon {
+  width: 14px;
+  height: 14px;
+  vertical-align: 0;
+}
+#btn-quick-mute .px-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+
+/* Delayed HP damage trail bar (game feel RPG clássico!) */
+.pixel-bar.has-trail {
+  position: relative;
+}
+.pixel-bar.has-trail .hp-trail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  background: linear-gradient(90deg, #fef08a 0%, #fca5a5 100%);
+  opacity: 0.9;
+  transition: width 520ms var(--ease-out) 110ms;
+  z-index: 0;
+}
+.pixel-bar.has-trail .pixel-bar-fill {
+  position: relative;
+  z-index: 1;
+}
+
+/* Partículas pixeladas de impacto / XP / água */
+.px-particle {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  z-index: 600;
+  box-shadow: 0 0 0 1px #090710;
+  animation: hqPxBurst 520ms var(--ease-out) forwards;
+}
+@keyframes hqPxBurst {
+  0% { opacity: 1; transform: translate(0, 0) scale(1.1); }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, -36px)) scale(0.4); }
+}
+
+/* Toast deduplicado com micro-pulso ao atualizar */
+.toast.toast-bump {
+  animation: hqToastBump 180ms var(--ease-out);
+}
+@keyframes hqToastBump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}

@@ -172,12 +172,17 @@ class RoyalWidgetProvider : AppWidgetProvider() {
             rv.setImageViewBitmap(R.id.w_royal_title, WidgetArt.headerBitmap(context, "👑", "WIDGET MODO ROYAL", "#F87171", 570, 56))
 
             val bannerBmp = if (royal == null) {
-                WidgetArt.royalBannerBitmap(context, "INATIVO", "ABRA O APP E INICIE O MODO ROYAL")
+                WidgetArt.royalBannerBitmap(context, "INATIVO", "Abra o app e inicie o Modo Royal")
             } else {
+                val objTxt = if (royal.daysLeft == 0 || royal.progressPct >= 85) {
+                    "Derrote o Dragão do Sedentarismo"
+                } else {
+                    String.format(Locale.US, "Meta: -%.2f kg nesta semana", royal.thisWeekTarget)
+                }
                 WidgetArt.royalBannerBitmap(
                     context,
-                    if (royal.daysLeft == 0) "DIA FINAL!" else "FALTAM ${royal.daysLeft} DIAS",
-                    "PRAZO: ${royal.deadlineDate} • SEMANA ${royal.currentWeek}/${royal.totalWeeks}"
+                    if (royal.daysLeft == 0) "DIA FINAL!" else "${royal.daysLeft}",
+                    objTxt
                 )
             }
             rv.setImageViewBitmap(R.id.w_royal_banner, bannerBmp)

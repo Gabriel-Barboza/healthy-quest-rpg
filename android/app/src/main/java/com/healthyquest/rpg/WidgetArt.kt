@@ -371,38 +371,99 @@ object WidgetArt {
 
     // ===== 2. WIDGET MODO ROYAL (1:1 com widget-royal.html) =====
 
-    fun royalBannerBitmap(context: Context, mainText: String, subText: String, w: Int = 780, h: Int = 126): Bitmap {
+    fun royalBannerBitmap(context: Context, mainText: String, subText: String, w: Int = 780, h: Int = 148): Bitmap {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        val skew = 8f
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
 
-        val outer = Path().apply {
-            moveTo(skew, 0f); lineTo(w.toFloat(), 0f); lineTo(w - skew, h.toFloat()); lineTo(0f, h.toFloat()); close()
-        }
-        c.drawPath(outer, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; style = Paint.Style.FILL })
+        // Card externo integrado 32-bit (#19121e com borda #7f1d1d)
+        p.style = Paint.Style.FILL
+        p.color = col("#19121E")
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
 
-        val innerGold = Path().apply {
-            moveTo(skew + 5f, 5f); lineTo(w - 5f, 5f); lineTo(w - skew - 5f, h - 5f); lineTo(5f, h - 5f); close()
-        }
-        c.drawPath(innerGold, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col("#FACC15"); style = Paint.Style.FILL })
+        // Header escuro (#251526 -> #171220)
+        val topH = (h * 0.62f)
+        p.shader = LinearGradient(0f, 0f, w.toFloat(), topH, col("#251526"), col("#171220"), Shader.TileMode.CLAMP)
+        c.drawRect(4f, 4f, w - 4f, topH, p)
+        p.shader = null
 
-        val body = Path().apply {
-            moveTo(skew + 9f, 9f); lineTo(w - 9f, 9f); lineTo(w - skew - 9f, h - 9f); lineTo(9f, h - 9f); close()
-        }
-        c.drawPath(body, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.FILL
-            shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), col("#B91C1C"), col("#7F1D1D"), Shader.TileMode.CLAMP)
-        })
+        // Divisória escura entre header e faixa
+        p.color = col("#07060B")
+        c.drawRect(4f, topH - 2f, w - 4f, topH + 2f, p)
 
-        val mp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = pixelFont(context); textSize = 30f; color = col("#FEF08A"); textAlign = Paint.Align.CENTER
-        }
-        drawShadowText(c, mainText, w / 2f, 56f, mp, 4f, 4f)
+        // Faixa vermelha reta (#b91c1c -> #991b1b)
+        p.shader = LinearGradient(0f, topH, 0f, h - 4f, col("#B91C1C"), col("#991B1B"), Shader.TileMode.CLAMP)
+        c.drawRect(4f, topH + 2f, w - 4f, h - 4f, p)
+        p.shader = null
 
-        val sp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = pixelFont(context); textSize = 15f; color = Color.WHITE; textAlign = Paint.Align.CENTER
+        // Highlight sutil no topo da faixa
+        p.color = Color.argb(55, 254, 202, 202)
+        c.drawRect(4f, topH + 2f, w - 4f, topH + 5f, p)
+
+        // Borda carmesim #7f1d1d
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = 5f
+        p.color = col("#7F1D1D")
+        c.drawRect(2.5f, 2.5f, w - 2.5f, h - 2.5f, p)
+
+        // Textos à esquerda (Dias até a / Batalha Final:)
+        val isInactive = mainText.equals("INATIVO", ignoreCase = true)
+        val kp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = pixelFont(context); textSize = 15f; color = col("#FCA5A5"); textAlign = Paint.Align.LEFT
         }
-        drawShadowText(c, subText, w / 2f, 96f, sp, 2f, 2f)
+        val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = pixelFont(context); textSize = 23f; color = col("#F87171"); textAlign = Paint.Align.LEFT
+        }
+        drawShadowText(c, if (isInactive) "Modo Royal" else "Dias até a", 24f, 34f, kp, 2f, 2f, col("#07060B"))
+        drawShadowText(c, if (isInactive) "Sem Prazo:" else "Batalha Final:", 24f, 70f, ep, 3f, 3f, col("#07060B"))
+
+        // Dígitos vermelhos inclinados estilo Persona 5 (único elemento rotacionado!)
+        val numToken = when {
+            isInactive -> "META"
+            mainText.contains("FINAL", ignoreCase = true) -> "HOJE"
+            else -> Regex("\\d+").find(mainText)?.value ?: mainText.take(4)
+        }
+        val isWord = numToken.length > 2 || !numToken.all { it.isDigit() }
+        val digitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = pixelFont(context)
+            textSize = if (isWord) 20f else 36f
+            color = col("#0B0910")
+            textAlign = Paint.Align.CENTER
+        }
+        val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = 4f; color = col("#07060B")
+        }
+
+        if (isWord) {
+            val bw = 114f; val bh = 66f
+            val bx = w - 26f - bw / 2f; val by = topH / 2f + 2f
+            c.save(); c.translate(bx, by); c.rotate(-5f)
+            boxPaint.color = col("#EF4444"); c.drawRect(-bw / 2f, -bh / 2f, bw / 2f, bh / 2f, boxPaint)
+            c.drawRect(-bw / 2f, -bh / 2f, bw / 2f, bh / 2f, borderPaint)
+            c.drawText(numToken, 0f, -(digitPaint.descent() + digitPaint.ascent()) / 2f, digitPaint)
+            c.restore()
+        } else {
+            val chars = numToken.toCharArray()
+            val bw = 58f; val bh = 68f
+            val startX = w - 28f - chars.size * (bw - 4f)
+            for (i in chars.indices) {
+                val cx = startX + i * (bw - 4f) + bw / 2f
+                val cy = topH / 2f + (if (i % 2 == 1) 4f else 0f)
+                c.save(); c.translate(cx, cy); c.rotate(if (i % 2 == 0) -6f else 4f)
+                boxPaint.color = col("#07060B"); c.drawRect(-bw / 2f + 4f, -bh / 2f + 5f, bw / 2f + 4f, bh / 2f + 5f, boxPaint)
+                boxPaint.color = col("#EF4444"); c.drawRect(-bw / 2f, -bh / 2f, bw / 2f, bh / 2f, boxPaint)
+                c.drawRect(-bw / 2f, -bh / 2f, bw / 2f, bh / 2f, borderPaint)
+                c.drawText(chars[i].toString(), 0f, -(digitPaint.descent() + digitPaint.ascent()) / 2f, digitPaint)
+                c.restore()
+            }
+        }
+
+        // Objetivo dinâmico na faixa inferior
+        val op = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = retroFont(context); textSize = 31f; color = col("#FEF2F2"); textAlign = Paint.Align.CENTER
+        }
+        drawShadowText(c, subText, w / 2f, topH + (h - topH) / 2f - (op.descent() + op.ascent()) / 2f, op, 2f, 2f, col("#450A0A"))
         return bmp
     }
 
@@ -846,6 +907,28 @@ object WidgetArt {
         val frameId = custom?.optString("frame", "padrao") ?: "padrao"
 
         drawTerrain160x100(c, size, size, terrainId)
+
+        // Estado vivo do Herói (água / treino) + Feixe de luz celestial no modo Imparável!
+        val waterGoal = max(500, state?.optInt("waterGoalMl", 2000) ?: 2000)
+        val waterMl = state?.optInt("waterTodayMl", 0) ?: 0
+        val trainedToday = CloudSync.hasTrainedToday(state)
+        val isSuper = trainedToday && waterMl >= waterGoal
+        if (isSuper) {
+            val beam = Path().apply {
+                moveTo(size * 0.30f, 0f); lineTo(size * 0.70f, 0f)
+                lineTo(size * 0.88f, size.toFloat()); lineTo(size * 0.12f, size.toFloat()); close()
+            }
+            c.drawPath(beam, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(0f, 0f, 0f, size.toFloat(), Color.argb(120, 254, 240, 138), Color.argb(12, 56, 189, 248), Shader.TileMode.CLAMP)
+            })
+            val core = Path().apply {
+                moveTo(size * 0.42f, 0f); lineTo(size * 0.58f, 0f)
+                lineTo(size * 0.68f, size.toFloat()); lineTo(size * 0.32f, size.toFloat()); close()
+            }
+            c.drawPath(core, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(0f, 0f, 0f, size.toFloat(), Color.argb(100, 255, 255, 255), Color.argb(0, 254, 240, 138), Shader.TileMode.CLAMP)
+            })
+        }
 
         // wm-hero é 84x84 dentro de 96x96 => 168x168 centralizado em 192x192
         val heroSize = 168f

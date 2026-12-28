@@ -65,7 +65,12 @@ export function drawHeroSprite(canvas, opts = {}) {
   const isWeak = mood === 'dehydrated' || mood === 'sluggish';
   const isSuper = mood === 'supercharged';
   const isPumped = mood === 'pumped';
-  const slumpY = isWeak ? 1 : 0; // Cabeça/ombros caídos quando sem água ou inativo
+  const frame = Math.abs(Math.floor(opts.frame || 0)) % 4;
+  const breatheY = (frame === 1 || frame === 2) ? 1 : 0;
+  const slumpY = (isWeak ? 1 : 0) + (isWeak ? (frame >= 2 ? 1 : 0) : breatheY);
+  const blink = !isWeak && frame === 3;
+  const capeShift = frame % 2 === 1 ? -1 : 0;
+  const wingLift = frame === 1 || frame === 2 ? -1 : 0;
 
   // Evolution Aura (desativada quando desidratado/enferrujado; no modo Imparável a aura vem do céu no palco!)
   if (!isWeak && (tier >= 2 || opts.hasAura || isPumped)) {
@@ -102,19 +107,18 @@ export function drawHeroSprite(canvas, opts = {}) {
     const wShade = tier >= 11 ? '#b45309' : tier >= 10 ? '#fde047' : '#3b0764';
     const wHi = tier >= 11 ? '#fef9c3' : tier >= 10 ? '#ffffff' : '#c084fc';
     // Left Wing
-    px(ctx, 0, 9, 6, 12, o, scale);
-    px(ctx, 1, 10, 5, 10, wMain, scale);
-    px(ctx, 1, 10, 4, 2, wHi, scale);
-    px(ctx, 2, 16, 4, 3, wShade, scale);
+    px(ctx, 0, 9 + wingLift, 6, 12, o, scale);
+    px(ctx, 1, 10 + wingLift, 5, 10, wMain, scale);
+    px(ctx, 1, 10 + wingLift, 4, 2, wHi, scale);
+    px(ctx, 2, 16 + wingLift, 4, 3, wShade, scale);
     // Right Wing
-    px(ctx, 26, 9, 6, 12, o, scale);
-    px(ctx, 26, 10, 5, 10, wMain, scale);
-    px(ctx, 27, 10, 4, 2, wHi, scale);
-    px(ctx, 26, 16, 4, 3, wShade, scale);
+    px(ctx, 26, 9 + wingLift, 6, 12, o, scale);
+    px(ctx, 26, 10 + wingLift, 5, 10, wMain, scale);
+    px(ctx, 27, 10 + wingLift, 4, 2, wHi, scale);
+    px(ctx, 26, 16 + wingLift, 4, 3, wShade, scale);
     if (tier >= 10) {
-      // Taller feather tips
-      px(ctx, 0, 6, 4, 4, wHi, scale);
-      px(ctx, 28, 6, 4, 4, wHi, scale);
+      px(ctx, 0, 6 + wingLift, 4, 4, wHi, scale);
+      px(ctx, 28, 6 + wingLift, 4, 4, wHi, scale);
     }
   }
 
@@ -125,7 +129,7 @@ export function drawHeroSprite(canvas, opts = {}) {
   if (tier >= 3) {
     const capeCol = tier >= 9 ? '#991b1b' : tier >= 5 ? '#b91c1c' : armShade;
     const capeTrim = tier >= 4 ? '#facc15' : armTrim;
-    const capeX = tier >= 9 ? 4 : 6;
+    const capeX = (tier >= 9 ? 4 : 6) + capeShift;
     const capeW = tier >= 9 ? 19 : 15;
     px(ctx, capeX, 17, capeW, 12, o, scale);
     px(ctx, capeX + 1, 18, capeW - 2, 10, capeCol, scale);
@@ -210,6 +214,13 @@ export function drawHeroSprite(canvas, opts = {}) {
     px(ctx, 14, 12 + hY, 3, 1, hair.shade, scale); px(ctx, 19, 12 + hY, 3, 1, hair.shade, scale);
     // Boca neutra / cansada
     px(ctx, 16, 16 + hY, 3, 1, '#7c4d3a', scale);
+  } else if (blink) {
+    // Frame 3: piscar natural dos olhos!
+    px(ctx, 14, 14 + hY, 3, 1, '#1e1018', scale); px(ctx, 19, 14 + hY, 3, 1, '#1e1018', scale);
+    if (isFem) { px(ctx, 13, 14 + hY, 1, 1, o, scale); px(ctx, 22, 14 + hY, 1, 1, o, scale); }
+    px(ctx, 14, 11 + hY, 3, 1, hair.shade, scale); px(ctx, 19, 11 + hY, 3, 1, hair.shade, scale);
+    if (isSuper || isPumped) { px(ctx, 15, 16 + hY, 5, 1, '#8c4a32', scale); px(ctx, 16, 16 + hY, 3, 1, '#ffffff', scale); }
+    else { px(ctx, 16, 16 + hY, 3, 1, '#9e6248', scale); }
   } else {
     // Olhos vivos (com brilho extra se supercharged ou pumped)
     px(ctx, 14, 12 + hY, 3, 3, '#ffffff', scale); px(ctx, 19, 12 + hY, 3, 3, '#ffffff', scale);
@@ -298,32 +309,36 @@ export function drawHeroSprite(canvas, opts = {}) {
   if (tier >= 2) px(ctx, 23, 22 + shY, 2, 2, '#facc15', scale);
   if (tier >= 4) px(ctx, 23, 23 + shY, 2, 1, '#38bdf8', scale);
 
-  // Efeitos 32-bit de estado sobre o sprite
+  // Efeitos 32-bit de estado sobre o sprite (animados por frame!)
   if (mood === 'dehydrated') {
-    // Gota grande de suor azul-clara na têmpora + gotinha caindo
-    px(ctx, 23, 9, 3, 4, o, scale);
-    px(ctx, 24, 10, 2, 2, '#38bdf8', scale);
-    px(ctx, 24, 10, 1, 1, '#e0f2fe', scale);
-    px(ctx, 25, 14, 1, 2, '#38bdf8', scale);
+    const dropOff = frame % 2;
+    px(ctx, 23, 9 + dropOff, 3, 4, o, scale);
+    px(ctx, 24, 10 + dropOff, 2, 2, '#38bdf8', scale);
+    px(ctx, 24, 10 + dropOff, 1, 1, '#e0f2fe', scale);
+    px(ctx, 25, 14 + (frame >= 2 ? 2 : 0), 1, 2, '#38bdf8', scale);
   } else if (mood === 'sluggish') {
-    // "Z" pixelados de sonolência/inatividade no canto superior direito
-    px(ctx, 24, 3, 4, 1, '#cbd5e1', scale);
-    px(ctx, 26, 4, 1, 1, '#cbd5e1', scale);
-    px(ctx, 25, 5, 1, 1, '#cbd5e1', scale);
-    px(ctx, 24, 6, 4, 1, '#cbd5e1', scale);
-    // z menor
-    px(ctx, 28, 1, 3, 1, '#94a3b8', scale);
-    px(ctx, 29, 2, 1, 1, '#94a3b8', scale);
-    px(ctx, 28, 3, 3, 1, '#94a3b8', scale);
+    const zLift = frame % 2;
+    px(ctx, 24, 3 - zLift, 4, 1, '#cbd5e1', scale);
+    px(ctx, 26, 4 - zLift, 1, 1, '#cbd5e1', scale);
+    px(ctx, 25, 5 - zLift, 1, 1, '#cbd5e1', scale);
+    px(ctx, 24, 6 - zLift, 4, 1, '#cbd5e1', scale);
+    if (frame >= 1) {
+      const z2 = Math.min(1, frame - 1);
+      px(ctx, 28, 1 - z2, 3, 1, '#94a3b8', scale);
+      px(ctx, 29, 2 - z2, 1, 1, '#94a3b8', scale);
+      px(ctx, 28, 3 - z2, 3, 1, '#94a3b8', scale);
+    }
   } else if (isPumped) {
-    // Faísca de vigor/energia perto da cabeça
-    px(ctx, 25, 5, 1, 3, '#fef08a', scale);
-    px(ctx, 24, 6, 3, 1, '#fef08a', scale);
+    const sy = 5 - (frame % 2);
+    px(ctx, 25, sy, 1, 3, '#fef08a', scale);
+    px(ctx, 24, sy + 1, 3, 1, '#fef08a', scale);
   } else if (isSuper) {
-    // Cruz de brilho dourado + raiozinho azul
-    px(ctx, 25, 3, 1, 5, '#fef08a', scale);
-    px(ctx, 23, 5, 5, 1, '#fef08a', scale);
-    px(ctx, 25, 5, 1, 1, '#ffffff', scale);
+    const sy = 3 + (frame % 2);
+    px(ctx, 25, sy, 1, 5, '#fef08a', scale);
+    px(ctx, 23, sy + 2, 5, 1, '#fef08a', scale);
+    px(ctx, 25, sy + 2, 1, 1, '#ffffff', scale);
+    // Brilho subindo pela lâmina da espada
+    px(ctx, 8, Math.max(swordTop + 1, 15 - frame * 3), 1, 2, '#ffffff', scale);
   }
 }
 
@@ -515,9 +530,10 @@ export function drawTerrainScene(canvas, terrainId = 'academia') {
   px(ctx, 0, 64, 160, 4, '#475569', s);
 }
 
-export function drawMobSprite(canvas, spriteType = 'slime', variantColor = '#4ade80', isBoss = false) {
+export function drawMobSprite(canvas, spriteType = 'slime', variantColor = '#4ade80', isBoss = false, animFrame = 0) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   const scale = canvas.width / 32;
@@ -527,6 +543,12 @@ export function drawMobSprite(canvas, spriteType = 'slime', variantColor = '#4ad
   const deep = shadeHex(mid, -92);
   const hi = shadeHex(mid, 48);
   const spec = shadeHex(mid, 92);
+  const f = Math.abs(Math.floor(animFrame || 0)) % 4;
+  // Respiração multi-frame sutil no mob sem acumular transform
+  if (f === 1 || f === 2) {
+    ctx.translate(0, Math.round(canvas.height * 0.03));
+    ctx.scale(1, 0.97);
+  }
 
   if (isBoss) {
     px(ctx, 1, 1, 30, 30, 'rgba(220,38,38,0.2)', scale);
