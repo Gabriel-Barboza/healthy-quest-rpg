@@ -773,3 +773,108 @@ a,
   line-height: 1.15;
   text-shadow: 1.5px 1.5px 0 #450a0a;
 }
+
+/* ===== v25: Estados e Animações Vivas do Herói (Água, Treino e Inatividade) ===== */
+.hero-mood-tag {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 4;
+  padding: 2px 7px;
+  background: rgba(12, 11, 18, 0.86);
+  border: 1px solid var(--border-light);
+  color: var(--text-main);
+  font-family: var(--font-retro);
+  font-size: 16px;
+  line-height: 1.15;
+  box-shadow: 0 2px 0 var(--border-dark);
+  pointer-events: none;
+}
+.hero-mood-tag.mood-dehydrated {
+  border-color: #ef4444;
+  background: rgba(56, 14, 22, 0.9);
+  color: #fecaca;
+}
+.hero-mood-tag.mood-sluggish {
+  border-color: #64748b;
+  background: rgba(24, 26, 40, 0.9);
+  color: #cbd5e1;
+}
+.hero-mood-tag.mood-pumped {
+  border-color: #34d399;
+  background: rgba(14, 42, 32, 0.9);
+  color: #a7f3d0;
+}
+.hero-mood-tag.mood-supercharged {
+  border-color: #facc15;
+  background: rgba(54, 40, 10, 0.92);
+  color: #fef08a;
+}
+
+/* Animações contínuas por estado do herói */
+.hero-fg-sprite.mood-normal {
+  animation: bob 1.45s steps(2, end) infinite;
+}
+.hero-fg-sprite.mood-dehydrated {
+  animation: hqHeroDehydrated 2.4s ease-in-out infinite;
+  filter: saturate(0.68) brightness(0.9);
+}
+.hero-fg-sprite.mood-sluggish {
+  animation: hqHeroSluggish 3.2s ease-in-out infinite;
+  filter: saturate(0.82) brightness(0.95);
+}
+.hero-fg-sprite.mood-pumped {
+  animation: hqHeroPumped 0.9s steps(2, end) infinite;
+  filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.35));
+}
+.hero-fg-sprite.mood-supercharged {
+  animation: hqHeroSuper 0.72s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.55));
+}
+
+/* Reações ao tocar no herói */
+.hero-fg-sprite.hero-jump-weak {
+  animation: hqJumpWeak 460ms var(--ease-out) 1 !important;
+}
+.hero-fg-sprite.hero-jump-super {
+  animation: hqJumpSuper 500ms var(--ease-out) 1 !important;
+}
+
+@keyframes hqHeroDehydrated {
+  0%, 100% { transform: translateY(2px) scaleY(0.95) scaleX(1.03); }
+  50% { transform: translateY(4px) scaleY(0.92) scaleX(1.05); }
+}
+@keyframes hqHeroSluggish {
+  0%, 100% { transform: translateY(1px) rotate(-2.5deg); }
+  50% { transform: translateY(2px) rotate(2.5deg); }
+}
+@keyframes hqHeroPumped {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.03); }
+}
+@keyframes hqHeroSuper {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-8px) scale(1.05); }
+  75% { transform: translateY(-2px) scale(1.01); }
+}
+@keyframes hqJumpWeak {
+  0% { transform: translateY(2px) scaleY(0.93); }
+  45% { transform: translateY(-7px) scaleY(0.98); }
+  100% { transform: translateY(2px) scaleY(0.95); }
+}
+@keyframes hqJumpSuper {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-24px) scale(1.12) rotate(-5deg); }
+  65% { transform: translateY(-14px) scale(1.08) rotate(5deg); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fg-sprite.mood-normal,
+  .hero-fg-sprite.mood-dehydrated,
+  .hero-fg-sprite.mood-sluggish,
+  .hero-fg-sprite.mood-pumped,
+  .hero-fg-sprite.mood-supercharged {
+    animation: none;
+  }
+}

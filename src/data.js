@@ -567,3 +567,81 @@ export const MOTIVATIONAL_TIPS = [
   'Deixe uma garrafa de água sempre ao seu lado: manter o Streak de Água desbloqueia molduras raras!',
   'Arroz, feijão, frango, ovo, cuscuz e frutas: comer bem no Brasil não precisa ser caro nem complicado!'
 ];
+
+/**
+ * Calcula o estado visual/animado do herói com base em hidratação, treino hoje e dias inativos.
+ * Retorna: { id, label, shortLabel, css, tapMsg }
+ */
+export function getHeroMoodState(state) {
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const waterGoal = Math.max(1, state?.waterGoalMl || 2000);
+  const waterMl = state?.waterTodayMl || 0;
+  const waterRatio = waterMl / waterGoal;
+
+  const history = Array.isArray(state?.workoutHistory) ? state.workoutHistory : [];
+  const trainedToday = history.some((w) => w.date === todayStr);
+
+  let daysSinceWorkout = 99;
+  if (trainedToday) {
+    daysSinceWorkout = 0;
+  } else if (history.length > 0) {
+    const latestDate = history.reduce((max, w) => (w.date > max ? w.date : max), '');
+    if (latestDate) {
+      const [y, m, d] = latestDate.split('-').map(Number);
+      const lastMs = new Date(y, (m || 1) - 1, d || 1).getTime();
+      const todayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      daysSinceWorkout = Math.max(0, Math.round((todayMs - lastMs) / 86400000));
+    }
+  }
+
+  // 1. Modo Pico: treinou hoje E bateu 100% da meta de água
+  if (trainedToday && waterRatio >= 1) {
+    return {
+      id: 'supercharged',
+      label: '⚡ Imparável',
+      shortLabel: '⚡ Modo Pico',
+      css: 'mood-supercharged',
+      tapMsg: '⚡ Energia no máximo! Nada para esse herói hoje!'
+    };
+  }
+  // 2. Desidratado / Acabado: menos de 25% da meta de água (sem ter treinado, ou zerado)
+  if (waterRatio < 0.25) {
+    return {
+      id: 'dehydrated',
+      label: '🥵 Com sede',
+      shortLabel: '🥵 Sem água',
+      css: 'mood-dehydrated',
+      tapMsg: '🥵 Estou seco... bebe uma água pra eu recuperar as forças!'
+    };
+  }
+  // 3. Aquecido / Em forma: treinou hoje OU está bem hidratado (>=75%) e treinou recentemente
+  if (trainedToday || (waterRatio >= 0.75 && daysSinceWorkout <= 2)) {
+    return {
+      id: 'pumped',
+      label: trainedToday ? '🔥 Em forma' : '💧 Bem hidratado',
+      shortLabel: trainedToday ? '🔥 Ativo' : '💧 Disposto',
+      css: 'mood-pumped',
+      tapMsg: trainedToday ? '🔥 Treino pago! Pronto pras masmorras!' : '💧 Hidratado e disposto!'
+    };
+  }
+  // 4. Enferrujado / Pouco ativo: 3+ dias sem treinar (ou nenhum treino registrado)
+  if (daysSinceWorkout >= 3) {
+    const suffix = daysSinceWorkout < 90 ? ` (${daysSinceWorkout}d)` : '';
+    return {
+      id: 'sluggish',
+      label: `💤 Enferrujado${suffix}`,
+      shortLabel: '💤 Pouco ativo',
+      css: 'mood-sluggish',
+      tapMsg: '💤 Estou meio enferrujado... bora fazer um treino hoje?'
+    };
+  }
+  // 5. Normal / Pronto
+  return {
+    id: 'normal',
+    label: '🛡️ Pronto',
+    shortLabel: '🛡️ Pronto',
+    css: 'mood-normal',
+    tapMsg: ''
+  };
+}

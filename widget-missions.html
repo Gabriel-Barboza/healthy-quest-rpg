@@ -48,7 +48,7 @@
   <script type="module">
     import { loadState } from './src/storage.js';
     import { syncWidgetFromCloud } from './src/widget-cloud.js';
-    import { getHeroTier, MAX_ENERGY, SHOP_ITEMS, HERO_TERRAINS, HERO_FRAMES, calcPersonaPlan } from './src/data.js';
+    import { getHeroTier, MAX_ENERGY, SHOP_ITEMS, HERO_TERRAINS, HERO_FRAMES, calcPersonaPlan, getHeroMoodState } from './src/data.js';
     import { drawHeroSprite, drawTerrainScene } from './src/sprites.js';
 
     const $ = (id) => document.getElementById(id);
@@ -59,12 +59,15 @@
       const terrain = HERO_TERRAINS.find((t) => t.id === (state.custom.terrain || 'academia')) || HERO_TERRAINS[0];
       const frame = HERO_FRAMES.find((f) => f.id === (state.custom.frame || 'padrao')) || HERO_FRAMES[0];
 
-      $('wm-stage').className = `wm-stage frame-${frame.id}`;
+      const mood = getHeroMoodState(state);
+      $('wm-stage').className = `wm-stage frame-${frame.id} stage-${mood.css}`;
       drawTerrainScene($('wm-bg'), terrain.id);
-      drawHeroSprite($('wm-hero'), { tierIndex: tier.spriteTier, custom: state.custom, armorColors: armor?.colors, weaponColors: weapon?.colors, hasAura: state.streakWeeks >= 1 });
+      const wmHero = $('wm-hero');
+      wmHero.className = `pixel-sprite hero-fg-sprite ${mood.css}`;
+      drawHeroSprite(wmHero, { tierIndex: tier.spriteTier, custom: state.custom, armorColors: armor?.colors, weaponColors: weapon?.colors, hasAura: state.streakWeeks >= 1, mood: mood.id });
 
       $('wm-name').textContent = `${state.name} (${tier.rank})`;
-      $('wm-meta').textContent = `Nv ${state.level} • ⚡ ${state.energy}/${MAX_ENERGY} • 🔥 ${state.streakWeeks}s`;
+      $('wm-meta').textContent = `Nv ${state.level} • ⚡ ${state.energy}/${MAX_ENERGY} • ${mood.shortLabel}`;
 
       const plan = calcPersonaPlan(state.persona);
       $('wm-royal').textContent = plan ? `👑 Dragão do Sedentarismo em ${plan.daysLeft} dias (${plan.progressPct}%)` : '👑 Modo Royal inativo';

@@ -25,7 +25,8 @@ import {
   calcPersonaPlan,
   RECIPES,
   generateBrazilianRecipe,
-  MOTIVATIONAL_TIPS
+  MOTIVATIONAL_TIPS,
+  getHeroMoodState
 } from './data.js';
 import { HERO_CUSTOM_OPTIONS, drawHeroSprite, drawTerrainScene, drawMobSprite, drawItemSprite, drawArchipelagoMap } from './sprites.js';
 import { loadState, saveState, resetState, getTodayKey, getWeekKey } from './storage.js';
@@ -181,7 +182,15 @@ function getHeroCombatStats() {
 function getHeroSpriteOptions() {
   const tier = getHeroTier(state.level);
   const { armor, weapon } = getEquippedGear();
-  return { tierIndex: tier.spriteTier, custom: state.custom, armorColors: armor?.colors || null, weaponColors: weapon?.colors || null, hasAura: state.streakWeeks >= 1 };
+  const mood = getHeroMoodState(state);
+  return {
+    tierIndex: tier.spriteTier,
+    custom: state.custom,
+    armorColors: armor?.colors || null,
+    weaponColors: weapon?.colors || null,
+    hasAura: state.streakWeeks >= 1,
+    mood: mood.id
+  };
 }
 
 function grantXpAndGold(xpAmount, goldAmount = 0, applyStreak = true) {
@@ -297,19 +306,29 @@ function renderHeroTab() {
     };
   }
 
+  const mood = getHeroMoodState(state);
   const stageBox = $('hero-arena-preview');
   if (stageBox) {
     const terrain = HERO_TERRAINS.find((t) => t.id === (state.custom.terrain || 'academia')) || HERO_TERRAINS[0];
     const frame = HERO_FRAMES.find((f) => f.id === (state.custom.frame || 'padrao')) || HERO_FRAMES[0];
-    stageBox.className = `hero-arena-preview frame-${frame.id}`;
+    stageBox.className = `hero-arena-preview frame-${frame.id} stage-${mood.css}`;
     stageBox.style.background = '';
     stageBox.style.borderColor = '';
     stageBox.style.boxShadow = '';
     drawTerrainScene($('hero-bg-canvas'), terrain.id);
     if ($('hero-frame-emblem')) $('hero-frame-emblem').textContent = frame.emblem || '🛡️';
+    const moodTag = $('hero-mood-tag');
+    if (moodTag) {
+      moodTag.textContent = mood.label;
+      moodTag.className = `hero-mood-tag ${mood.css}`;
+    }
   }
 
-  drawHeroSprite($('hero-canvas'), getHeroSpriteOptions());
+  const heroCv = $('hero-canvas');
+  if (heroCv) {
+    heroCv.className = `hd-sprite pixel-sprite hero-fg-sprite ${mood.css}`;
+  }
+  drawHeroSprite(heroCv, getHeroSpriteOptions());
 
   const buffsEl = $('hero-buffs');
   buffsEl.innerHTML = '';
@@ -1188,8 +1207,17 @@ function bindEvents() {
   $('hero-canvas').addEventListener('click', () => {
     playJump();
     const cv = $('hero-canvas');
-    cv.classList.remove('hero-jump'); void cv.offsetWidth; cv.classList.add('hero-jump');
-    setTimeout(() => cv.classList.remove('hero-jump'), 450);
+    const mood = getHeroMoodState(state);
+    const jumpCls = (mood.id === 'dehydrated' || mood.id === 'sluggish')
+      ? 'hero-jump-weak'
+      : mood.id === 'supercharged'
+        ? 'hero-jump-super'
+        : 'hero-jump';
+    cv.classList.remove('hero-jump', 'hero-jump-weak', 'hero-jump-super');
+    void cv.offsetWidth;
+    cv.classList.add(jumpCls);
+    setTimeout(() => cv.classList.remove(jumpCls), 520);
+    if (mood.tapMsg) showToast(mood.tapMsg);
   });
   $('btn-add-to-session')?.addEventListener('click', () => {
     if (hasTrainedToday()) { showToast('✅ Sessão de hoje já registrada!', true); return; }

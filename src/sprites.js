@@ -61,19 +61,33 @@ export function drawHeroSprite(canvas, opts = {}) {
   const blade = opts.weaponColors?.blade || (tier >= 11 ? '#e879f9' : tier >= 8 ? '#fde047' : tier >= 4 ? '#38bdf8' : tier >= 2 ? '#cbd5e1' : '#9aa5be');
   const bladeHi = opts.weaponColors?.glow || '#f8fafc';
   const o = '#110c14';
+  const mood = opts.mood || 'normal';
+  const isWeak = mood === 'dehydrated' || mood === 'sluggish';
+  const isSuper = mood === 'supercharged';
+  const isPumped = mood === 'pumped';
+  const slumpY = isWeak ? 1 : 0; // Cabeça/ombros caídos quando sem água ou inativo
 
-  // Evolution Aura (Tier 2+ with dual/solar/supreme upgrades!)
-  if (tier >= 2 || opts.hasAura) {
-    const outerAura = tier >= 11 ? 'rgba(232,121,249,0.28)' : tier >= 10 ? 'rgba(253,224,71,0.34)' : tier >= 7 ? 'rgba(56,189,248,0.26)' : tier >= 5 ? 'rgba(250,204,21,0.32)' : tier >= 3 ? 'rgba(192,132,252,0.24)' : 'rgba(56,189,248,0.18)';
+  // Evolution Aura (desativada quando desidratado/enferrujado; turbinada no modo Imparável!)
+  if (!isWeak && (tier >= 2 || opts.hasAura || isSuper || isPumped)) {
+    const outerAura = isSuper
+      ? 'rgba(250,204,21,0.34)'
+      : isPumped && tier < 2 && !opts.hasAura
+        ? 'rgba(56,189,248,0.2)'
+        : tier >= 11 ? 'rgba(232,121,249,0.28)' : tier >= 10 ? 'rgba(253,224,71,0.34)' : tier >= 7 ? 'rgba(56,189,248,0.26)' : tier >= 5 ? 'rgba(250,204,21,0.32)' : tier >= 3 ? 'rgba(192,132,252,0.24)' : 'rgba(56,189,248,0.18)';
     px(ctx, 3, 2, 26, 28, outerAura, scale);
     px(ctx, 1, 6, 30, 20, outerAura, scale);
-    if (tier >= 7) {
-      px(ctx, 5, 4, 22, 24, 'rgba(250,204,21,0.22)', scale);
+    if (tier >= 7 || isSuper) {
+      px(ctx, 5, 4, 22, 24, isSuper ? 'rgba(56,189,248,0.26)' : 'rgba(250,204,21,0.22)', scale);
     }
-    if (tier >= 5) {
+    if (tier >= 5 || isSuper) {
       px(ctx, 2, 4, 2, 2, '#fef08a', scale);
       px(ctx, 28, 6, 2, 2, '#fef08a', scale);
       px(ctx, 27, 22, 2, 2, '#fde047', scale);
+    }
+    if (isSuper) {
+      px(ctx, 4, 15, 2, 2, '#38bdf8', scale);
+      px(ctx, 26, 13, 2, 2, '#38bdf8', scale);
+      px(ctx, 15, 1, 2, 2, '#fef08a', scale);
     }
     if (tier >= 11) {
       px(ctx, 3, 14, 2, 2, '#e879f9', scale);
@@ -175,79 +189,147 @@ export function drawHeroSprite(canvas, opts = {}) {
   px(ctx, torsoX + 1, 22, torsoW - 2, 2, '#181426', scale);
   px(ctx, 15, 22, 2, 2, '#facc15', scale);
 
-  // Head
-  px(ctx, 10, 7, 13, 12, o, scale);
-  px(ctx, 11, 8, 11, 10, skin.base, scale);
-  px(ctx, 11, 15, 11, 3, skin.shade, scale);
-  px(ctx, 14, 12, 3, 3, '#ffffff', scale); px(ctx, 19, 12, 3, 3, '#ffffff', scale);
-  px(ctx, 15, 12, 2, 3, tier >= 11 ? '#7c3aed' : '#1e1018', scale);
-  px(ctx, 20, 12, 2, 3, tier >= 11 ? '#7c3aed' : '#1e1018', scale);
-  px(ctx, 15, 12, 1, 1, '#ffffff', scale); px(ctx, 20, 12, 1, 1, '#ffffff', scale);
-  if (isFem) {
-    px(ctx, 13, 12, 1, 1, o, scale);
-    px(ctx, 22, 12, 1, 1, o, scale);
-    px(ctx, 13, 15, 2, 1, 'rgba(248,113,113,0.45)', scale);
-    px(ctx, 20, 15, 2, 1, 'rgba(248,113,113,0.45)', scale);
-  }
-  px(ctx, 14, 11, 3, 1, hair.shade, scale); px(ctx, 19, 11, 3, 1, hair.shade, scale);
-  px(ctx, 16, 16, 3, 1, '#9e6248', scale);
+  // Head (desce 1px quando desidratado ou enferrujado)
+  const hY = slumpY;
+  px(ctx, 10, 7 + hY, 13, 12, o, scale);
+  px(ctx, 11, 8 + hY, 11, 10, skin.base, scale);
+  px(ctx, 11, 15 + hY, 11, 3, skin.shade, scale);
 
-  // Hair
-  px(ctx, 9, 4, 14, 6, o, scale); px(ctx, 10, 3, 11, 4, o, scale); px(ctx, 21, 6, 3, 6, o, scale);
-  px(ctx, 10, 5, 12, 5, hair.base, scale); px(ctx, 11, 4, 9, 3, hair.base, scale);
-  px(ctx, 20, 7, 3, 4, hair.base, scale); px(ctx, 10, 9, 3, 4, hair.shade, scale);
-  px(ctx, 12, 5, 3, 2, hair.hi, scale); px(ctx, 17, 5, 3, 1, hair.hi, scale);
-  px(ctx, 14, 8, 4, 2, hair.shade, scale); px(ctx, 18, 9, 3, 2, hair.base, scale);
+  if (mood === 'dehydrated') {
+    // Olhos caídos / semi-fechados + olheiras + boca ofegante + gota grande de suor!
+    px(ctx, 14, 13 + hY, 3, 2, '#ffffff', scale); px(ctx, 19, 13 + hY, 3, 2, '#ffffff', scale);
+    px(ctx, 15, 13 + hY, 2, 2, '#2d1b24', scale); px(ctx, 20, 13 + hY, 2, 2, '#2d1b24', scale);
+    // Pálpebras pesadas caídas
+    px(ctx, 14, 12 + hY, 3, 1, skin.shade, scale); px(ctx, 19, 12 + hY, 3, 1, skin.shade, scale);
+    // Olheiras sutis
+    px(ctx, 14, 15 + hY, 3, 1, 'rgba(99,76,122,0.45)', scale); px(ctx, 19, 15 + hY, 3, 1, 'rgba(99,76,122,0.45)', scale);
+    // Sobrancelhas preocupadas/caídas
+    px(ctx, 14, 11 + hY, 2, 1, hair.shade, scale); px(ctx, 20, 11 + hY, 2, 1, hair.shade, scale);
+    // Boca ofegante aberta (ressecado)
+    px(ctx, 16, 16 + hY, 3, 2, '#5c1a24', scale);
+    px(ctx, 17, 17 + hY, 1, 1, '#f87171', scale);
+  } else if (mood === 'sluggish') {
+    // Olhos sonolentos / quase fechados
+    px(ctx, 14, 13 + hY, 3, 1, '#ffffff', scale); px(ctx, 19, 13 + hY, 3, 1, '#ffffff', scale);
+    px(ctx, 15, 13 + hY, 2, 1, '#1e1018', scale); px(ctx, 20, 13 + hY, 2, 1, '#1e1018', scale);
+    px(ctx, 14, 12 + hY, 3, 1, hair.shade, scale); px(ctx, 19, 12 + hY, 3, 1, hair.shade, scale);
+    // Boca neutra / cansada
+    px(ctx, 16, 16 + hY, 3, 1, '#7c4d3a', scale);
+  } else {
+    // Olhos vivos (com brilho extra se supercharged ou pumped)
+    px(ctx, 14, 12 + hY, 3, 3, '#ffffff', scale); px(ctx, 19, 12 + hY, 3, 3, '#ffffff', scale);
+    const eyeCol = isSuper ? '#0284c7' : tier >= 11 ? '#7c3aed' : '#1e1018';
+    px(ctx, 15, 12 + hY, 2, 3, eyeCol, scale);
+    px(ctx, 20, 12 + hY, 2, 3, eyeCol, scale);
+    px(ctx, 15, 12 + hY, 1, 1, '#ffffff', scale); px(ctx, 20, 12 + hY, 1, 1, '#ffffff', scale);
+    if (isSuper) {
+      px(ctx, 16, 14 + hY, 1, 1, '#fef08a', scale);
+      px(ctx, 21, 14 + hY, 1, 1, '#fef08a', scale);
+    }
+    if (isFem) {
+      px(ctx, 13, 12 + hY, 1, 1, o, scale);
+      px(ctx, 22, 12 + hY, 1, 1, o, scale);
+      px(ctx, 13, 15 + hY, 2, 1, 'rgba(248,113,113,0.45)', scale);
+      px(ctx, 20, 15 + hY, 2, 1, 'rgba(248,113,113,0.45)', scale);
+    }
+    // Sobrancelhas focadas se supercharged/pumped
+    px(ctx, 14, 11 + hY, 3, 1, hair.shade, scale); px(ctx, 19, 11 + hY, 3, 1, hair.shade, scale);
+    if (isSuper || isPumped) {
+      // Sorriso confiante!
+      px(ctx, 15, 16 + hY, 5, 1, '#8c4a32', scale);
+      px(ctx, 16, 16 + hY, 3, 1, '#ffffff', scale);
+    } else {
+      px(ctx, 16, 16 + hY, 3, 1, '#9e6248', scale);
+    }
+  }
+
+  // Hair (acompanha hY)
+  px(ctx, 9, 4 + hY, 14, 6, o, scale); px(ctx, 10, 3 + hY, 11, 4, o, scale); px(ctx, 21, 6 + hY, 3, 6, o, scale);
+  px(ctx, 10, 5 + hY, 12, 5, hair.base, scale); px(ctx, 11, 4 + hY, 9, 3, hair.base, scale);
+  px(ctx, 20, 7 + hY, 3, 4, hair.base, scale); px(ctx, 10, 9 + hY, 3, 4, hair.shade, scale);
+  px(ctx, 12, 5 + hY, 3, 2, hair.hi, scale); px(ctx, 17, 5 + hY, 3, 1, hair.hi, scale);
+  px(ctx, 14, 8 + hY, 4, 2, hair.shade, scale); px(ctx, 18, 9 + hY, 3, 2, hair.base, scale);
   if (isFem) {
-    px(ctx, 21, 10, 2, 6, hair.base, scale);
-    px(ctx, 13, 4, 4, 1, '#f43f5e', scale);
+    px(ctx, 21, 10 + hY, 2, 6, hair.base, scale);
+    px(ctx, 13, 4 + hY, 4, 1, '#f43f5e', scale);
   }
 
   // Crown (Tier 3+, upgraded Triple Royal Crown at Tier 9+)
   if (tier >= 3) {
-    px(ctx, 11, 2, 9, 3, o, scale);
-    px(ctx, 12, 2, 7, 2, '#facc15', scale);
-    px(ctx, 12, 1, 1, 1, '#fef08a', scale);
-    px(ctx, 15, 1, 1, 1, tier >= 6 ? '#f43f5e' : '#38bdf8', scale);
-    px(ctx, 18, 1, 1, 1, '#fef08a', scale);
+    px(ctx, 11, 2 + hY, 9, 3, o, scale);
+    px(ctx, 12, 2 + hY, 7, 2, '#facc15', scale);
+    px(ctx, 12, 1 + hY, 1, 1, '#fef08a', scale);
+    px(ctx, 15, 1 + hY, 1, 1, tier >= 6 ? '#f43f5e' : '#38bdf8', scale);
+    px(ctx, 18, 1 + hY, 1, 1, '#fef08a', scale);
     if (tier >= 9) {
-      px(ctx, 10, 1, 2, 3, '#facc15', scale);
-      px(ctx, 19, 1, 2, 3, '#facc15', scale);
-      px(ctx, 15, 0, 2, 2, '#38bdf8', scale);
+      px(ctx, 10, 1 + hY, 2, 3, '#facc15', scale);
+      px(ctx, 19, 1 + hY, 2, 3, '#facc15', scale);
+      px(ctx, 15, 0 + hY, 2, 2, '#38bdf8', scale);
     }
   }
 
-  // Sword (evolves to longer & glowing runic/cosmic blade!)
-  const swordTop = tier >= 8 ? 0 : tier >= 4 ? 1 : tier >= 2 ? 2 : 5;
-  const bladeH = 19 - swordTop;
+  // Sword (abaixada quando desidratado/enferrujado; erguida e brilhando nos estados ativos!)
+  const swordDrop = isWeak ? 4 : 0;
+  const swordTop = (tier >= 8 ? 0 : tier >= 4 ? 1 : tier >= 2 ? 2 : 5) + swordDrop;
+  const bladeH = Math.max(8, 19 + Math.min(2, swordDrop) - swordTop);
   px(ctx, 6, swordTop, 5, bladeH, o, scale);
   px(ctx, 7, swordTop - 1, 3, 2, o, scale);
-  px(ctx, 7, swordTop, 3, bladeH - 1, blade, scale);
-  px(ctx, 8, swordTop + 1, 1, bladeH - 2, bladeHi, scale);
+  px(ctx, 7, swordTop, 3, bladeH - 1, isWeak ? '#64748b' : blade, scale);
+  px(ctx, 8, swordTop + 1, 1, bladeH - 2, isWeak ? '#94a3b8' : bladeHi, scale);
   px(ctx, 7, swordTop + 1, 1, bladeH - 2, '#475569', scale);
-  if (tier >= 8) {
+  if (!isWeak && (tier >= 8 || isSuper)) {
     // Runic glowing edge
     px(ctx, 8, swordTop + 3, 1, 2, '#fef08a', scale);
     px(ctx, 8, swordTop + 7, 1, 2, '#fef08a', scale);
   }
-  px(ctx, 3, 18, 11, 3, o, scale);
-  px(ctx, 4, 19, 9, 1, '#facc15', scale);
-  px(ctx, 5, 19, 7, 1, '#fef08a', scale);
-  px(ctx, 4, 20, 9, 1, '#b45309', scale);
-  px(ctx, 6, 21, 5, 4, o, scale);
-  px(ctx, 7, 21, 3, 3, skin.base, scale);
-  px(ctx, 7, 24, 3, 2, '#eab308', scale);
+  const guardY = 18 + Math.min(2, swordDrop);
+  px(ctx, 3, guardY, 11, 3, o, scale);
+  px(ctx, 4, guardY + 1, 9, 1, '#facc15', scale);
+  px(ctx, 5, guardY + 1, 7, 1, '#fef08a', scale);
+  px(ctx, 4, guardY + 2, 9, 1, '#b45309', scale);
+  px(ctx, 6, guardY + 3, 5, 4, o, scale);
+  px(ctx, 7, guardY + 3, 3, 3, skin.base, scale);
+  px(ctx, 7, guardY + 6, 3, 2, '#eab308', scale);
 
-  // Shield (gains golden emblem Tier 2+, cyan gem Tier 4+, glowing runic trim Tier 7+)
-  px(ctx, 19, 18, 10, 11, o, scale); px(ctx, 20, 28, 8, 2, o, scale);
-  px(ctx, 20, 19, 8, 9, outfit.shield, scale); px(ctx, 21, 27, 6, 2, outfit.shield, scale);
-  px(ctx, 21, 19, 6, 1, '#fde047', scale); px(ctx, 20, 20, 1, 7, '#f59e0b', scale);
-  if (tier >= 7) {
-    px(ctx, 27, 20, 1, 7, '#38bdf8', scale);
+  // Shield (desce 1px quando fraco)
+  const shY = slumpY;
+  px(ctx, 19, 18 + shY, 10, 11, o, scale); px(ctx, 20, 28 + shY, 8, 2, o, scale);
+  px(ctx, 20, 19 + shY, 8, 9, outfit.shield, scale); px(ctx, 21, 27 + shY, 6, 2, outfit.shield, scale);
+  px(ctx, 21, 19 + shY, 6, 1, '#fde047', scale); px(ctx, 20, 20 + shY, 1, 7, '#f59e0b', scale);
+  if (tier >= 7 && !isWeak) {
+    px(ctx, 27, 20 + shY, 1, 7, '#38bdf8', scale);
   }
-  px(ctx, 22, 21, 4, 5, '#cbd5e1', scale); px(ctx, 23, 21, 2, 4, '#f8fafc', scale);
-  if (tier >= 2) px(ctx, 23, 22, 2, 2, '#facc15', scale);
-  if (tier >= 4) px(ctx, 23, 23, 2, 1, '#38bdf8', scale);
+  px(ctx, 22, 21 + shY, 4, 5, '#cbd5e1', scale); px(ctx, 23, 21 + shY, 2, 4, '#f8fafc', scale);
+  if (tier >= 2) px(ctx, 23, 22 + shY, 2, 2, '#facc15', scale);
+  if (tier >= 4) px(ctx, 23, 23 + shY, 2, 1, '#38bdf8', scale);
+
+  // Efeitos 32-bit de estado sobre o sprite
+  if (mood === 'dehydrated') {
+    // Gota grande de suor azul-clara na têmpora + gotinha caindo
+    px(ctx, 23, 9, 3, 4, o, scale);
+    px(ctx, 24, 10, 2, 2, '#38bdf8', scale);
+    px(ctx, 24, 10, 1, 1, '#e0f2fe', scale);
+    px(ctx, 25, 14, 1, 2, '#38bdf8', scale);
+  } else if (mood === 'sluggish') {
+    // "Z" pixelados de sonolência/inatividade no canto superior direito
+    px(ctx, 24, 3, 4, 1, '#cbd5e1', scale);
+    px(ctx, 26, 4, 1, 1, '#cbd5e1', scale);
+    px(ctx, 25, 5, 1, 1, '#cbd5e1', scale);
+    px(ctx, 24, 6, 4, 1, '#cbd5e1', scale);
+    // z menor
+    px(ctx, 28, 1, 3, 1, '#94a3b8', scale);
+    px(ctx, 29, 2, 1, 1, '#94a3b8', scale);
+    px(ctx, 28, 3, 3, 1, '#94a3b8', scale);
+  } else if (isPumped) {
+    // Faísca de vigor/energia perto da cabeça
+    px(ctx, 25, 5, 1, 3, '#fef08a', scale);
+    px(ctx, 24, 6, 3, 1, '#fef08a', scale);
+  } else if (isSuper) {
+    // Cruz de brilho dourado + raiozinho azul
+    px(ctx, 25, 3, 1, 5, '#fef08a', scale);
+    px(ctx, 23, 5, 5, 1, '#fef08a', scale);
+    px(ctx, 25, 5, 1, 1, '#ffffff', scale);
+  }
 }
 
 /**
