@@ -36,7 +36,7 @@ export function buildTestNotification(cur) {
   const royalPart = plan ? `Faltam ${plan.daysLeft}d pro Dragão do Sedentarismo!` : 'Sua jornada de 66 dias te espera!';
   const waterPart = faltam > 0 ? `Faltam ${faltam} ml de água hoje.` : 'Meta de água 100% batida!';
   return {
-    title: `🐉 ALERTA ROYAL — ${name} (Nv ${cur?.level || 1})!`,
+    title: `⚔️ ALERTA ROYAL — ${name} (Nv ${cur?.level || 1})!`,
     body: `${royalPart} ${waterPart} Treine ou beba água agora para ganhar XP e Energia ⚡!`
   };
 }
@@ -109,7 +109,7 @@ export function setupReminderTimers(getState, saveState, getTodayKey, showToast)
       if (hoursSinceWorkout >= 48) {
         lastAutoWorkoutNotifDay = today;
         sendNotification(
-          '🐉 O DRAGÃO DO SEDENTARISMO ESTÁ CRESCENDO!',
+          '⚔️ O DRAGÃO DO SEDENTARISMO ESTÁ CRESCENDO!',
           'Você está há 2 dias sem treinar! 15 min hoje já protegem sua rotina de 66 dias e carregam sua Energia ⚡!',
           showToast
         );

@@ -236,6 +236,46 @@ function renderHud() {
   $('hud-gold').textContent = `🪙 ${state.gold}`;
 }
 
+function getP5ObjectiveText(plan) {
+  const p = state.persona;
+  if (!plan || !p?.active) return 'Trace sua meta no Modo Royal';
+  if (p.bossDefeated) return 'Dragão derrotado — inicie nova meta';
+  if (plan.daysLeft === 0 || plan.canChallengeBoss) return 'Derrote o Dragão do Sedentarismo';
+  const wInfo = getNextWeighInInfo(p);
+  if (wInfo.canLog) return 'Faça sua pesagem oficial hoje';
+  if (!hasTrainedToday()) return 'Complete seu treino de hoje';
+  if (state.waterTodayMl < state.waterGoalMl) return 'Bata sua meta de água hoje';
+  if ((state.stagesPlayedToday || 0) < MAX_DAILY_STAGES) return 'Avance nas masmorras hoje';
+  return 'Meta do dia concluída — continue firme';
+}
+
+function buildP5CountdownInner(plan) {
+  const objective = getP5ObjectiveText(plan);
+  let digitsHtml = '<span class="p5-digit d0 p5-word">META</span>';
+  let kicker = 'Modo Royal';
+  let eventTitle = 'Sem Prazo:';
+  if (plan) {
+    kicker = 'Dias até a';
+    eventTitle = 'Batalha Final:';
+    if (plan.daysLeft === 0) {
+      digitsHtml = '<span class="p5-digit d0 p5-word">HOJE</span>';
+    } else {
+      const chars = String(plan.daysLeft).split('');
+      digitsHtml = chars.map((ch, idx) => `<span class="p5-digit d${idx % 2}">${ch}</span>`).join('');
+    }
+  }
+  return `
+    <div class="p5-top">
+      <div class="p5-label-col">
+        <span class="p5-kicker">${kicker}</span>
+        <span class="p5-event">${eventTitle}</span>
+      </div>
+      <div class="p5-digits">${digitsHtml}</div>
+    </div>
+    <div class="p5-ribbon"><span class="p5-objective">${objective}</span></div>
+  `;
+}
+
 function renderHeroTab() {
   const tier = getHeroTier(state.level);
   const combat = getHeroCombatStats();
@@ -249,29 +289,12 @@ function renderHeroTab() {
   const royalBanner = $('hero-royal-countdown');
   if (royalBanner) {
     const plan = calcPersonaPlan(state.persona);
-    if (plan) {
-      const daysTxt = plan.daysLeft === 0 ? 'DIA FINAL!' : `${plan.daysLeft} ${plan.daysLeft === 1 ? 'DIA' : 'DIAS'}`;
-      royalBanner.innerHTML = `
-        <div class="hero-dragon-left">
-          <span class="hero-dragon-kicker">🐉 DRAGÃO DO SEDENTARISMO</span>
-          <strong class="hero-dragon-days">${daysTxt}</strong>
-        </div>
-        <button type="button" id="btn-hero-open-royal" class="pixel-btn btn-danger">ROYAL ↗</button>
-      `;
-    } else {
-      royalBanner.innerHTML = `
-        <div class="hero-dragon-left">
-          <span class="hero-dragon-kicker">🐉 DRAGÃO DO SEDENTARISMO</span>
-          <strong class="hero-dragon-days">DEFINIR META</strong>
-        </div>
-        <button type="button" id="btn-hero-open-royal" class="pixel-btn btn-danger">INICIAR ↗</button>
-      `;
-    }
-    $('btn-hero-open-royal')?.addEventListener('click', () => {
+    royalBanner.innerHTML = buildP5CountdownInner(plan);
+    royalBanner.onclick = () => {
       document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'rank'));
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'tab-rank'));
       $('main-content').scrollTop = 0;
-    });
+    };
   }
 
   const stageBox = $('hero-arena-preview');
@@ -1010,8 +1033,9 @@ function renderRankTab() {
     setupEl.classList.add('hidden'); activeEl.classList.remove('hidden');
     const plan = calcPersonaPlan(p);
     if (plan) {
-      $('persona-days-left').textContent = plan.daysLeft === 0 ? 'DIA FINAL!' : `FALTAM ${plan.daysLeft} DIAS`;
-      $('persona-deadline-sub').textContent = `PRAZO: ${p.deadlineDate} • SEMANA ${plan.currentWeek}/${plan.totalWeeks}`;
+      if ($('persona-p5-countdown')) $('persona-p5-countdown').innerHTML = buildP5CountdownInner(plan);
+      if ($('persona-days-left')) $('persona-days-left').textContent = plan.daysLeft === 0 ? 'DIA FINAL!' : `FALTAM ${plan.daysLeft} DIAS`;
+      if ($('persona-deadline-sub')) $('persona-deadline-sub').textContent = `PRAZO: ${p.deadlineDate} • SEMANA ${plan.currentWeek}/${plan.totalWeeks}`;
       if ($('persona-w-start')) $('persona-w-start').textContent = `${Number(p.startWeight).toFixed(1)} kg`;
       if ($('persona-w-current')) $('persona-w-current').textContent = `${Number(p.currentWeight).toFixed(1)} kg`;
       if ($('persona-w-target')) $('persona-w-target').textContent = `${plan.targetWeight} kg`;

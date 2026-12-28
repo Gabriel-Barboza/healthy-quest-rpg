@@ -41,12 +41,15 @@
       <!-- TAB 1: HERÓI -->
       <section id="tab-hero" class="tab-panel active" aria-label="Herói">
         <div class="pixel-card hero-stage">
-          <div id="hero-royal-countdown" class="hero-dragon-card">
-            <div class="hero-dragon-left">
-              <span class="hero-dragon-kicker">🐉 DRAGÃO DO SEDENTARISMO</span>
-              <strong class="hero-dragon-days">DEFINIR META</strong>
+          <div id="hero-royal-countdown" class="p5-countdown p5-clickable" role="button" tabindex="0" aria-label="Abrir Modo Royal">
+            <div class="p5-top">
+              <div class="p5-label-col">
+                <span class="p5-kicker">Dias até a</span>
+                <span class="p5-event">Batalha Final:</span>
+              </div>
+              <div class="p5-digits"><span class="p5-digit d0">--</span></div>
             </div>
-            <button type="button" id="btn-hero-open-royal" class="pixel-btn btn-danger">ROYAL ↗</button>
+            <div class="p5-ribbon"><span class="p5-objective">Trace sua meta no Modo Royal</span></div>
           </div>
 
           <div class="hero-stage-header">
@@ -518,16 +521,22 @@
 
           <!-- Active Persona Dashboard -->
           <div id="persona-active-panel" class="hidden">
-            <!-- 1. Dias faltando no topo antes do Dragão -->
-            <div class="persona-deadline-banner">
-              <div class="persona-days-num" id="persona-days-left">30 DIAS</div>
-              <div class="persona-days-sub" id="persona-deadline-sub">PRAZO FINAL</div>
+            <!-- 1. Contador estilo Persona 5 no topo antes do Dragão -->
+            <div id="persona-p5-countdown" class="p5-countdown">
+              <div class="p5-top">
+                <div class="p5-label-col">
+                  <span class="p5-kicker">Dias até a</span>
+                  <span class="p5-event">Batalha Final:</span>
+                </div>
+                <div class="p5-digits"><span class="p5-digit d0">3</span><span class="p5-digit d1">0</span></div>
+              </div>
+              <div class="p5-ribbon"><span class="p5-objective">Quebre a barreira do Dragão</span></div>
             </div>
 
             <!-- 2. Dragão do Sedentarismo grande logo abaixo -->
             <div class="royal-dragon-hero">
               <canvas id="persona-boss-canvas" width="144" height="144" class="pixel-sprite royal-dragon-canvas"></canvas>
-              <div class="pixel-subheading" style="color:#f87171; margin-top:4px;">🐉 DRAGÃO DO SEDENTARISMO</div>
+              <div class="pixel-subheading" style="color:#f87171; margin-top:4px;">DRAGÃO DO SEDENTARISMO</div>
 
               <div class="bars-stack" style="width:100%; margin-top:8px;">
                 <div class="bar-row">

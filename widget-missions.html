@@ -67,7 +67,7 @@
       $('wm-meta').textContent = `Nv ${state.level} • ⚡ ${state.energy}/${MAX_ENERGY} • 🔥 ${state.streakWeeks}s`;
 
       const plan = calcPersonaPlan(state.persona);
-      $('wm-royal').textContent = plan ? `🐉 Dragão do Sedentarismo em ${plan.daysLeft} dias (${plan.progressPct}%)` : '👑 Modo Royal inativo';
+      $('wm-royal').textContent = plan ? `👑 Dragão do Sedentarismo em ${plan.daysLeft} dias (${plan.progressPct}%)` : '👑 Modo Royal inativo';
 
       const quests = [
         { key: 'workout', title: 'Fazer 1 sessão de treino hoje', reward: '⭐ +20 XP' },

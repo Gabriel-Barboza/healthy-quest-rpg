@@ -260,7 +260,7 @@ class MissionsWidgetProvider : AppWidgetProvider() {
                     context,
                     "$name (${tier.rank})",
                     "Nv $lv • ⚡ $energy/4 • 🔥 ${streak}s",
-                    if (royal != null) "🐉 Dragão do Sedentarismo em ${royal.daysLeft} dias (${royal.progressPct}%)" else "👑 Modo Royal inativo"
+                    if (royal != null) "👑 Dragão do Sedentarismo em ${royal.daysLeft} dias (${royal.progressPct}%)" else "👑 Modo Royal inativo"
                 )
             )
 

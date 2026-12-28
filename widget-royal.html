@@ -21,9 +21,15 @@
       <a href="./index.html?tab=rank" class="muted-tag" style="text-decoration:none; color:#facc15;">Abrir Royal ↗</a>
     </div>
 
-    <div class="persona-deadline-banner" style="margin-bottom:8px;">
-      <div class="persona-days-num" id="wr-days">-- DIAS</div>
-      <div class="persona-days-sub" id="wr-sub">ATÉ O DRAGÃO DO SEDENTARISMO</div>
+    <div id="wr-p5" class="p5-countdown" style="margin-bottom:10px;">
+      <div class="p5-top">
+        <div class="p5-label-col">
+          <span class="p5-kicker">Dias até a</span>
+          <span class="p5-event">Batalha Final:</span>
+        </div>
+        <div class="p5-digits"><span class="p5-digit d0">--</span></div>
+      </div>
+      <div class="p5-ribbon"><span class="p5-objective">Abra o app e inicie o Modo Royal</span></div>
     </div>
 
     <div class="royal-grid">
@@ -55,11 +61,25 @@
       const p = state.persona;
       const plan = calcPersonaPlan(p);
       if (!plan) {
-        $('wr-days').textContent = 'INATIVO';
-        $('wr-sub').textContent = 'ABRA O APP E INICIE O MODO ROYAL';
+        $('wr-p5').innerHTML = `
+          <div class="p5-top">
+            <div class="p5-label-col"><span class="p5-kicker">Modo Royal</span><span class="p5-event">Inativo:</span></div>
+            <div class="p5-digits"><span class="p5-digit d0 p5-word">META</span></div>
+          </div>
+          <div class="p5-ribbon"><span class="p5-objective">Abra o app e inicie o Modo Royal</span></div>`;
       } else {
-        $('wr-days').textContent = plan.daysLeft === 0 ? 'DIA FINAL!' : `FALTAM ${plan.daysLeft} DIAS`;
-        $('wr-sub').textContent = `PRAZO: ${p.deadlineDate} • SEMANA ${plan.currentWeek}/${plan.totalWeeks}`;
+        const digitsHtml = plan.daysLeft === 0
+          ? '<span class="p5-digit d0 p5-word">HOJE</span>'
+          : String(plan.daysLeft).split('').map((ch, idx) => `<span class="p5-digit d${idx % 2}">${ch}</span>`).join('');
+        const objTxt = plan.daysLeft === 0 || plan.canChallengeBoss
+          ? 'Derrote o Dragão do Sedentarismo'
+          : `Meta: -${plan.thisWeekTarget} kg nesta semana`;
+        $('wr-p5').innerHTML = `
+          <div class="p5-top">
+            <div class="p5-label-col"><span class="p5-kicker">Dias até a</span><span class="p5-event">Batalha Final:</span></div>
+            <div class="p5-digits">${digitsHtml}</div>
+          </div>
+          <div class="p5-ribbon"><span class="p5-objective">${objTxt}</span></div>`;
         $('wr-start').textContent = `${p.startWeight.toFixed(1)}kg`;
         $('wr-cur').textContent = `${p.currentWeight.toFixed(1)}kg`;
         $('wr-goal').textContent = `${plan.targetWeight}kg`;

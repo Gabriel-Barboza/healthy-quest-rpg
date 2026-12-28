@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v22-emil-craft';
+const CACHE_NAME = 'healthyquest-v23-p5-countdown';
 const ASSETS = [
   './',
   './index.html',

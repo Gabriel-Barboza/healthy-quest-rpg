@@ -178,7 +178,7 @@ export const ACHIEVEMENTS = [
   { id: 'ach_water_streak_7', icon: '💦', title: 'Hidratação 7 Dias', desc: '7 dias seguidos batendo a meta de água', target: 7, reward: 'Moldura Safira Onda 🌊', getVal: (s) => getWaterStreak(s.waterGoalDays) },
   { id: 'ach_workouts_10', icon: '⚔️', title: 'Guerreiro do Ferro', desc: 'Complete 10 sessões de treino', target: 10, reward: 'Terreno Vulcão + Moldura Ferro 🌋', getVal: (s) => (s.workouts || []).length },
   { id: 'ach_recipes_10', icon: '🍲', title: 'Chef Fit Brasileiro', desc: 'Registre 10 receitas brasileiras fit', target: 10, reward: 'Terreno Cozinha BR + Moldura Chef 🇧🇷', getVal: (s) => s.recipesTotalCount || 0 },
-  { id: 'ach_boss_1', icon: '🐉', title: 'Caçador de Chefes', desc: 'Derrote 1 Sub-Chefe ou Chefe', target: 1, reward: 'Terreno Palácio Royal 👑', getVal: (s) => s.bossesDefeated || 0 },
+  { id: 'ach_boss_1', icon: '⚔️', title: 'Caçador de Chefes', desc: 'Derrote 1 Sub-Chefe ou Chefe', target: 1, reward: 'Terreno Palácio Royal 👑', getVal: (s) => s.bossesDefeated || 0 },
   { id: 'ach_days_15', icon: '🌟', title: 'Disciplina Crescente', desc: 'Treine em 15 dias diferentes', target: 15, reward: '+150 🪙', getVal: (s) => new Set((s.workouts || []).map((w) => w.date)).size },
   { id: 'ach_combo_10', icon: '💥', title: 'Fusão Implacável', desc: 'Complete 10 sessões em Combo', target: 10, reward: 'Selo Combo Supremo 🔥', getVal: (s) => s.combosCompleted || 0 },
   { id: 'ach_water_streak_14', icon: '🧊', title: 'Mestre das Águas', desc: '14 dias seguidos batendo a meta de água', target: 14, reward: 'Glória Hídrica 💧', getVal: (s) => getWaterStreak(s.waterGoalDays) },
@@ -288,7 +288,7 @@ export const DUNGEONS = [
   {
     id: 'vulcao',
     name: 'Vulcão da Procrastinação',
-    icon: '🐉',
+    icon: '🌋',
     mapX: 50, mapY: 78,
     themeBg: 'linear-gradient(180deg, #2e1116 0%, #571919 65%, #3b1c17 65%, #1f0e0c 100%)',
     accent: '#f87171',
