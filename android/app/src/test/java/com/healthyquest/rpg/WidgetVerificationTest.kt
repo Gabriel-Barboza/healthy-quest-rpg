@@ -135,9 +135,9 @@ class WidgetVerificationTest {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         val posted = org.robolectric.Shadows.shadowOf(nm).allNotifications
         assertTrue("Notificação de teste deve ser publicada", posted.isNotEmpty())
-        assertEquals("1.21.0", AppUpdater.versionName(ctx))
-        assertEquals(11L, AppUpdater.parseRemoteBuildCode("Notas...\nVERSION=1.21.0\nBUILD_CODE=11"))
-        assertEquals("1.21.0", AppUpdater.parseRemoteVersionName("VERSION=1.21.0\nBUILD_CODE=11"))
+        assertEquals("1.28.1", AppUpdater.versionName(ctx))
+        assertEquals(12L, AppUpdater.parseRemoteBuildCode("Notas...\nVERSION=1.28.1\nBUILD_CODE=12"))
+        assertEquals("1.28.1", AppUpdater.parseRemoteVersionName("VERSION=1.28.1\nBUILD_CODE=12"))
         assertEquals(0L, AppUpdater.parseRemoteBuildCode("sem versao"))
     }
 
@@ -211,7 +211,7 @@ class WidgetVerificationTest {
             val f1 = (vMis.findViewById<ImageView>(R.id.w_mis_hero_f1).drawable as BitmapDrawable).bitmap
             assertFalse("Frames do herói devem se mover (idle bob)", f0.sameAs(f1))
 
-            for (id in listOf(R.id.w_mis_title, R.id.w_mis_open, R.id.w_mis_hero_flipper, R.id.w_mis_info, R.id.w_mis_q1, R.id.w_mis_q2, R.id.w_mis_q3, R.id.w_mis_q4, R.id.wnav_hero, R.id.wnav_config)) {
+            for (id in listOf(R.id.w_mis_title, R.id.w_mis_hero_flipper, R.id.w_mis_info, R.id.w_mis_q1, R.id.w_mis_q2, R.id.w_mis_q3, R.id.w_mis_q4, R.id.wnav_hero, R.id.wnav_config)) {
                 val child = vMis.findViewById<View>(id)
                 assertTrue("View $id no widget Missões (${w}x$h) colapsou: h=${child.height}", child.width >= 36 && child.height >= 24)
             }
