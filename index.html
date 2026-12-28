@@ -111,10 +111,9 @@
           <div id="heropanel-evolution" class="hero-subpanel hidden" style="margin-bottom: 12px;">
             <div class="custom-box">
               <div class="card-header" style="margin-bottom: 6px;">
-                <span class="pixel-subheading">🧬 EVOLUÇÃO DO HERÓI</span>
+                <span class="title-with-help"><span class="pixel-subheading">🧬 EVOLUÇÃO</span><button type="button" class="help-dot" data-help="evo" aria-label="Ajuda sobre Evolução">?</button></span>
                 <span id="evo-tier-tag" class="muted-tag">Estágio 1/12</span>
               </div>
-              <p class="helper-text">12 estágios de evolução visual (Nv 1 → 60).</p>
               <div id="evolution-compare" class="evo-compare-grid"></div>
               <div class="pixel-label" style="margin: 10px 0 6px;">LINHA DO TEMPO DE EVOLUÇÃO (12 ESTÁGIOS):</div>
               <div id="evolution-timeline" class="evo-timeline-grid"></div>
@@ -124,10 +123,9 @@
           <!-- Subpanel: Balanced Armor, Weapon, Amulet & Infinite Forge Shop -->
           <div id="heropanel-shop" class="hero-subpanel hidden" style="margin-bottom: 12px;">
             <div class="card-header" style="margin-bottom: 6px;">
-              <span class="pixel-subheading">🛡️ LOJA & FORJA INFINITA ∞</span>
+              <span class="title-with-help"><span class="pixel-subheading">🛡️ LOJA & FORJA ∞</span><button type="button" class="help-dot" data-help="shop" aria-label="Ajuda sobre Loja e Forja">?</button></span>
               <span id="shop-gold-tag" class="muted-tag">🪙 0</span>
             </div>
-            <p class="helper-text">28 itens (Nv 1–42) + Forja ∞.</p>
             <div id="shop-filters" class="filter-chips" style="margin-bottom: 8px;">
               <button type="button" class="chip active" data-shopcat="all">Todos</button>
               <button type="button" class="chip" data-shopcat="armor">🛡️ Armaduras</button>
@@ -206,8 +204,8 @@
       <section id="tab-workouts" class="tab-panel" aria-label="Treinos e Calendário">
         <div class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">🏋️ REGISTRAR TREINO</h2>
-            <span class="muted-tag">Ganha XP + ⚡</span>
+            <span class="title-with-help"><h2 class="pixel-subheading">🏋️ TREINO</h2><button type="button" class="help-dot" data-help="workout" aria-label="Ajuda sobre Treino e Combo">?</button></span>
+            <span class="muted-tag">+XP +⚡</span>
           </div>
           <div id="workout-types-grid" class="workout-grid"></div>
 
@@ -239,7 +237,7 @@
               <button type="button" id="btn-add-to-session" class="pixel-btn btn-warning" style="padding:6px 8px;">➕ ADICIONAR</button>
             </div>
             <div id="session-combo-list" class="session-combo-list">
-              <div class="history-sub">Toque em <strong>➕ ADICIONAR</strong> para combinar 2+ treinos.</div>
+              <div class="history-sub">Sem combo.</div>
             </div>
           </div>
 
@@ -250,7 +248,7 @@
           <input type="text" id="workout-note" class="pixel-input" maxlength="60" placeholder="Nota opcional (ex: Peito e tríceps, corrida 5km...)" />
 
           <button id="btn-complete-workout" class="pixel-btn btn-primary full-width">
-            ⚔️ CONCLUIR TREINO E GANHAR XP + ⚡!
+            ⚔️ CONCLUIR TREINO
           </button>
         </div>
 
@@ -303,7 +301,7 @@
         <!-- VIEW 1: ALOLA-STYLE PIXEL ART ARCHIPELAGO MAP -->
         <div id="overworld-view" class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">🗺️ ARQUIPÉLAGO ROYAL</h2>
+            <span class="title-with-help"><h2 class="pixel-subheading">🗺️ MAPA</h2><button type="button" class="help-dot" data-help="map" aria-label="Ajuda sobre o Mapa">?</button></span>
             <div style="display:flex; gap:6px; align-items:center;">
               <a href="./bestiario.html" class="muted-tag" style="text-decoration:none; color:#facc15;">📖 Bestiário</a>
               <span id="battle-daily-pill" class="muted-tag">⚔️ 0/2 hoje</span>
@@ -312,11 +310,9 @@
           </div>
 
           <div id="map-royal-gate" class="xp-preview-box hidden" style="border-color:#f87171; background:#2b141f;">
-            <div style="margin-bottom:8px;">👑 <strong>Inicie o Modo Royal primeiro</strong> para liberar o Arquipélago!</div>
-            <button type="button" id="btn-goto-royal" class="pixel-btn btn-danger full-width">👑 IR PARA O MODO ROYAL</button>
+            <div style="margin-bottom:8px;">👑 <strong>Inicie o Modo Royal</strong> para liberar as ilhas.</div>
+            <button type="button" id="btn-goto-royal" class="pixel-btn btn-danger full-width">👑 ABRIR ROYAL</button>
           </div>
-
-          <p class="helper-text">Toque em uma ilha para batalhar (até 2 fases/dia).</p>
 
           <div class="overworld-map" id="overworld-map">
             <canvas id="archipelago-canvas" width="320" height="240" class="overworld-svg pixel-sprite"></canvas>
@@ -327,10 +323,9 @@
         <!-- ACHIEVEMENTS SECTION BELOW THE MAP -->
         <div id="map-achievements-card" class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">🏆 CONQUISTAS & COSMÉTICOS</h2>
+            <span class="title-with-help"><h2 class="pixel-subheading">🏆 CONQUISTAS</h2><button type="button" class="help-dot" data-help="ach" aria-label="Ajuda sobre Conquistas">?</button></span>
             <span id="ach-count-tag" class="muted-tag">0 / 20</span>
           </div>
-          <p class="helper-text">Complete conquistas para liberar Cenários e Molduras.</p>
           <div id="achievements-list" class="ach-list"></div>
         </div>
 
@@ -390,7 +385,7 @@
       <section id="tab-health" class="tab-panel" aria-label="Saúde">
         <div class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">💧 CHECKLIST DE ÁGUA</h2>
+            <span class="title-with-help"><h2 class="pixel-subheading">💧 ÁGUA</h2><button type="button" class="help-dot" data-help="water" aria-label="Ajuda sobre Água">?</button></span>
             <span id="water-goal-label" class="muted-tag">Meta: 2000 ml</span>
           </div>
 
@@ -406,8 +401,6 @@
             <div id="water-morning-hint" class="history-sub">🌅 Bônus Manhã (50% antes das 12:30): Faltam 1000 ml</div>
             <div id="water-streak-hint" class="history-sub" style="color:#7dd3fc;">🔥 Sequência de água: 0 dia(s) seguidos</div>
           </div>
-
-          <p class="helper-text">Marcos: 25% • 50% (+🧪) • 75% (+⚡) • 100% (+🧪⚡)</p>
 
           <!-- Big Animated Filling Water Glass -->
           <div class="big-glass-wrap">
@@ -474,7 +467,7 @@
             </select>
           </div>
           <button id="btn-generate-recipe" class="pixel-btn btn-warning full-width" style="margin-bottom: 10px;">
-            🎲 GERAR NOVA RECEITA BRASILEIRA FIT!
+            🎲 GERAR RECEITA FIT
           </button>
           <div id="generated-recipe-slot"></div>
 
@@ -494,7 +487,7 @@
         <!-- Persona-style Weight Goal & Super Boss Mode -->
         <div class="pixel-card persona-card">
           <div class="card-header">
-            <h2 class="pixel-subheading" style="color:#f87171;">👑 MODO ROYAL (DRAGÃO DO SEDENTARISMO)</h2>
+            <span class="title-with-help"><h2 class="pixel-subheading" style="color:#f87171;">👑 MODO ROYAL</h2><button type="button" class="help-dot" data-help="royal" aria-label="Ajuda sobre Modo Royal">?</button></span>
             <div style="display:flex; gap:4px; align-items:center;">
               <span id="royal-cloud-pill" class="muted-tag">☁️ Local</span>
               <span id="persona-season-badge" class="muted-tag">Cap. 1</span>
@@ -503,7 +496,6 @@
 
           <!-- Setup Form (shown when inactive or editing) -->
           <div id="persona-setup-panel">
-            <p class="helper-text">Defina sua meta de peso e prazo para enfrentar o Dragão do Sedentarismo.</p>
             <div class="persona-form-grid">
               <div>
                 <label class="pixel-label" for="p-weight">Peso atual (kg)</label>
@@ -534,7 +526,7 @@
                 </select>
               </div>
             </div>
-            <button type="button" id="btn-start-persona" class="pixel-btn btn-danger full-width">🎭 INICIAR JORNADA DO PALÁCIO!</button>
+            <button type="button" id="btn-start-persona" class="pixel-btn btn-danger full-width">👑 INICIAR MODO ROYAL</button>
           </div>
 
           <!-- Active Persona Dashboard -->
@@ -606,11 +598,10 @@
         <!-- Cloud Save (Vercel Blob) -->
         <div class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">☁️ SALVAMENTO NA NUVEM (DEFINITIVO)</h2>
+            <span class="title-with-help"><h2 class="pixel-subheading">☁️ NUVEM</h2><button type="button" class="help-dot" data-help="cloud" aria-label="Ajuda sobre Salvamento na Nuvem">?</button></span>
             <span id="cloud-sync-status" class="muted-tag">Local</span>
           </div>
-          <p class="helper-text">Código pessoal para salvar automaticamente na nuvem.</p>
-          <input type="text" id="cloud-code-input" class="pixel-input" maxlength="32" placeholder="Seu código secreto (ex: gabriel-2026)" />
+          <input type="text" id="cloud-code-input" class="pixel-input" maxlength="32" placeholder="Código pessoal (ex: gabriel-2026)" />
           <div class="battle-controls">
             <button type="button" id="btn-cloud-save" class="pixel-btn btn-primary">☁️ SALVAR NUVEM</button>
             <button type="button" id="btn-cloud-load" class="pixel-btn btn-water">⬇ RESTAURAR NUVEM</button>
@@ -620,10 +611,9 @@
         <!-- Android Notifications & Native Calendar Alarms (.ics) -->
         <div class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">🔔 NOTIFICAÇÕES NO CELULAR</h2>
+            <span class="title-with-help"><h2 class="pixel-subheading">🔔 NOTIFICAÇÕES</h2><button type="button" class="help-dot" data-help="notifs" aria-label="Ajuda sobre Notificações">?</button></span>
             <span id="notif-status-tag" class="muted-tag">Inativo</span>
           </div>
-          <p class="helper-text">Lembretes de água e treino no celular.</p>
 
           <div class="settings-stack">
             <button id="btn-enable-notifs" class="pixel-btn btn-primary full-width">🔔 ATIVAR NOTIFICAÇÕES DO APP</button>
@@ -661,17 +651,17 @@
           </div>
         </div>
 
-        <!-- Painel nativo (aparece s\u00f3 dentro do APK) -->
+        <!-- Painel nativo (aparece só dentro do APK) -->
         <div id="apk-panel" class="pixel-card hidden">
           <div class="card-header">
-            <h2 class="pixel-subheading">\ud83e\udd16 APP ANDROID</h2>
+            <h2 class="pixel-subheading">🤖 APP ANDROID</h2>
             <span id="apk-version" class="muted-tag">v?</span>
           </div>
           <div class="battle-controls">
-            <button type="button" id="btn-apk-update" class="pixel-btn btn-primary full-span">\ud83d\udd04 ATUALIZAR APP</button>
-            <button type="button" id="btn-apk-notif-test" class="pixel-btn btn-warning">\ud83d\udd14 TESTAR AVISO</button>
-            <button type="button" id="btn-apk-notif-settings" class="pixel-btn btn-secondary">\u2699\ufe0f PERMISS\u00d5ES</button>
-            <button type="button" id="btn-apk-battery" class="pixel-btn btn-water full-span">\ud83d\udd0b LIBERAR BATERIA (AVISOS EM 2\u00ba PLANO)</button>
+            <button type="button" id="btn-apk-update" class="pixel-btn btn-primary full-span">🔄 ATUALIZAR APP</button>
+            <button type="button" id="btn-apk-notif-test" class="pixel-btn btn-warning">🔔 TESTAR AVISO</button>
+            <button type="button" id="btn-apk-notif-settings" class="pixel-btn btn-secondary">⚙️ PERMISSÕES</button>
+            <button type="button" id="btn-apk-battery" class="pixel-btn btn-water full-span">🔋 LIBERAR BATERIA</button>
           </div>
           <div id="apk-status" class="history-sub" style="margin-top:8px;min-height:22px;"></div>
         </div>
@@ -679,11 +669,10 @@
         <!-- Widgets & Tutorial Hub -->
         <div class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">📱 APP ANDROID (.APK) & WIDGETS</h2>
+            <span class="title-with-help"><h2 class="pixel-subheading">📱 APK & WIDGETS</h2><button type="button" class="help-dot" data-help="widgets" aria-label="Ajuda sobre APK e Widgets">?</button></span>
             <span class="muted-tag">4 Widgets</span>
           </div>
-          <p class="helper-text">Android: baixe o APK (4 widgets nativos). iPhone: Compartilhar ⬆️ → Tela de Início.</p>
-          <a href="https://github.com/Gabriel-Barboza/healthy-quest-rpg/releases/latest/download/HealthyQuestRPG.apk" class="pixel-btn btn-primary full-width" style="display:block; text-decoration:none; text-align:center; margin-bottom:8px;">⬇ BAIXAR APP ANDROID (.APK)</a>
+          <a href="https://github.com/Gabriel-Barboza/healthy-quest-rpg/releases/latest/download/HealthyQuestRPG.apk" class="pixel-btn btn-primary full-width" style="display:block; text-decoration:none; text-align:center; margin-bottom:8px;">⬇ BAIXAR APK</a>
           <div class="battle-controls" style="margin-bottom:8px;">
             <a href="./widget-missions.html" class="pixel-btn btn-primary" style="text-decoration:none; text-align:center;">📜 MISSÕES</a>
             <a href="./widget-royal.html" class="pixel-btn btn-danger" style="text-decoration:none; text-align:center;">👑 ROYAL</a>

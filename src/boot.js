@@ -404,6 +404,56 @@ function setupApkPanel() {
   if (tn) tn.addEventListener('click', (e) => { e.stopImmediatePropagation(); br.testNotification(); }, true);
 }
 
+function setupDeepLinkHelper() {
+  const apply = (tabName) => {
+    if (!tabName || !document.getElementById(`tab-${tabName}`)) return;
+    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+    document.querySelector(`.nav-btn[data-tab="${tabName}"]`)?.click();
+  };
+  if (typeof window.hqSwitchTab !== 'function') window.hqSwitchTab = apply;
+  const t = new URLSearchParams(window.location.search).get('tab');
+  if (t) apply(t);
+}
+
+const HELP_TOPICS = {
+  evo: { title: 'Evolução do Herói', body: '12 estágios visuais do Nível 1 ao 60. Conforme você treina e sobe de nível, seu personagem ganha ombreiras, capa, coroa, asas e halo.' },
+  shop: { title: 'Loja & Forja ∞', body: '28 equipamentos (armaduras, armas e amuletos) liberados por nível para manter o equilíbrio. Na Forja ∞ você pode evoluir cada slot sem limite.' },
+  workout: { title: 'Treino & Combo', body: 'Registre 1 sessão por dia. Quer somar Musculação + Cardio? Escolha cada um e toque em ➕ ADICIONAR antes de concluir para ganhar bônus de combo.' },
+  map: { title: 'Arquipélago Royal', body: '7 ilhas temáticas com 20 fases cada (140 no total). Limite de 2 fases por dia para acompanhar seu hábito real. Treinar e beber água recarregam Energia ⚡.' },
+  ach: { title: 'Conquistas & Cosméticos', body: '20 conquistas ligadas à rotina de 66 dias, água, receitas, combos e chefes. Cada uma desbloqueia cenários e molduras novas para o Herói.' },
+  water: { title: 'Checklist de Água', body: 'Recompensas ao bater 25%, 50% (+1 poção), 75% (+1 ⚡) e 100% (+1 poção +1 ⚡) da sua meta diária. Beber 50% antes das 12:30 dá bônus da manhã.' },
+  royal: { title: 'Modo Royal', body: 'Meta real de peso com prazo final contra o Dragão do Sedentarismo. Pese 1x por semana no dia escolhido: perder peso quebra a barreira do chefe.' },
+  cloud: { title: 'Salvamento na Nuvem', body: 'Seu código pessoal salva o progresso automaticamente na nuvem. Anote-o para restaurar tudo em outro aparelho.' },
+  notifs: { title: 'Notificações', body: 'No APK os avisos são nativos (Config → App Android). No navegador, você também pode baixar os alarmes .ics para o Google Agenda.' },
+  widgets: { title: 'APK & Widgets', body: 'No Android, baixe o APK para usar os 4 widgets vivos na tela inicial (Missões, Treino, Água e Royal). No iPhone, use Compartilhar → Tela de Início.' }
+};
+
+function setupHelpButtons() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.help-dot');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const topic = HELP_TOPICS[btn.dataset.help];
+    if (!topic) return;
+    document.getElementById('hq-help-overlay')?.remove();
+    const ov = document.createElement('div');
+    ov.id = 'hq-help-overlay';
+    ov.className = 'modal-overlay';
+    ov.innerHTML = `<div class="pixel-card modal-box hq-help-box">
+      <div class="card-header"><span class="pixel-subheading">? ${topic.title}</span><button type="button" class="mini-btn" id="hq-help-x">✖</button></div>
+      <p class="hq-help-body">${topic.body}</p>
+      <button type="button" class="pixel-btn btn-primary full-width" id="hq-help-ok">ENTENDI</button>
+    </div>`;
+    document.body.appendChild(ov);
+    const close = () => ov.remove();
+    ov.querySelector('#hq-help-x')?.addEventListener('click', close);
+    ov.querySelector('#hq-help-ok')?.addEventListener('click', close);
+    ov.addEventListener('click', (ev) => { if (ev.target === ov) close(); });
+  });
+}
+
 /* ---------- Início ---------- */
 await bootGate();
 await import('./app.js');
@@ -412,6 +462,8 @@ setupBossRename();
 setupPreviewButton();
 setupInstallBanner();
 setupApkPanel();
+setupDeepLinkHelper();
+setupHelpButtons();
 updateWidgetLinks();
 window.addEventListener('hq-saved', updateWidgetLinks);
 maybeCountdown();

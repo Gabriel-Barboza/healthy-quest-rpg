@@ -135,6 +135,21 @@
 .hq-ib-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
 /* ===== v19.1: Craft & Anti-Slop Polish (Surfaces, Spacing, Type, Tactile Motion) ===== */
+:root {
+  --bg-deep: #0f0e17;
+  --bg-card: #171622;
+  --bg-card-alt: #1f1d2d;
+  --bg-elevated: #272438;
+  --border-light: #474163;
+  --border-subtle: #2f2b42;
+  --border-dark: #08070d;
+  --text-main: #f1effa;
+  --text-muted: #9b95b3;
+  --accent-gold: #facc15;
+  --accent-gold-dim: #ca8a04;
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+}
 .app-shell {
   background: var(--bg-deep);
   border-left: 1px solid var(--border-subtle);
@@ -312,7 +327,49 @@
   border-bottom: 1px solid #2f855a;
 }
 
+/* Botão ? de ajuda contextual (mantém o jogo direto sem parágrafos repetitivos) */
+.title-with-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.help-dot {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-light);
+  color: var(--text-muted);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 120ms var(--ease-snappy), border-color 120ms var(--ease-snappy), background-color 120ms var(--ease-snappy), transform 90ms var(--ease-press);
+}
+.help-dot:hover,
+.help-dot:active {
+  color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  background: #2b2640;
+}
+.help-dot:active { transform: scale(0.92); }
+.hq-help-box {
+  width: min(360px, 92vw);
+  text-align: left;
+  padding: 14px;
+}
+.hq-help-body {
+  color: var(--text-main);
+  font-size: 19px;
+  line-height: 1.32;
+  margin: 8px 0 12px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pixel-btn, .bottom-nav .nav-btn, .pixel-bar-fill, .big-glass-fill { transition: none; }
+  .pixel-btn, .bottom-nav .nav-btn, .pixel-bar-fill, .big-glass-fill, .help-dot { transition: none; }
   .tab-panel.active, .hero-subpanel:not(.hidden), .modal-overlay:not(.hidden) .modal-box { animation: none; }
 }

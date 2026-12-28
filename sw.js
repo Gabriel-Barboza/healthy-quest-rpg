@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v19.1-polish-deeplink';
+const CACHE_NAME = 'healthyquest-v20-clean-copy';
 const ASSETS = [
   './',
   './index.html',
