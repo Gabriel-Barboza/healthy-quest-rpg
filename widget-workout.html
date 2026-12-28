@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Widget Treino & Combo — Healthy Quest RPG</title>
+  <title>Widget Treino Híbrido — Healthy Quest RPG</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
@@ -16,7 +16,7 @@
 <body>
   <div class="pixel-card widget-box">
     <div class="card-header">
-      <span class="pixel-subheading">🏋️ TREINO & COMBO</span>
+      <span class="pixel-subheading">🏋️ TREINO HÍBRIDO</span>
       <a href="./index.html?tab=workouts" class="muted-tag" style="text-decoration:none; color:#facc15;">Abrir App ↗</a>
     </div>
 
@@ -33,12 +33,12 @@
     </div>
     <input type="range" id="wt-min" min="5" max="120" step="5" value="30" class="pixel-slider" style="margin-bottom:8px;" />
 
-    <button type="button" id="wt-add-combo" class="pixel-btn btn-warning full-width" style="margin-bottom:8px;">➕ ADICIONAR AO COMBO</button>
+    <button type="button" id="wt-add-combo" class="pixel-btn btn-warning full-width" style="margin-bottom:8px;">+ ADICIONAR (HÍBRIDO)</button>
     <div id="wt-combo-list" class="session-combo-list" style="margin-bottom:8px;"></div>
 
     <div id="wt-preview" class="xp-preview-box"></div>
     <button type="button" id="wt-submit" class="pixel-btn btn-primary full-width">⚔️ REGISTRAR SESSÃO DE HOJE!</button>
-    <div id="wt-msg" class="history-sub" style="margin-top:8px; text-align:center;">Registre 1 sessão (com ou sem combo) direto da tela inicial!</div>
+    <div id="wt-msg" class="history-sub" style="margin-top:8px; text-align:center;">Registre 1 sessão (simples ou híbrida) direto da tela inicial!</div>
     <nav class="widget-nav-bar" aria-label="Ir para o app">
       <a href="./index.html?tab=hero"><span>🛡️</span><span>Herói</span></a>
       <a href="./index.html?tab=rank"><span>👑</span><span>Royal</span></a>
@@ -52,7 +52,8 @@
   <script type="module">
     import { loadState, saveState, getTodayKey } from './src/storage.js';
     import { syncWidgetFromCloud, pushWidgetToCloud } from './src/widget-cloud.js';
-    import { WORKOUT_TYPES, calcWorkoutReward, calcSessionWorkoutReward, MAX_ENERGY, xpNeededForLevel } from './src/data.js';
+    import { WORKOUT_TYPES, STAT_LABELS, calcWorkoutReward, calcSessionWorkoutReward, MAX_ENERGY, xpNeededForLevel } from './src/data.js';
+    const STAT_ICONS = { str: '⚔️', end: '🛡️', vit: '💚', agi: '💨' };
 
     const $ = (id) => document.getElementById(id);
     const sel = $('wt-type');
@@ -78,7 +79,7 @@
 
       const listEl = $('wt-combo-list');
       if (comboList.length === 0) {
-        listEl.innerHTML = `<div class="history-sub">Sem combo montado (ou toque em ➕ ADICIONAR para somar 2+ treinos).</div>`;
+        listEl.innerHTML = '';
       } else {
         listEl.innerHTML = comboList.map((entry, idx) => {
           const wObj = WORKOUT_TYPES.find((w) => w.id === entry.typeId) || WORKOUT_TYPES[0];
@@ -89,13 +90,22 @@
         });
       }
 
+      const buildGains = (title, xp, gold, energy, statsObj) => {
+        const chips = [
+          `<span class="gain-chip is-xp">⭐ +${xp} XP</span>`,
+          `<span class="gain-chip">🪙 +${gold} Ouro</span>`,
+          `<span class="gain-chip">⚡ +${energy} Energia</span>`,
+          ...Object.entries(statsObj).map(([k, v]) => `<span class="gain-chip">${STAT_ICONS[k] || '⭐'} +${v} ${STAT_LABELS[k]}</span>`)
+        ];
+        return `<div class="gains-title">${title}</div><div class="gains-grid">${chips.join('')}</div>`;
+      };
       if (comboList.length > 0) {
         const s = calcSessionWorkoutReward(comboList, state.streakWeeks);
-        const tag = s.comboPct > 0 ? `COMBO ${s.count}x (+${s.comboPct}%)` : 'SESSÃO (1 treino)';
-        $('wt-preview').innerHTML = `${tag}: <span class="xp-preview-highlight">+${s.xp} XP</span> • +${s.gold} 🪙 • <strong>+${s.energy} ⚡</strong> (${s.minutes}m)`;
+        const tag = s.comboPct > 0 ? `⚔️ Híbrido ${s.count}x (+${s.comboPct}%)` : `🏋️ Sessão (${s.minutes}m)`;
+        $('wt-preview').innerHTML = buildGains(`Ganhos • ${tag}`, s.xp, s.gold, s.energy, s.stats);
       } else {
         const r = calcWorkoutReward(sel.value, mins, state.streakWeeks);
-        $('wt-preview').innerHTML = `Ganho: <span class="xp-preview-highlight">+${r.xp} XP</span> • +${r.gold} 🪙 • <strong>+${r.energy} ⚡</strong>`;
+        $('wt-preview').innerHTML = buildGains('Ganhos do Treino', r.xp, r.gold, r.energy, r.stats);
       }
     }
 
@@ -114,8 +124,8 @@
       const entries = comboList.length > 0 ? [...comboList] : [{ typeId: sel.value, minutes: Number($('wt-min').value) }];
       const sess = calcSessionWorkoutReward(entries, state.streakWeeks);
       const isCombo = sess.count >= 2;
-      const name = isCombo ? `Combo (${sess.count}x): ${sess.rewards.map((r) => r.type.name.split(' ')[0]).join(' + ')}` : sess.rewards[0].type.name;
-      const icon = isCombo ? '🔥' : sess.rewards[0].type.icon;
+      const name = isCombo ? `Híbrido (${sess.count}x): ${sess.rewards.map((r) => r.type.name.split(' ')[0]).join(' + ')}` : sess.rewards[0].type.name;
+      const icon = isCombo ? '⚔️' : sess.rewards[0].type.icon;
       state.xp += sess.xp;
       state.gold += sess.gold;
       state.energy = Math.min(MAX_ENERGY, state.energy + sess.energy);

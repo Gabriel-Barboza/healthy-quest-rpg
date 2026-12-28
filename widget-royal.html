@@ -29,7 +29,7 @@
     <div class="royal-grid">
       <div class="stat-box"><span class="stat-label">INÍCIO</span><span id="wr-start" class="stat-val">--</span></div>
       <div class="stat-box"><span class="stat-label">ATUAL</span><span id="wr-cur" class="stat-val">--</span></div>
-      <div class="stat-box"><span class="stat-label">OBJETIVO</span><span id="wr-goal" class="stat-val">--</span></div>
+      <div class="stat-box"><span class="stat-label">META</span><span id="wr-goal" class="stat-val">--</span></div>
     </div>
 
     <div class="bar-meta"><span>⚖️ Progresso</span><span id="wr-pct">0%</span></div>
@@ -65,7 +65,7 @@
         $('wr-goal').textContent = `${plan.targetWeight}kg`;
         $('wr-pct').textContent = `${plan.progressPct}% (-${plan.actualLoss} kg)`;
         $('wr-fill').style.width = `${plan.progressPct}%`;
-        $('wr-meta').textContent = `Meta da semana: -${plan.thisWeekTarget} kg • Barreira do Boss: ${plan.bossBarrierPct}%`;
+        $('wr-meta').textContent = `⚖️ Meta da semana: -${plan.thisWeekTarget} kg • 🛡️ Barreira do Dragão: ${plan.bossBarrierPct}%`;
       }
     }
     render(loadState());

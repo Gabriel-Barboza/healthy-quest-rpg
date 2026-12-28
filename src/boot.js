@@ -427,7 +427,7 @@ function setupDeepLinkHelper() {
 const HELP_TOPICS = {
   evo: { title: 'Evolução do Herói', body: '12 estágios visuais do Nível 1 ao 60. Conforme você treina e sobe de nível, seu personagem ganha ombreiras, capa, coroa, asas e halo.' },
   shop: { title: 'Loja & Forja ∞', body: '28 equipamentos (armaduras, armas e amuletos) liberados por nível para manter o equilíbrio. Na Forja ∞ você pode evoluir cada slot sem limite.' },
-  workout: { title: 'Treino, Atributos & Combo', body: 'Atributos: FOR = Força, RES = Resistência, VIT = Vitalidade, AGI = Agilidade. Registre 1 sessão por dia. Para somar 2 ou mais treinos (ex: Musculação + HIIT), escolha cada um e toque em ➕ ADD no Combo antes de concluir.' },
+  workout: { title: 'Treino Híbrido & Atributos', body: 'Atributos: ⚔️ FOR = Força, 🛡️ RES = Resistência, 💚 VIT = Vitalidade, 💨 AGI = Agilidade. Registre 1 sessão por dia. Para somar 2 ou mais treinos (ex: Musculação + HIIT), escolha cada um e toque em + ADICIONAR no Treino Híbrido antes de concluir.' },
   map: { title: 'Arquipélago Royal', body: '7 ilhas temáticas com 20 fases cada (140 no total). Limite de 2 fases por dia para acompanhar seu hábito real. Treinar e beber água recarregam Energia ⚡.' },
   ach: { title: 'Conquistas & Cosméticos', body: '20 conquistas ligadas à rotina de 66 dias, água, receitas, combos e chefes. Cada uma desbloqueia cenários e molduras novas para o Herói.' },
   water: { title: 'Checklist de Água', body: 'Recompensas ao bater 25%, 50% (+1 poção), 75% (+1 ⚡) e 100% (+1 poção +1 ⚡) da sua meta diária. Beber 50% antes das 12:30 dá bônus matinal.' },

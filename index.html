@@ -41,6 +41,14 @@
       <!-- TAB 1: HERÓI -->
       <section id="tab-hero" class="tab-panel active" aria-label="Herói">
         <div class="pixel-card hero-stage">
+          <div id="hero-royal-countdown" class="hero-dragon-card">
+            <div class="hero-dragon-left">
+              <span class="hero-dragon-kicker">🐉 DRAGÃO DO SEDENTARISMO</span>
+              <strong class="hero-dragon-days">DEFINIR META</strong>
+            </div>
+            <button type="button" id="btn-hero-open-royal" class="pixel-btn btn-danger">ROYAL ↗</button>
+          </div>
+
           <div class="hero-stage-header">
             <div>
               <div class="hero-name-row">
@@ -54,14 +62,6 @@
               <span class="level-label">NV</span>
               <span id="hero-level" class="level-num">1</span>
             </div>
-          </div>
-
-          <div id="hero-royal-countdown" class="hero-dragon-card">
-            <div class="hero-dragon-left">
-              <span class="hero-dragon-kicker">🐉 DRAGÃO DO SEDENTARISMO</span>
-              <strong class="hero-dragon-days">INICIAR ROYAL</strong>
-            </div>
-            <button type="button" id="btn-hero-open-royal" class="pixel-btn btn-danger">ABRIR ↗</button>
           </div>
 
           <div id="hero-arena-preview" class="hero-arena-preview frame-padrao">
@@ -178,7 +178,7 @@
             <div class="stat-box"><span class="stat-label">⚔️ FOR</span><span id="stat-str" class="stat-val">5</span></div>
             <div class="stat-box"><span class="stat-label">🛡️ RES</span><span id="stat-end" class="stat-val">5</span></div>
             <div class="stat-box"><span class="stat-label">💚 VIT</span><span id="stat-vit" class="stat-val">5</span></div>
-            <div class="stat-box"><span class="stat-label">⚡ AGI</span><span id="stat-agi" class="stat-val">5</span></div>
+            <div class="stat-box"><span class="stat-label">💨 AGI</span><span id="stat-agi" class="stat-val">5</span></div>
           </div>
         </div>
 
@@ -198,8 +198,8 @@
       <section id="tab-workouts" class="tab-panel" aria-label="Treinos e Calendário">
         <div class="pixel-card">
           <div class="card-header">
-            <span class="title-with-help"><h2 class="pixel-subheading">🏋️ TREINO</h2><button type="button" class="help-dot" data-help="workout" aria-label="Ajuda sobre Treino e Combo">?</button></span>
-            <span class="muted-tag">+XP +⚡</span>
+            <span class="title-with-help"><h2 class="pixel-subheading">🏋️ TREINO</h2><button type="button" class="help-dot" data-help="workout" aria-label="Ajuda sobre Treino Híbrido">?</button></span>
+            <span class="muted-tag">⭐ XP • ⚡ Energia</span>
           </div>
           <div id="workout-types-grid" class="workout-grid"></div>
 
@@ -224,11 +224,11 @@
             </div>
           </div>
 
-          <!-- Multi-Workout Combo Session Builder (compacto) -->
+          <!-- Treino Híbrido (2+ treinos na mesma sessão) -->
           <div class="combo-compact-bar">
             <div class="combo-compact-top">
-              <span class="pixel-label" style="color:#facc15;">🔥 COMBO <span id="combo-count-pill" class="muted-tag hidden">0x</span></span>
-              <button type="button" id="btn-add-to-session" class="pixel-btn btn-warning" style="padding:6px 10px;">➕ ADD</button>
+              <span class="pixel-label" style="color:#facc15;">⚔️ TREINO HÍBRIDO <span id="combo-count-pill" class="muted-tag hidden">0x</span></span>
+              <button type="button" id="btn-add-to-session" class="pixel-btn btn-warning" style="padding:6px 10px;">+ ADICIONAR</button>
             </div>
             <div id="session-combo-list" class="session-combo-list hidden"></div>
           </div>
@@ -366,7 +366,8 @@
             <button id="btn-attack" class="pixel-btn btn-danger" disabled>⚔️ ATACAR</button>
             <button id="btn-special" class="pixel-btn btn-warning" disabled>💥 ESPECIAL (0/3)</button>
             <button id="btn-heal" class="pixel-btn btn-water" disabled>🧪 POÇÃO (0)</button>
-            <button id="btn-next-stage" class="pixel-btn btn-secondary hidden">➡️ PRÓXIMA FASE</button>
+            <button id="btn-prev-stage" class="pixel-btn btn-secondary hidden">⬅ MOB ANTERIOR</button>
+            <button id="btn-next-stage" class="pixel-btn btn-secondary hidden">➡️ PRÓXIMO MOB</button>
           </div>
         </div>
       </section>
@@ -444,7 +445,7 @@
         <div class="pixel-card">
           <div class="card-header">
             <h2 class="pixel-subheading">🍽️ RECEITAS</h2>
-            <span class="muted-tag">+25 XP & +1⚡</span>
+            <span class="muted-tag">⭐ +15 XP • ⚡ +1</span>
           </div>
           <div class="goal-adjust-row" style="margin-bottom: 8px;">
             <label for="recipe-protein-select" class="pixel-label">Tenho em casa:</label>
@@ -478,10 +479,6 @@
         <div class="pixel-card persona-card">
           <div class="card-header">
             <span class="title-with-help"><h2 class="pixel-subheading" style="color:#f87171;">👑 MODO ROYAL</h2><button type="button" class="help-dot" data-help="royal" aria-label="Ajuda sobre Modo Royal">?</button></span>
-            <div style="display:flex; gap:4px; align-items:center;">
-              <span id="royal-cloud-pill" class="muted-tag">☁️ Local</span>
-              <span id="persona-season-badge" class="muted-tag">Cap. 1</span>
-            </div>
           </div>
 
           <!-- Setup Form (shown when inactive or editing) -->
@@ -521,7 +518,13 @@
 
           <!-- Active Persona Dashboard -->
           <div id="persona-active-panel" class="hidden">
-            <!-- Destaque principal: Dragão do Sedentarismo grande no topo -->
+            <!-- 1. Dias faltando no topo antes do Dragão -->
+            <div class="persona-deadline-banner">
+              <div class="persona-days-num" id="persona-days-left">30 DIAS</div>
+              <div class="persona-days-sub" id="persona-deadline-sub">PRAZO FINAL</div>
+            </div>
+
+            <!-- 2. Dragão do Sedentarismo grande logo abaixo -->
             <div class="royal-dragon-hero">
               <canvas id="persona-boss-canvas" width="144" height="144" class="pixel-sprite royal-dragon-canvas"></canvas>
               <div class="pixel-subheading" style="color:#f87171; margin-top:4px;">🐉 DRAGÃO DO SEDENTARISMO</div>
@@ -544,13 +547,7 @@
               </div>
             </div>
 
-            <!-- Dias faltando em destaque -->
-            <div class="persona-deadline-banner">
-              <div class="persona-days-num" id="persona-days-left">30 DIAS</div>
-              <div class="persona-days-sub" id="persona-deadline-sub">PRAZO FINAL</div>
-            </div>
-
-            <!-- 3 cards claros de peso: Início / Atual / Meta -->
+            <!-- 3. 3 cards claros de peso: Início / Atual / Meta -->
             <div class="royal-weight-grid">
               <div class="royal-weight-card">
                 <span class="royal-w-label">INÍCIO</span>
@@ -566,7 +563,7 @@
               </div>
             </div>
 
-            <!-- Barra de progresso embaixo -->
+            <!-- 4. Barra de progresso embaixo -->
             <div class="bars-stack" style="margin-bottom:12px;">
               <div class="bar-row">
                 <div class="bar-meta">
@@ -577,22 +574,22 @@
               </div>
             </div>
 
-            <!-- Ações de combate do Dragão -->
-            <div id="persona-boss-log" class="battle-log hidden" style="margin-bottom:8px;"></div>
-            <div class="battle-controls" style="margin-bottom:12px;">
-              <button type="button" id="btn-persona-attack" class="pixel-btn btn-danger full-span">⚔️ ENFRENTAR DRAGÃO</button>
-              <button type="button" id="btn-persona-extend" class="pixel-btn btn-secondary">⏳ +14 DIAS</button>
-              <button type="button" id="btn-persona-newseason" class="pixel-btn btn-warning">🔄 NOVA META</button>
-            </div>
-
-            <!-- Weekly Weigh-in (1x per week on chosen official day!) -->
-            <div class="duration-section">
+            <!-- 5. Pesagem semanal logo após a barra de progresso -->
+            <div class="duration-section" style="margin-bottom:12px;">
               <div class="pixel-label" style="margin-bottom:4px;">⚖️ PESAGEM SEMANAL (Meta: <span id="persona-week-target">0.8 kg</span>)</div>
               <div id="persona-weighin-schedule" class="history-sub" style="margin-bottom:6px; color:#fde047;">📅 Dia oficial: Segunda-feira</div>
               <div class="custom-water-row" style="margin-bottom:0;">
                 <input type="number" id="p-weighin-input" class="pixel-input compact" step="0.1" min="35" max="250" placeholder="kg hoje" />
                 <button type="button" id="btn-log-weighin" class="pixel-btn btn-primary">⚖️ REGISTRAR</button>
               </div>
+            </div>
+
+            <!-- 6. Ações de combate do Dragão logo abaixo da pesagem -->
+            <div id="persona-boss-log" class="battle-log hidden" style="margin-bottom:8px;"></div>
+            <div class="battle-controls" style="margin-bottom:10px;">
+              <button type="button" id="btn-persona-attack" class="pixel-btn btn-danger full-span">⚔️ ENFRENTAR DRAGÃO</button>
+              <button type="button" id="btn-persona-extend" class="pixel-btn btn-secondary">📅 +14 DIAS</button>
+              <button type="button" id="btn-persona-newseason" class="pixel-btn btn-warning">🔄 NOVA META</button>
             </div>
 
             <div id="persona-weighins-list" class="history-list" style="margin-top:10px;"></div>

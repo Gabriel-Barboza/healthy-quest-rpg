@@ -67,7 +67,9 @@ let deferredInstallPrompt = null;
 let calViewYear = new Date().getFullYear();
 let calViewMonth = new Date().getMonth();
 let onboardingStep = 0;
+let lastVictoryKind = null;
 const personaBoss = { hp: 1500, maxHp: 1500, busy: false };
+const STAT_ICONS = { str: '⚔️', end: '🛡️', vit: '💚', agi: '💨' };
 
 const ONBOARDING_STEPS = [
   { icon: '🛡️', title: 'Bem-vindo ao Healthy Quest RPG!', desc: 'Aqui o seu Herói 32-Bit evolui em 12 estágios enquanto VOCÊ cria uma rotina sólida de 66 dias! Treinar, beber água e comer bem fortalecem seu personagem e desbloqueiam cenários e molduras.' },
@@ -514,16 +516,25 @@ function renderWorkoutsTab() {
   if ($('btn-add-to-session')) $('btn-add-to-session').disabled = trainedToday;
 
   const morningNow = isBefore1230();
+  const buildGainsHtml = (title, xp, gold, energy, statsObj) => {
+    const chips = [
+      `<span class="gain-chip is-xp">⭐ +${xp} XP</span>`,
+      `<span class="gain-chip">🪙 +${gold} Ouro</span>`,
+      `<span class="gain-chip">⚡ +${energy} Energia</span>`,
+      ...Object.entries(statsObj).map(([k, v]) => `<span class="gain-chip">${STAT_ICONS[k] || '⭐'} +${v} ${STAT_LABELS[k]}</span>`)
+    ];
+    return `<div class="gains-title">${title}</div><div class="gains-grid">${chips.join('')}</div>`;
+  };
   if (sessionEntries.length > 0) {
     const sess = calcSessionWorkoutReward(sessionEntries, state.streakWeeks, morningNow);
-    const statStr = Object.entries(sess.stats).map(([k, v]) => `+${v} ${STAT_LABELS[k]}`).join(' • ');
-    const comboLabel = sess.comboPct > 0 ? `🔥 COMBO ${sess.count}x (+${sess.comboPct}%)` : `SESSÃO (${sess.minutes}m)`;
-    $('workout-preview').innerHTML = `<div><strong>${comboLabel}${morningNow ? ' • 🌅 +10%' : ''}</strong>: <span class="xp-preview-highlight">+${sess.xp} XP</span> • +${sess.gold} 🪙 • <strong>+${sess.energy} ⚡</strong> • ${statStr}</div>`;
-    $('btn-complete-workout').textContent = trainedToday ? '✅ CONCLUÍDO HOJE' : `⚔️ CONCLUIR (${sess.count}x) +${sess.xp} XP`;
+    const hybridLabel = sess.comboPct > 0 ? `⚔️ Híbrido ${sess.count}x (+${sess.comboPct}%)` : `🏋️ Sessão (${sess.minutes}m)`;
+    const hdr = `Ganhos • ${hybridLabel}${morningNow ? ' • 🌅 +10%' : ''}`;
+    $('workout-preview').innerHTML = buildGainsHtml(hdr, sess.xp, sess.gold, sess.energy, sess.stats);
+    $('btn-complete-workout').textContent = trainedToday ? '✅ CONCLUÍDO HOJE' : `⚔️ CONCLUIR (${sess.count}x) • ⭐ +${sess.xp} XP`;
   } else {
     const reward = calcWorkoutReward(selectedWorkoutType, selectedDuration, state.streakWeeks, morningNow);
-    const statStr = Object.entries(reward.stats).map(([k, v]) => `+${v} ${STAT_LABELS[k]}`).join(' • ');
-    $('workout-preview').innerHTML = `<div>Ganho${morningNow ? ' (🌅 +10%)' : ''}: <span class="xp-preview-highlight">+${reward.xp} XP</span> • +${reward.gold} 🪙 • <strong>+${reward.energy} ⚡</strong> • ${statStr}</div>`;
+    const hdr = `Ganhos do Treino${morningNow ? ' • 🌅 +10%' : ''}`;
+    $('workout-preview').innerHTML = buildGainsHtml(hdr, reward.xp, reward.gold, reward.energy, reward.stats);
     $('btn-complete-workout').textContent = trainedToday ? '✅ CONCLUÍDO HOJE' : '⚔️ CONCLUIR TREINO';
   }
   $('btn-complete-workout').disabled = trainedToday;
@@ -571,7 +582,7 @@ function renderMonthlyCalendar() {
 
 function completeWorkout() {
   if (hasTrainedToday()) {
-    showToast('✅ Você já registrou sua sessão de hoje! Use o Combo antes de concluir para somar mais treinos.', true);
+    showToast('✅ Você já registrou sua sessão de hoje! Use o Treino Híbrido antes de concluir para somar mais treinos.', true);
     return;
   }
   const morningNow = isBefore1230();
@@ -580,8 +591,8 @@ function completeWorkout() {
   const entriesToLog = sessionEntries.length > 0 ? [...sessionEntries] : [{ typeId: selectedWorkoutType, minutes: selectedDuration }];
   const previewSess = calcSessionWorkoutReward(entriesToLog, state.streakWeeks, morningNow);
   const isCombo = previewSess.count >= 2;
-  const labelName = isCombo ? `Combo (${previewSess.count}x): ${previewSess.rewards.map((r) => r.type.name.split(' ')[0]).join(' + ')}` : previewSess.rewards[0].type.name;
-  const labelIcon = isCombo ? '🔥' : previewSess.rewards[0].type.icon;
+  const labelName = isCombo ? `Híbrido (${previewSess.count}x): ${previewSess.rewards.map((r) => r.type.name.split(' ')[0]).join(' + ')}` : previewSess.rewards[0].type.name;
+  const labelIcon = isCombo ? '⚔️' : previewSess.rewards[0].type.icon;
   for (const [statKey, val] of Object.entries(previewSess.stats)) state.stats[statKey] += val;
   if (isCombo) state.combosCompleted = (state.combosCompleted || 0) + 1;
   const today = getTodayKey();
@@ -696,13 +707,14 @@ function renderBattleTab() {
   $('enemy-hp-fill').style.width = `${Math.max(0, Math.round((battle.enemyHp / battle.enemyMaxHp) * 100))}%`;
   drawMobSprite($('enemy-canvas'), battle.enemy.sprite, battle.enemy.color, battle.enemy.isBoss);
 
-  const startBtn = $('btn-start-stage'), nextBtn = $('btn-next-stage');
+  const startBtn = $('btn-start-stage'), prevBtn = $('btn-prev-stage'), nextBtn = $('btn-next-stage');
   const defeated = battle.enemyHp <= 0, heroDead = battle.heroHp <= 0;
   const dailyLimitReached = (state.stagesPlayedToday || 0) >= MAX_DAILY_STAGES;
   startBtn.classList.toggle('hidden', battle.inCombat && !defeated && !heroDead);
-  if (dailyLimitReached) { startBtn.textContent = `⏳ LIMITE DE ${MAX_DAILY_STAGES} FASES/DIA ATINGIDO (VOLTA AMANHÃ!)`; startBtn.disabled = true; }
+  if (dailyLimitReached) { startBtn.textContent = `🔒 LIMITE DE ${MAX_DAILY_STAGES} FASES/DIA ATINGIDO (VOLTA AMANHÃ!)`; startBtn.disabled = true; }
   else if (state.energy <= 0) { startBtn.textContent = '⚡ SEM ENERGIA — TREINE OU BEBA ÁGUA!'; startBtn.disabled = true; }
-  else { startBtn.textContent = `⚡ ${heroDead || defeated ? 'LUTAR NOVAMENTE' : 'ENTRAR NA FASE'} (1 ENERGIA • ${state.stagesPlayedToday || 0}/${MAX_DAILY_STAGES} hoje)`; startBtn.disabled = false; }
+  else { startBtn.textContent = `⚡ ${heroDead || defeated ? 'LUTAR NOVAMENTE' : 'ENTRAR NA FASE'} (1 ⚡ • ${state.stagesPlayedToday || 0}/${MAX_DAILY_STAGES} hoje)`; startBtn.disabled = false; }
+  if (prevBtn) prevBtn.classList.toggle('hidden', battle.stage <= 1 || (battle.inCombat && !defeated && !heroDead));
   nextBtn.classList.toggle('hidden', !defeated);
   $('btn-attack').disabled = !battle.inCombat || battle.busy || defeated || heroDead;
   $('btn-special').textContent = `💥 ESPECIAL (${battle.specialCharge}/3)`;
@@ -829,8 +841,9 @@ function renderAchievements() {
 function showVictoryModal(kind, opts) {
   const modal = $('victory-modal'), box = $('victory-box');
   if (!modal || !box) return;
+  lastVictoryKind = kind;
   box.className = `pixel-card modal-box victory-${kind}`;
-  $('victory-badge').textContent = kind === 'royal' ? '👑✨ SUPER BOSS FINAL DERROTADO! ✨👑' : kind === 'boss' ? '🔥🏆 CHEFE DERROTADO! 🏆🔥' : '⚔️ VITÓRIA! ⚔️';
+  $('victory-badge').textContent = kind === 'royal' ? '👑 DRAGÃO DO SEDENTARISMO DERROTADO! 👑' : kind === 'boss' ? '🏆 CHEFE DERROTADO! 🏆' : '⚔️ VITÓRIA! ⚔️';
   $('victory-title').textContent = opts.title || 'VITÓRIA!';
   $('victory-desc').textContent = opts.desc || '';
   $('victory-loot').innerHTML = `<strong>RECOMPENSA:</strong> <span class="xp-preview-highlight">${opts.loot || ''}</span>`;
@@ -883,7 +896,7 @@ function addWater(deltaMl) {
 
 function buildRecipeCardHtml(r, isGenerated = false) {
   const madeToday = state.recipesMadeToday.includes(r.id);
-  return `<div class="recipe-card" style="${isGenerated ? 'border-color:#facc15; margin-bottom:10px;' : ''}"><div class="recipe-top" data-toggle="${r.id}"><div><div class="recipe-title">${isGenerated ? '✨ ' : ''}${r.title}</div><div class="recipe-macros">⏱️ ${r.time} • ${r.macros}</div></div><span class="muted-tag">${isGenerated ? 'Aberta' : 'Ver ▾'}</span></div><div id="recipe-detail-${r.id}" class="recipe-details ${isGenerated ? '' : 'hidden'}"><strong>Ingredientes (mercado BR):</strong><ul>${r.ingredients.map((i) => `<li>${i}</li>`).join('')}</ul><p><strong>Preparo:</strong> ${r.steps}</p><p class="history-sub">💡 ${r.tip}</p><button type="button" class="pixel-btn ${madeToday ? 'btn-secondary' : 'btn-primary'} full-width" data-make-recipe="${r.id}" ${madeToday ? 'disabled' : ''}>${madeToday ? '✅ FEITA HOJE!' : '🥗 FIZ ESSA RECEITA! (+15 XP, +1 VIT & +1 ⚡)'}</button></div></div>`;
+  return `<div class="recipe-card" style="${isGenerated ? 'border-color:#facc15; margin-bottom:10px;' : ''}"><div class="recipe-top" data-toggle="${r.id}"><div><div class="recipe-title">${isGenerated ? '⭐ ' : ''}${r.title}</div><div class="recipe-macros">⏱️ ${r.time} • ${r.macros}</div></div><span class="muted-tag">${isGenerated ? 'Aberta' : 'Ver ▾'}</span></div><div id="recipe-detail-${r.id}" class="recipe-details ${isGenerated ? '' : 'hidden'}"><strong>Ingredientes:</strong><ul>${r.ingredients.map((i) => `<li>${i}</li>`).join('')}</ul><p><strong>Preparo:</strong> ${r.steps}</p><p class="history-sub">${r.tip}</p><button type="button" class="pixel-btn ${madeToday ? 'btn-secondary' : 'btn-primary'} full-width" data-make-recipe="${r.id}" ${madeToday ? 'disabled' : ''}>${madeToday ? '✅ FEITA HOJE!' : '🍽️ FIZ ESSA RECEITA (⭐ +15 XP • 💚 +1 VIT • ⚡ +1)'}</button></div></div>`;
 }
 
 function bindRecipeCardEvents(container) {
@@ -985,7 +998,7 @@ function autoSyncCloud() {
 
 function renderRankTab() {
   const p = state.persona || {};
-  $('persona-season-badge').textContent = `Cap. ${p.season || 1}`;
+  if ($('persona-season-badge')) $('persona-season-badge').textContent = `Cap. ${p.season || 1}`;
   const setupEl = $('persona-setup-panel'), activeEl = $('persona-active-panel');
   if (!p.active) {
     setupEl.classList.remove('hidden'); activeEl.classList.add('hidden');
@@ -1159,10 +1172,17 @@ function bindEvents() {
     if (sessionEntries.length >= 6) { showToast('Máximo de 6 treinos na mesma sessão!', true); return; }
     sessionEntries.push({ typeId: selectedWorkoutType, minutes: selectedDuration });
     const wObj = WORKOUT_TYPES.find((w) => w.id === selectedWorkoutType);
-    showToast(`➕ ${wObj?.name || 'Treino'} (${selectedDuration} min) adicionado ao Combo!`);
+    showToast(`+ ${wObj?.name || 'Treino'} (${selectedDuration}m) adicionado ao Treino Híbrido!`);
     renderWorkoutsTab();
   });
-  $('btn-close-victory')?.addEventListener('click', () => $('victory-modal').classList.add('hidden'));
+  $('btn-close-victory')?.addEventListener('click', () => {
+    $('victory-modal').classList.add('hidden');
+    if ((lastVictoryKind === 'mob' || lastVictoryKind === 'boss') && battle.viewMode === 'dungeon') {
+      const nextStage = battle.dungeonId === 'infinita' ? battle.stage + 1 : Math.min(20, battle.stage + 1);
+      if (nextStage !== battle.stage) loadDungeonStage(battle.dungeonId, nextStage);
+    }
+    lastVictoryKind = null;
+  });
   $('btn-open-onboarding')?.addEventListener('click', () => openOnboarding(0));
   $('btn-ob-prev')?.addEventListener('click', () => { if (onboardingStep > 0) { onboardingStep -= 1; renderOnboardingStep(); } });
   $('btn-ob-next')?.addEventListener('click', () => { if (onboardingStep < ONBOARDING_STEPS.length - 1) { onboardingStep += 1; renderOnboardingStep(); } else closeOnboarding(); });
@@ -1178,6 +1198,7 @@ function bindEvents() {
   $('btn-attack').addEventListener('click', () => performPlayerAttack(false));
   $('btn-special').addEventListener('click', () => performPlayerAttack(true));
   $('btn-heal').addEventListener('click', useHealPotion);
+  $('btn-prev-stage')?.addEventListener('click', () => { if (battle.stage > 1) loadDungeonStage(battle.dungeonId, battle.stage - 1); });
   $('btn-next-stage').addEventListener('click', () => { const nextStage = battle.dungeonId === 'infinita' ? battle.stage + 1 : Math.min(20, battle.stage + 1); loadDungeonStage(battle.dungeonId, nextStage); });
   document.querySelectorAll('#shop-filters .chip').forEach((chip) => { chip.addEventListener('click', () => { selectedShopCat = chip.dataset.shopcat; document.querySelectorAll('#shop-filters .chip').forEach((c) => c.classList.toggle('active', c === chip)); renderShop(); }); });
   document.querySelectorAll('#water-presets-grid [data-water-add]').forEach((btn) => { btn.addEventListener('click', () => addWater(Number(btn.dataset.waterAdd))); });

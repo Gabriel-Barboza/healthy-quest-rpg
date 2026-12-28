@@ -1107,17 +1107,16 @@ object WidgetArt {
         val c = Canvas(bmp)
 
         if (combo.isEmpty()) {
-            // Texto solto .history-sub sem borda (1:1 com Image 3!)
             val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = retroFont(context); textSize = 31f; color = col("#A69EC9"); textAlign = Paint.Align.LEFT
             }
-            val l1a = "Sem combo montado (ou toque em "
+            val l1a = "Treino Híbrido: toque em "
             val l1b = " ADICIONAR para somar"
             drawShadowText(c, l1a, 4f, 30f, tp, 2f, 2f)
             val xPlus = 4f + tp.measureText(l1a)
             drawPixelPlus(c, xPlus + 11f, 20f, 8.5f, 3f)
             drawShadowText(c, l1b, xPlus + 23f, 30f, tp, 2f, 2f)
-            drawShadowText(c, "2+ treinos).", 4f, 66f, tp, 2f, 2f)
+            drawShadowText(c, "2+ treinos na mesma sessão.", 4f, 66f, tp, 2f, 2f)
         } else {
             // .session-chip (#251f40 + borda dourada #facc15)
             val p = Paint().apply { isAntiAlias = false; style = Paint.Style.FILL }
@@ -1191,7 +1190,7 @@ object WidgetArt {
         }
 
         var x = 18f
-        val prefix = if (prev.comboPct > 0) "COMBO ${prev.count}x (+${prev.comboPct}%): " else "Ganho: "
+        val prefix = if (prev.comboPct > 0) "HÍBRIDO ${prev.count}x (+${prev.comboPct}%): " else "Ganhos: "
         drawShadowText(c, prefix, x, tBase, tp, 2f, 2f)
         x += tp.measureText(prefix)
 
@@ -1211,9 +1210,11 @@ object WidgetArt {
         x += tp.measureText(enTxt)
 
         c.drawText("⚡", x, eBase, ep)
-        if (prev.count >= 2) {
-            x += ep.measureText("⚡") + 8f
-            drawShadowText(c, "(${prev.totalMinutes}m)", x, tBase, tp, 2f, 2f)
+        val statLabels = mapOf("str" to "FOR", "end" to "RES", "vit" to "VIT", "agi" to "AGI")
+        val statSummary = prev.stats.entries.take(2).joinToString(" ") { (k, v) -> "+$v ${statLabels[k] ?: k.uppercase()}" }
+        if (statSummary.isNotBlank()) {
+            x += ep.measureText("⚡") + 10f
+            drawShadowText(c, "• $statSummary", x, tBase, tp, 2f, 2f)
         }
         return bmp
     }

@@ -67,13 +67,13 @@
       $('wm-meta').textContent = `Nv ${state.level} • ⚡ ${state.energy}/${MAX_ENERGY} • 🔥 ${state.streakWeeks}s`;
 
       const plan = calcPersonaPlan(state.persona);
-      $('wm-royal').textContent = plan ? `👑 Dragão do Sedentarismo em ${plan.daysLeft} dias (${plan.progressPct}%)` : '👑 Modo Royal inativo';
+      $('wm-royal').textContent = plan ? `🐉 Dragão do Sedentarismo em ${plan.daysLeft} dias (${plan.progressPct}%)` : '👑 Modo Royal inativo';
 
       const quests = [
-        { key: 'workout', title: 'Fazer 1 sessão de treino hoje', reward: '+20 XP' },
-        { key: 'water', title: `Bater meta de água (${state.waterGoalMl} ml)`, reward: '+25 XP' },
-        { key: 'recipe', title: 'Fazer 1 receita BR fit', reward: '+15 XP' },
-        { key: 'battle', title: 'Vencer 1 fase do Mapa', reward: '+15 XP' }
+        { key: 'workout', title: 'Fazer 1 sessão de treino hoje', reward: '⭐ +20 XP' },
+        { key: 'water', title: `Bater meta de água (${state.waterGoalMl} ml)`, reward: '⭐ +25 XP' },
+        { key: 'recipe', title: 'Fazer 1 receita fit', reward: '⭐ +15 XP' },
+        { key: 'battle', title: 'Vencer 1 fase do Mapa', reward: '⭐ +15 XP' }
       ];
       $('wm-quests').innerHTML = quests.map((q) => {
         const done = state.dailyQuests[q.key];

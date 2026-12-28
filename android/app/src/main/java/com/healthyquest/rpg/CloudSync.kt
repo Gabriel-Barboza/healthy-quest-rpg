@@ -509,11 +509,11 @@ object CloudSync {
         val isCombo = sess.count >= 2
         val firstOpt = sess.rewards[0].opt
         val name = if (isCombo) {
-            "Combo (${sess.count}x): ${sess.rewards.joinToString(" + ") { it.opt.shortName }}"
+            "Híbrido (${sess.count}x): ${sess.rewards.joinToString(" + ") { it.opt.shortName }}"
         } else {
             firstOpt.name
         }
-        val icon = if (isCombo) "🔥" else firstOpt.icon
+        val icon = if (isCombo) "⚔️" else firstOpt.icon
 
         var xp = state.optInt("xp", 0) + sess.xp
         var lv = max(1, state.optInt("level", 1))

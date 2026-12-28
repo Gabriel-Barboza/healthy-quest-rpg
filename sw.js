@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v20.1-clean-ux';
+const CACHE_NAME = 'healthyquest-v21-standardized';
 const ASSETS = [
   './',
   './index.html',

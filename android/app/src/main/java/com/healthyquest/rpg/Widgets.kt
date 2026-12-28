@@ -186,7 +186,7 @@ class RoyalWidgetProvider : AppWidgetProvider() {
             rv.setImageViewBitmap(R.id.w_royal_banner, bannerBmp)
             rv.setImageViewBitmap(R.id.w_royal_start, WidgetArt.statBoxBitmap(context, "INÍCIO", if (royal != null) String.format(Locale.US, "%.1fkg", royal.startWeight) else "--"))
             rv.setImageViewBitmap(R.id.w_royal_cur, WidgetArt.statBoxBitmap(context, "ATUAL", if (royal != null) String.format(Locale.US, "%.1fkg", royal.currentWeight) else "--"))
-            rv.setImageViewBitmap(R.id.w_royal_goal, WidgetArt.statBoxBitmap(context, "OBJETIVO", if (royal != null) String.format(Locale.US, "%.1fkg", royal.targetWeight) else "--"))
+            rv.setImageViewBitmap(R.id.w_royal_goal, WidgetArt.statBoxBitmap(context, "META", if (royal != null) String.format(Locale.US, "%.1fkg", royal.targetWeight) else "--"))
             rv.setImageViewBitmap(
                 R.id.w_royal_prog,
                 WidgetArt.progressBarBitmap(
@@ -200,7 +200,7 @@ class RoyalWidgetProvider : AppWidgetProvider() {
                 R.id.w_royal_meta,
                 WidgetArt.helperCenteredBitmap(
                     context,
-                    if (royal != null) String.format(Locale.US, "Meta da semana: -%.2f kg • Barreira do Boss: %d%%", royal.thisWeekTarget, royal.bossBarrierPct) else "Meta desta semana: -- kg",
+                    if (royal != null) String.format(Locale.US, "Meta da semana: -%.2f kg • Barreira do Dragão: %d%%", royal.thisWeekTarget, royal.bossBarrierPct) else "Meta desta semana: -- kg",
                     "#A69EC9", 780, 46, 30f
                 )
             )
@@ -260,13 +260,13 @@ class MissionsWidgetProvider : AppWidgetProvider() {
                     context,
                     "$name (${tier.rank})",
                     "Nv $lv • ⚡ $energy/4 • 🔥 ${streak}s",
-                    if (royal != null) "👑 Dragão do Sedentarismo em ${royal.daysLeft} dias (${royal.progressPct}%)" else "👑 Modo Royal inativo"
+                    if (royal != null) "🐉 Dragão do Sedentarismo em ${royal.daysLeft} dias (${royal.progressPct}%)" else "👑 Modo Royal inativo"
                 )
             )
 
             rv.setImageViewBitmap(R.id.w_mis_q1, WidgetArt.questItemBitmap(context, dq?.optBoolean("workout") == true, "Fazer 1 sessão de treino hoje", "+20 XP"))
             rv.setImageViewBitmap(R.id.w_mis_q2, WidgetArt.questItemBitmap(context, dq?.optBoolean("water") == true, "Bater meta de água ($goalMl ml)", "+25 XP"))
-            rv.setImageViewBitmap(R.id.w_mis_q3, WidgetArt.questItemBitmap(context, dq?.optBoolean("recipe") == true, "Fazer 1 receita BR fit", "+15 XP"))
+            rv.setImageViewBitmap(R.id.w_mis_q3, WidgetArt.questItemBitmap(context, dq?.optBoolean("recipe") == true, "Fazer 1 receita fit", "+15 XP"))
             rv.setImageViewBitmap(R.id.w_mis_q4, WidgetArt.questItemBitmap(context, dq?.optBoolean("battle") == true, "Vencer 1 fase do Mapa", "+15 XP"))
 
             // Interatividade completa: tocar no Herói faz ele pular; tocar em cada missão abre a aba correspondente!
@@ -329,7 +329,7 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
             val prev = CloudSync.calcSessionPreview(activeEntries, streak)
 
             val rv = RemoteViews(context.packageName, R.layout.widget_workout)
-            rv.setImageViewBitmap(R.id.w_wrk_title, WidgetArt.headerBitmap(context, "🏋️", "TREINO & COMBO", "#FACC15", 580, 56))
+            rv.setImageViewBitmap(R.id.w_wrk_title, WidgetArt.headerBitmap(context, "🏋️", "TREINO HÍBRIDO", "#FACC15", 580, 56))
             rv.setImageViewBitmap(R.id.w_wrk_open, WidgetArt.openChipBitmap(context, "Abrir App ↗", 196, 52))
 
             rv.setImageViewBitmap(R.id.w_wrk_type_lbl, WidgetArt.workoutLabelBitmap(context, 230, 68))
@@ -340,7 +340,7 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
 
             rv.setImageViewBitmap(
                 R.id.w_wrk_add_combo,
-                WidgetArt.pixelButtonBitmap(context, "➕", "ADICIONAR AO COMBO", if (locked) "#473F70" else "#D97706", 780, 74, 20f)
+                WidgetArt.pixelButtonBitmap(context, "+", "ADICIONAR (HÍBRIDO)", if (locked) "#473F70" else "#D97706", 780, 74, 20f)
             )
             rv.setImageViewBitmap(R.id.w_wrk_combo_text, WidgetArt.comboListBitmap(context, combo, 780, 76))
             rv.setImageViewBitmap(R.id.w_wrk_preview, WidgetArt.xpPreviewBoxBitmap(context, locked, prev, 780, 74))
@@ -359,7 +359,7 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
             val helperMsg = if (locked) {
                 "✅ Sessão de hoje salva na nuvem! Bom descanso."
             } else {
-                "Registre 1 sessão (com ou sem combo) direto da tela inicial!"
+                "Registre 1 sessão (simples ou híbrida) direto da tela inicial!"
             }
             rv.setImageViewBitmap(
                 R.id.w_wrk_msg,

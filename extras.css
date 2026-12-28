@@ -499,3 +499,35 @@
 .combo-compact-bar .session-combo-list:not(.hidden) {
   margin-top: 8px;
 }
+
+/* Ganhos do Treino (pills limpos e fáceis de ler) */
+.gains-title {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #86efac;
+  margin-bottom: 6px;
+  letter-spacing: 0.3px;
+}
+.gains-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gain-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: #172e24;
+  border: 1px solid #2f855a;
+  color: #f1effa;
+  font-size: clamp(15px, 3.9vw, 17px);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.gain-chip.is-xp {
+  border-color: #eab308;
+  background: #2b2412;
+  color: #fef08a;
+  font-weight: 700;
+}
