@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v26-clean-widgets';
+const CACHE_NAME = 'healthyquest-v27-sky-beam';
 const ASSETS = [
   './',
   './index.html',

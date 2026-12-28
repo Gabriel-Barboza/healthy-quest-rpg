@@ -67,27 +67,20 @@ export function drawHeroSprite(canvas, opts = {}) {
   const isPumped = mood === 'pumped';
   const slumpY = isWeak ? 1 : 0; // Cabeça/ombros caídos quando sem água ou inativo
 
-  // Evolution Aura (desativada quando desidratado/enferrujado; turbinada no modo Imparável!)
-  if (!isWeak && (tier >= 2 || opts.hasAura || isSuper || isPumped)) {
-    const outerAura = isSuper
-      ? 'rgba(250,204,21,0.34)'
-      : isPumped && tier < 2 && !opts.hasAura
-        ? 'rgba(56,189,248,0.2)'
-        : tier >= 11 ? 'rgba(232,121,249,0.28)' : tier >= 10 ? 'rgba(253,224,71,0.34)' : tier >= 7 ? 'rgba(56,189,248,0.26)' : tier >= 5 ? 'rgba(250,204,21,0.32)' : tier >= 3 ? 'rgba(192,132,252,0.24)' : 'rgba(56,189,248,0.18)';
+  // Evolution Aura (desativada quando desidratado/enferrujado; no modo Imparável a aura vem do céu no palco!)
+  if (!isWeak && (tier >= 2 || opts.hasAura || isPumped)) {
+    const outerAura = isPumped && tier < 2 && !opts.hasAura
+      ? 'rgba(56,189,248,0.16)'
+      : tier >= 11 ? 'rgba(232,121,249,0.28)' : tier >= 10 ? 'rgba(253,224,71,0.34)' : tier >= 7 ? 'rgba(56,189,248,0.26)' : tier >= 5 ? 'rgba(250,204,21,0.32)' : tier >= 3 ? 'rgba(192,132,252,0.24)' : 'rgba(56,189,248,0.18)';
     px(ctx, 3, 2, 26, 28, outerAura, scale);
     px(ctx, 1, 6, 30, 20, outerAura, scale);
-    if (tier >= 7 || isSuper) {
-      px(ctx, 5, 4, 22, 24, isSuper ? 'rgba(56,189,248,0.26)' : 'rgba(250,204,21,0.22)', scale);
+    if (tier >= 7) {
+      px(ctx, 5, 4, 22, 24, 'rgba(250,204,21,0.22)', scale);
     }
-    if (tier >= 5 || isSuper) {
+    if (tier >= 5) {
       px(ctx, 2, 4, 2, 2, '#fef08a', scale);
       px(ctx, 28, 6, 2, 2, '#fef08a', scale);
       px(ctx, 27, 22, 2, 2, '#fde047', scale);
-    }
-    if (isSuper) {
-      px(ctx, 4, 15, 2, 2, '#38bdf8', scale);
-      px(ctx, 26, 13, 2, 2, '#38bdf8', scale);
-      px(ctx, 15, 1, 2, 2, '#fef08a', scale);
     }
     if (tier >= 11) {
       px(ctx, 3, 14, 2, 2, '#e879f9', scale);

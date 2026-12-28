@@ -829,7 +829,46 @@ a,
 }
 .hero-fg-sprite.mood-supercharged {
   animation: hqHeroSuper 0.72s ease-in-out infinite;
-  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.55));
+  filter: drop-shadow(0 -3px 5px rgba(254, 240, 138, 0.42));
+}
+
+/* Feixe de luz celestial descendo do céu no palco (Herói + Widget Missões) */
+.stage-mood-supercharged::before,
+.stage-mood-supercharged::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.stage-mood-supercharged::before {
+  background: linear-gradient(
+    180deg,
+    rgba(254, 240, 138, 0.46) 0%,
+    rgba(250, 204, 21, 0.24) 48%,
+    rgba(56, 189, 248, 0.1) 82%,
+    transparent 100%
+  );
+  clip-path: polygon(33% 0%, 67% 0%, 86% 100%, 14% 100%);
+  animation: hqSkyBeam 2.6s ease-in-out infinite;
+}
+.stage-mood-supercharged::after {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.4) 0%,
+    rgba(254, 240, 138, 0.18) 55%,
+    transparent 95%
+  );
+  clip-path: polygon(44% 0%, 56% 0%, 67% 100%, 33% 100%);
+  animation: hqSkyBeamCore 2.6s ease-in-out infinite;
+}
+@keyframes hqSkyBeam {
+  0%, 100% { opacity: 0.78; transform: scaleX(0.97); }
+  50% { opacity: 1; transform: scaleX(1.03); }
+}
+@keyframes hqSkyBeamCore {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
 }
 
 /* Reações ao tocar no herói */
@@ -874,7 +913,9 @@ a,
   .hero-fg-sprite.mood-dehydrated,
   .hero-fg-sprite.mood-sluggish,
   .hero-fg-sprite.mood-pumped,
-  .hero-fg-sprite.mood-supercharged {
+  .hero-fg-sprite.mood-supercharged,
+  .stage-mood-supercharged::before,
+  .stage-mood-supercharged::after {
     animation: none;
   }
 }
