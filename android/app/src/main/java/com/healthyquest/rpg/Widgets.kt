@@ -36,7 +36,10 @@ private fun broadcastIntent(
 ): PendingIntent {
     val i = Intent(context, cls).apply {
         this.action = action
-        if (extraMin != null) putExtra("mins", extraMin)
+        if (extraMin != null) {
+            putExtra("mins", extraMin)
+            data = android.net.Uri.parse("hqwidget://min/$extraMin")
+        }
     }
     return PendingIntent.getBroadcast(
         context, reqCode, i,
@@ -393,7 +396,7 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
             ACTION_TYPE_PREV -> { CloudSync.cycleDraftType(context, -1); updateViews(context, CloudSync.getCachedState(context)) }
             ACTION_TYPE_NEXT -> { CloudSync.cycleDraftType(context, 1); updateViews(context, CloudSync.getCachedState(context)) }
             ACTION_SET_MIN -> {
-                val m = intent.getIntExtra("mins", 30)
+                val m = intent.getIntExtra("mins", intent.data?.lastPathSegment?.toIntOrNull() ?: 30)
                 CloudSync.setDraftMinutes(context, m)
                 updateViews(context, CloudSync.getCachedState(context))
             }

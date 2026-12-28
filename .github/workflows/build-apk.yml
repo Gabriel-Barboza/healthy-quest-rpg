@@ -33,6 +33,19 @@ jobs:
             -o android/app/src/main/assets/fonts/VT323-Regular.ttf
           ls -lh android/app/src/main/assets/fonts/
 
+      - name: Ensure fixed signing key (needed for in-app updates)
+        run: |
+          if [ ! -f android/app/hq-release.jks ]; then
+            keytool -genkeypair -keystore android/app/hq-release.jks -storepass healthyquest -keypass healthyquest \
+              -alias hq -keyalg RSA -keysize 2048 -validity 36500 \
+              -dname "CN=Healthy Quest RPG, O=HQ, C=BR"
+            git config user.name "hq-bot"
+            git config user.email "hq-bot@users.noreply.github.com"
+            git add android/app/hq-release.jks
+            git commit -m "chore: fixed signing key for in-app updates"
+            git push origin HEAD:main
+          fi
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:

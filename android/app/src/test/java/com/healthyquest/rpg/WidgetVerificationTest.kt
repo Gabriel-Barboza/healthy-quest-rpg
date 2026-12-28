@@ -88,6 +88,56 @@ class WidgetVerificationTest {
     }
 
     @Test
+    fun verifyEveryWorkoutZoneClickReallyChangesState() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val st = sampleState()
+        CloudSync.saveLocalStateFromWebView(ctx, st.toString())
+        CloudSync.clearDraftCombo(ctx)
+
+        val provider = WorkoutWidgetProvider()
+        fun clickAndDeliver(viewId: Int) {
+            org.robolectric.shadows.ShadowApplication.getInstance().clearBroadcastIntents()
+            val v = inflateAndMeasure(ctx, WorkoutWidgetProvider.buildRemoteViews(ctx, st), 780, 780)
+            val target = v.findViewById<View>(viewId)
+            assertTrue("Zona $viewId precisa ser clicável", target.hasOnClickListeners())
+            target.performClick()
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            // entrega manualmente o broadcast capturado ao provider (fluxo igual ao do launcher)
+            val sent = org.robolectric.Shadows.shadowOf(ctx as android.app.Application).broadcastIntents
+            sent.lastOrNull()?.let { provider.onReceive(ctx, it) }
+        }
+
+        val zones = listOf(
+            R.id.w_wrk_s15 to 15, R.id.w_wrk_s30 to 30, R.id.w_wrk_s45 to 45, R.id.w_wrk_s60 to 60,
+            R.id.w_wrk_s75 to 75, R.id.w_wrk_s90 to 90, R.id.w_wrk_s105 to 105, R.id.w_wrk_s120 to 120
+        )
+        for ((id, mins) in zones) {
+            clickAndDeliver(id)
+            assertEquals("Toque na zona do slider deve ir para $mins min", mins, CloudSync.getDraftMinutes(ctx))
+        }
+
+        val before = CloudSync.getDraftTypeIdx(ctx)
+        clickAndDeliver(R.id.w_wrk_type_next)
+        assertEquals((before + 1) % CloudSync.WORKOUT_OPTIONS.size, CloudSync.getDraftTypeIdx(ctx))
+
+        clickAndDeliver(R.id.w_wrk_add_combo)
+        assertEquals(1, CloudSync.getDraftCombo(ctx).size)
+        clickAndDeliver(R.id.w_wrk_combo_text)
+        assertEquals(0, CloudSync.getDraftCombo(ctx).size)
+    }
+
+    @Test
+    fun verifyNotificationsRunAndShowTest() {
+        val ctx = RuntimeEnvironment.getApplication()
+        Reminders.ensureChannel(ctx)
+        Reminders.showTest(ctx)
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        val posted = org.robolectric.Shadows.shadowOf(nm).allNotifications
+        assertTrue("Notificação de teste deve ser publicada", posted.isNotEmpty())
+        assertEquals("1.19.0", AppUpdater.versionName(ctx))
+    }
+
+    @Test
     fun verifyFormulasAndSpritesParity() {
         val ctx = RuntimeEnvironment.getApplication()
         assertNotNull(WidgetArt.pixelFont(ctx))

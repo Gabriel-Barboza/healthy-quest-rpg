@@ -5,8 +5,10 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
@@ -15,10 +17,7 @@ import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
-import java.util.concurrent.TimeUnit
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
@@ -33,7 +32,7 @@ class MainActivity : AppCompatActivity() {
         window.navigationBarColor = Color.parseColor("#12101c")
 
         requestNotifPermissionIfNeeded()
-        scheduleBackgroundReminders()
+        Reminders.schedule(applicationContext)
 
         webView = WebView(this)
         setContentView(webView)
@@ -73,6 +72,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        Reminders.schedule(applicationContext)
+    }
+
     override fun onPause() {
         super.onPause()
         if (::webView.isInitialized) {
@@ -98,13 +102,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun scheduleBackgroundReminders() {
-        val req = PeriodicWorkRequestBuilder<ReminderWorker>(2, TimeUnit.HOURS).build()
-        WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
-            "healthy_quest_reminders",
-            ExistingPeriodicWorkPolicy.KEEP,
-            req
-        )
+    private fun jsStatus(msg: String) {
+        if (!::webView.isInitialized) return
+        val js = "window.hqApkStatus&&window.hqApkStatus(${JSONObject.quote(msg)})"
+        runOnUiThread { webView.evaluateJavascript(js, null) }
     }
 
     inner class AndroidBridge {
@@ -123,6 +124,56 @@ class MainActivity : AppCompatActivity() {
                 CloudSync.saveLocalStateFromWebView(applicationContext, rawJson)
                 refreshAllWidgets(applicationContext)
             }
+        }
+
+        @JavascriptInterface
+        fun appVersion(): String = AppUpdater.versionName(applicationContext)
+
+        @JavascriptInterface
+        fun notificationsEnabled(): Boolean = Reminders.notificationsEnabled(applicationContext)
+
+        @JavascriptInterface
+        fun setReminderPrefs(waterMin: Int, workoutTime: String) {
+            Reminders.setPrefs(applicationContext, waterMin, workoutTime)
+        }
+
+        @JavascriptInterface
+        fun testNotification() {
+            runOnUiThread {
+                if (!Reminders.notificationsEnabled(applicationContext)) {
+                    requestNotifPermissionIfNeeded()
+                    jsStatus("As notificações estão bloqueadas. Abrindo as configurações — ative \"Permitir notificações\".")
+                    openNotificationSettings()
+                } else {
+                    Reminders.showTest(applicationContext)
+                    jsStatus("Notificação de teste enviada ✅ (olhe a barra de status).")
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun openNotificationSettings() {
+            runOnUiThread {
+                val i = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                startActivity(i)
+            }
+        }
+
+        @JavascriptInterface
+        fun openBatterySettings() {
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                } catch (_: Exception) {
+                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun checkUpdate() {
+            AppUpdater.checkAndInstall(this@MainActivity) { jsStatus(it) }
         }
     }
 }

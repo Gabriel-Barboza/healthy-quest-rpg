@@ -11,11 +11,23 @@ android {
         applicationId = "com.healthyquest.rpg"
         minSdk = 24
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.18.1"
+        versionCode = 8
+        versionName = "1.19.0"
+    }
+
+    signingConfigs {
+        create("hq") {
+            storeFile = file("hq-release.jks")
+            storePassword = "healthyquest"
+            keyAlias = "hq"
+            keyPassword = "healthyquest"
+        }
     }
 
     buildTypes {
+        getByName("debug") {
+            if (file("hq-release.jks").exists()) signingConfig = signingConfigs.getByName("hq")
+        }
         release {
             isMinifyEnabled = false
         }

@@ -346,6 +346,43 @@ function updateWidgetLinks() {
   });
 }
 
+function setupApkPanel() {
+  const br = window.AndroidBridge;
+  const panel = document.getElementById('apk-panel');
+  if (!br || !panel) return;
+  panel.classList.remove('hidden');
+  const status = document.getElementById('apk-status');
+  window.hqApkStatus = (m) => { if (status) status.textContent = m; };
+  const ver = document.getElementById('apk-version');
+  try { if (ver && br.appVersion) ver.textContent = `v${br.appVersion()}`; } catch {}
+
+  const pushPrefs = () => {
+    try {
+      const w = Number(document.getElementById('notif-water-interval')?.value || 60);
+      const t = document.getElementById('notif-workout-time')?.value || '18:00';
+      br.setReminderPrefs && br.setReminderPrefs(w, t);
+    } catch {}
+  };
+  pushPrefs();
+  document.getElementById('notif-water-interval')?.addEventListener('change', pushPrefs);
+  document.getElementById('notif-workout-time')?.addEventListener('change', pushPrefs);
+
+  const on = (id, fn) => document.getElementById(id)?.addEventListener('click', () => { try { fn(); } catch (e) { window.hqApkStatus(String(e)); } });
+  on('btn-apk-update', () => { window.hqApkStatus('Verificando atualização…'); br.checkUpdate(); });
+  on('btn-apk-notif-test', () => { pushPrefs(); br.testNotification(); });
+  on('btn-apk-notif-settings', () => br.openNotificationSettings());
+  on('btn-apk-battery', () => br.openBatterySettings());
+
+  // No APK, "Ativar notificações" do navegador não serve: usa o canal nativo.
+  const en = document.getElementById('btn-enable-notifs');
+  if (en) {
+    en.addEventListener('click', (e) => { e.stopImmediatePropagation(); pushPrefs(); br.testNotification(); }, true);
+    en.textContent = '🔔 ATIVAR AVISOS NATIVOS (TESTE)';
+  }
+  const tn = document.getElementById('btn-test-notif');
+  if (tn) tn.addEventListener('click', (e) => { e.stopImmediatePropagation(); br.testNotification(); }, true);
+}
+
 /* ---------- Início ---------- */
 await bootGate();
 await import('./app.js');
@@ -353,6 +390,7 @@ setupAutoSave();
 setupBossRename();
 setupPreviewButton();
 setupInstallBanner();
+setupApkPanel();
 updateWidgetLinks();
 window.addEventListener('hq-saved', updateWidgetLinks);
 maybeCountdown();
