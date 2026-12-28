@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_royal_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg_royal"
+    android:padding="8dp">
+
+    <ImageView
+        android:id="@+id/w_royal_banner"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="126"
+        android:scaleType="fitCenter"
+        android:contentDescription="Contagem regressiva Royal" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="88"
+        android:orientation="horizontal"
+        android:layout_marginTop="5dp">
+
+        <ImageView android:id="@+id/w_royal_start" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:scaleType="fitCenter" android:contentDescription="Início" />
+        <ImageView android:id="@+id/w_royal_cur" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginHorizontal="2dp" android:scaleType="fitCenter" android:contentDescription="Atual" />
+        <ImageView android:id="@+id/w_royal_goal" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:scaleType="fitCenter" android:contentDescription="Meta" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/w_royal_prog"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="66"
+        android:layout_marginTop="4dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Progresso" />
+</LinearLayout>

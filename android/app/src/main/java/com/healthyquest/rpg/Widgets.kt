@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.widget.RemoteViews
 import org.json.JSONObject
 import java.util.Locale
@@ -15,6 +16,14 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 private val widgetExecutor = Executors.newSingleThreadExecutor()
+
+private fun isCompactHeight(options: Bundle?): Boolean {
+    val minH = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 280) ?: 280
+    return minH in 1 until 210
+}
+
+private fun isCompactWidget(mgr: AppWidgetManager, widgetId: Int): Boolean =
+    isCompactHeight(mgr.getAppWidgetOptions(widgetId))
 
 private fun openAppIntent(context: Context, tab: String, reqCode: Int): PendingIntent {
     val intent = Intent(context, MainActivity::class.java).apply {
@@ -50,12 +59,12 @@ private fun broadcastIntent(
 }
 
 private fun bindNavBar(context: Context, rv: RemoteViews, baseCode: Int) {
-    rv.setImageViewBitmap(R.id.wnav_hero, WidgetArt.navTileBitmap(context, "🛡️", "Herói"))
-    rv.setImageViewBitmap(R.id.wnav_royal, WidgetArt.navTileBitmap(context, "👑", "Royal"))
-    rv.setImageViewBitmap(R.id.wnav_workouts, WidgetArt.navTileBitmap(context, "🏋️", "Treinos"))
-    rv.setImageViewBitmap(R.id.wnav_battle, WidgetArt.navTileBitmap(context, "🗺️", "Mapa"))
-    rv.setImageViewBitmap(R.id.wnav_health, WidgetArt.navTileBitmap(context, "💧", "Saúde"))
-    rv.setImageViewBitmap(R.id.wnav_config, WidgetArt.navTileBitmap(context, "⚙️", "Config"))
+    rv.setImageViewBitmap(R.id.wnav_hero, WidgetArt.navTileBitmap(context, "hero", "Herói"))
+    rv.setImageViewBitmap(R.id.wnav_royal, WidgetArt.navTileBitmap(context, "royal", "Royal"))
+    rv.setImageViewBitmap(R.id.wnav_workouts, WidgetArt.navTileBitmap(context, "workouts", "Treinos"))
+    rv.setImageViewBitmap(R.id.wnav_battle, WidgetArt.navTileBitmap(context, "battle", "Mapa"))
+    rv.setImageViewBitmap(R.id.wnav_health, WidgetArt.navTileBitmap(context, "health", "Saúde"))
+    rv.setImageViewBitmap(R.id.wnav_config, WidgetArt.navTileBitmap(context, "config", "Config"))
 
     rv.setOnClickPendingIntent(R.id.wnav_hero, openAppIntent(context, "hero", baseCode + 1))
     rv.setOnClickPendingIntent(R.id.wnav_royal, openAppIntent(context, "rank", baseCode + 2))
@@ -63,6 +72,25 @@ private fun bindNavBar(context: Context, rv: RemoteViews, baseCode: Int) {
     rv.setOnClickPendingIntent(R.id.wnav_battle, openAppIntent(context, "battle", baseCode + 4))
     rv.setOnClickPendingIntent(R.id.wnav_health, openAppIntent(context, "health", baseCode + 5))
     rv.setOnClickPendingIntent(R.id.wnav_config, openAppIntent(context, "config", baseCode + 6))
+}
+
+private fun bindHero4Frames(
+    rv: RemoteViews,
+    state: JSONObject?,
+    jumping: Boolean,
+    id0: Int,
+    id1: Int,
+    id2: Int,
+    id3: Int
+) {
+    val mood = WidgetArt.computeHeroMood(state)
+    val isWeak = mood.id == "dehydrated" || mood.id == "sluggish"
+    val jumpY = if (isWeak) -8f else if (mood.id == "supercharged") -22f else -16f
+    val bobY = if (isWeak) 2f else if (mood.id == "supercharged") -8f else -5f
+    rv.setImageViewBitmap(id0, WidgetArt.drawHeroStageBitmap(state, if (jumping) jumpY else 0f, 0))
+    rv.setImageViewBitmap(id1, WidgetArt.drawHeroStageBitmap(state, bobY, 1))
+    rv.setImageViewBitmap(id2, WidgetArt.drawHeroStageBitmap(state, if (jumping) jumpY * 0.6f else 0f, 2))
+    rv.setImageViewBitmap(id3, WidgetArt.drawHeroStageBitmap(state, bobY * 0.5f, 3))
 }
 
 fun refreshAllWidgets(context: Context) {
@@ -85,22 +113,23 @@ fun refreshAllWidgets(context: Context) {
     }
 }
 
-// ===== 1. WIDGET ÁGUA (1:1 com widget-water.html + onda animada ViewFlipper!) =====
+// ===== 1. WIDGET ÁGUA (4x4 completo + 4x2 compacto adaptativo) =====
 class WaterWidgetProvider : AppWidgetProvider() {
     companion object {
         const val ACTION_WATER_200 = "com.healthyquest.rpg.ACTION_WATER_200"
         const val ACTION_WATER_400 = "com.healthyquest.rpg.ACTION_WATER_400"
         const val ACTION_WATER_500 = "com.healthyquest.rpg.ACTION_WATER_500"
 
-        fun buildRemoteViews(context: Context, state: JSONObject?): RemoteViews {
+        fun buildRemoteViews(context: Context, state: JSONObject?, compact: Boolean = false): RemoteViews {
             val ml = state?.optInt("waterTodayMl", 0) ?: 0
             val goal = max(500, state?.optInt("waterGoalMl", 2000) ?: 2000)
             val pct = min(100, ((ml.toDouble() / goal) * 100.0).roundToInt())
             val streak = CloudSync.getWaterStreak(state)
 
-            val rv = RemoteViews(context.packageName, R.layout.widget_water)
-            rv.setImageViewBitmap(R.id.w_water_title, WidgetArt.headerBitmap(context, "💧", "WIDGET ÁGUA DIÁRIA", "#FACC15", 580, 56))
-            rv.setImageViewBitmap(R.id.w_water_streak, WidgetArt.streakBadgeBitmap(context, streak, 580, 62))
+            val layoutId = if (compact) R.layout.widget_water_compact else R.layout.widget_water
+            val rv = RemoteViews(context.packageName, layoutId)
+            rv.setImageViewBitmap(R.id.w_water_title, WidgetArt.headerBitmap(context, "💧", "ÁGUA DIÁRIA", "#FACC15", 520, 56))
+            rv.setImageViewBitmap(R.id.w_water_streak, WidgetArt.streakBadgeBitmap(context, streak, 560, 60))
             rv.setImageViewBitmap(R.id.w_water_glass_f0, WidgetArt.drawWaterGlass(context, pct, ml, 0))
             rv.setImageViewBitmap(R.id.w_water_glass_f1, WidgetArt.drawWaterGlass(context, pct, ml, 1))
             rv.setImageViewBitmap(R.id.w_btn_200, WidgetArt.pixelButtonBitmap(context, "", "+200 ml", "#0284C7", 252, 78, 21f))
@@ -113,12 +142,13 @@ class WaterWidgetProvider : AppWidgetProvider() {
                 WidgetArt.helperCenteredBitmap(context, msgText, if (ml >= goal) "#4ADE80" else "#A69EC9", 780, 46, 32f)
             )
 
+            rv.setOnClickPendingIntent(R.id.w_water_root, openAppIntent(context, "health", 8))
             rv.setOnClickPendingIntent(R.id.w_water_title, openAppIntent(context, "health", 9))
             rv.setOnClickPendingIntent(R.id.w_water_flipper, openAppIntent(context, "health", 11))
             rv.setOnClickPendingIntent(R.id.w_btn_200, broadcastIntent(context, WaterWidgetProvider::class.java, ACTION_WATER_200, 200))
             rv.setOnClickPendingIntent(R.id.w_btn_400, broadcastIntent(context, WaterWidgetProvider::class.java, ACTION_WATER_400, 400))
             rv.setOnClickPendingIntent(R.id.w_btn_500, broadcastIntent(context, WaterWidgetProvider::class.java, ACTION_WATER_500, 500))
-            bindNavBar(context, rv, 100)
+            if (!compact) bindNavBar(context, rv, 100)
             return rv
         }
     }
@@ -145,6 +175,11 @@ class WaterWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        val rv = buildRemoteViews(context, CloudSync.getCachedState(context), isCompactHeight(newOptions))
+        appWidgetManager.updateAppWidget(appWidgetId, rv)
+    }
+
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         updateViews(context, CloudSync.getCachedState(context))
         val pending = goAsync()
@@ -157,22 +192,26 @@ class WaterWidgetProvider : AppWidgetProvider() {
         val mgr = AppWidgetManager.getInstance(context)
         val ids = mgr.getAppWidgetIds(ComponentName(context, WaterWidgetProvider::class.java))
         if (ids.isEmpty()) return
-        val rv = buildRemoteViews(context, state)
-        for (id in ids) mgr.updateAppWidget(id, rv)
+        for (id in ids) {
+            mgr.updateAppWidget(id, buildRemoteViews(context, state, isCompactWidget(mgr, id)))
+        }
     }
 }
 
-// ===== 2. WIDGET MODO ROYAL (1:1 com widget-royal.html) =====
+// ===== 2. WIDGET MODO ROYAL (4x4 completo + 4x2 compacto adaptativo) =====
 class RoyalWidgetProvider : AppWidgetProvider() {
     companion object {
-        fun buildRemoteViews(context: Context, state: JSONObject?): RemoteViews {
+        fun buildRemoteViews(context: Context, state: JSONObject?, compact: Boolean = false): RemoteViews {
             val royal = CloudSync.calcRoyalSummary(state)
-            val rv = RemoteViews(context.packageName, R.layout.widget_royal)
+            val layoutId = if (compact) R.layout.widget_royal_compact else R.layout.widget_royal
+            val rv = RemoteViews(context.packageName, layoutId)
 
-            rv.setImageViewBitmap(R.id.w_royal_title, WidgetArt.headerBitmap(context, "👑", "WIDGET MODO ROYAL", "#F87171", 570, 56))
+            if (!compact) {
+                rv.setImageViewBitmap(R.id.w_royal_title, WidgetArt.headerBitmap(context, "👑", "MODO ROYAL", "#F87171", 570, 56))
+            }
 
             val bannerBmp = if (royal == null) {
-                WidgetArt.royalBannerBitmap(context, "INATIVO", "Abra o app e inicie o Modo Royal")
+                WidgetArt.royalBannerBitmap(context, "INATIVO", "Trace sua meta no Modo Royal")
             } else {
                 val objTxt = if (royal.daysLeft == 0 || royal.progressPct >= 85) {
                     "Derrote o Dragão do Sedentarismo"
@@ -186,9 +225,18 @@ class RoyalWidgetProvider : AppWidgetProvider() {
                 )
             }
             rv.setImageViewBitmap(R.id.w_royal_banner, bannerBmp)
-            rv.setImageViewBitmap(R.id.w_royal_start, WidgetArt.statBoxBitmap(context, "INÍCIO", if (royal != null) String.format(Locale.US, "%.1fkg", royal.startWeight) else "--"))
-            rv.setImageViewBitmap(R.id.w_royal_cur, WidgetArt.statBoxBitmap(context, "ATUAL", if (royal != null) String.format(Locale.US, "%.1fkg", royal.currentWeight) else "--"))
-            rv.setImageViewBitmap(R.id.w_royal_goal, WidgetArt.statBoxBitmap(context, "META", if (royal != null) String.format(Locale.US, "%.1fkg", royal.targetWeight) else "--"))
+            rv.setImageViewBitmap(
+                R.id.w_royal_start,
+                WidgetArt.statBoxBitmap(context, "INÍCIO", if (royal != null) String.format(Locale.US, "%.1fkg", royal.startWeight) else "--")
+            )
+            rv.setImageViewBitmap(
+                R.id.w_royal_cur,
+                WidgetArt.statBoxBitmap(context, "ATUAL", if (royal != null) String.format(Locale.US, "%.1fkg", royal.currentWeight) else "--", borderHex = "#FACC15", bgHex = "#242033", valHex = "#FEF08A")
+            )
+            rv.setImageViewBitmap(
+                R.id.w_royal_goal,
+                WidgetArt.statBoxBitmap(context, "META", if (royal != null) String.format(Locale.US, "%.1fkg", royal.targetWeight) else "--", borderHex = "#4ADE80", bgHex = "#14251E", valHex = "#86EFAC")
+            )
             rv.setImageViewBitmap(
                 R.id.w_royal_prog,
                 WidgetArt.progressBarBitmap(
@@ -198,20 +246,28 @@ class RoyalWidgetProvider : AppWidgetProvider() {
                     if (royal != null) String.format(Locale.US, "%d%% (-%.2f kg)", royal.progressPct, royal.actualLoss) else "0%"
                 )
             )
-            rv.setImageViewBitmap(
-                R.id.w_royal_meta,
-                WidgetArt.helperCenteredBitmap(
-                    context,
-                    if (royal != null) String.format(Locale.US, "Meta da semana: -%.2f kg • Barreira do Dragão: %d%%", royal.thisWeekTarget, royal.bossBarrierPct) else "Meta desta semana: -- kg",
-                    "#A69EC9", 780, 46, 30f
+            if (!compact) {
+                rv.setImageViewBitmap(
+                    R.id.w_royal_meta,
+                    WidgetArt.helperCenteredBitmap(
+                        context,
+                        if (royal != null) String.format(Locale.US, "Meta da semana: -%.2f kg • Barreira do Dragão: %d%%", royal.thisWeekTarget, royal.bossBarrierPct) else "Meta desta semana: -- kg",
+                        "#A69EC9", 780, 46, 30f
+                    )
                 )
-            )
+                rv.setOnClickPendingIntent(R.id.w_royal_title, openAppIntent(context, "rank", 19))
+                bindNavBar(context, rv, 210)
+            }
 
-            rv.setOnClickPendingIntent(R.id.w_royal_title, openAppIntent(context, "rank", 19))
+            rv.setOnClickPendingIntent(R.id.w_royal_root, openAppIntent(context, "rank", 20))
             rv.setOnClickPendingIntent(R.id.w_royal_banner, openAppIntent(context, "rank", 21))
-            bindNavBar(context, rv, 210)
             return rv
         }
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        val rv = buildRemoteViews(context, CloudSync.getCachedState(context), isCompactHeight(newOptions))
+        appWidgetManager.updateAppWidget(appWidgetId, rv)
     }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
@@ -226,58 +282,63 @@ class RoyalWidgetProvider : AppWidgetProvider() {
         val mgr = AppWidgetManager.getInstance(context)
         val ids = mgr.getAppWidgetIds(ComponentName(context, RoyalWidgetProvider::class.java))
         if (ids.isEmpty()) return
-        val rv = buildRemoteViews(context, state)
-        for (id in ids) mgr.updateAppWidget(id, rv)
+        for (id in ids) {
+            mgr.updateAppWidget(id, buildRemoteViews(context, state, isCompactWidget(mgr, id)))
+        }
     }
 }
 
-// ===== 3. WIDGET MISSÕES DIÁRIAS (1:1 com widget-missions.html + Herói real animado & interativo!) =====
+// ===== 3. WIDGET MISSÕES DIÁRIAS (4x4 completo + 4x2 compacto + Herói 4 frames & 5 humores!) =====
 class MissionsWidgetProvider : AppWidgetProvider() {
     companion object {
         const val ACTION_HERO_HOP = "com.healthyquest.rpg.ACTION_HERO_HOP"
 
-        fun buildRemoteViews(context: Context, state: JSONObject?): RemoteViews {
+        fun buildRemoteViews(context: Context, state: JSONObject?, compact: Boolean = false): RemoteViews {
             val name = state?.optString("name", "Herói") ?: "Herói"
             val lv = state?.optInt("level", 1) ?: 1
             val tier = CloudSync.getHeroTier(lv)
             val energy = state?.optInt("energy", 2) ?: 2
-            val streak = state?.optInt("streakWeeks", 0) ?: 0
             val goalMl = max(500, state?.optInt("waterGoalMl", 2000) ?: 2000)
             val royal = CloudSync.calcRoyalSummary(state)
             val dq = state?.optJSONObject("dailyQuests")
             val jumping = CloudSync.isHeroJumping(context)
+            val mood = WidgetArt.computeHeroMood(state)
 
-            val rv = RemoteViews(context.packageName, R.layout.widget_missions)
-            rv.setImageViewBitmap(R.id.w_mis_title, WidgetArt.headerBitmap(context, "📜", "MISSÕES DIÁRIAS", "#FACC15", 580, 56))
+            val layoutId = if (compact) R.layout.widget_missions_compact else R.layout.widget_missions
+            val rv = RemoteViews(context.packageName, layoutId)
 
-            // 2 quadros de animação viva (idle bobbing 1.4s ou pulo alto ao tocar no herói!)
-            rv.setImageViewBitmap(R.id.w_mis_hero_f0, WidgetArt.drawHeroStageBitmap(state, if (jumping) -18f else 0f))
-            rv.setImageViewBitmap(R.id.w_mis_hero_f1, WidgetArt.drawHeroStageBitmap(state, -8f))
+            if (!compact) {
+                rv.setImageViewBitmap(R.id.w_mis_title, WidgetArt.headerBitmap(context, "📜", "MISSÕES DIÁRIAS", "#FACC15", 580, 56))
+            }
+
+            bindHero4Frames(rv, state, jumping, R.id.w_mis_hero_f0, R.id.w_mis_hero_f1, R.id.w_mis_hero_f2, R.id.w_mis_hero_f3)
 
             rv.setImageViewBitmap(
                 R.id.w_mis_info,
                 WidgetArt.heroInfoBitmap(
                     context,
                     "$name (${tier.rank})",
-                    "Nv $lv • ⚡ $energy/4 • 🔥 ${streak}s",
+                    "Nv $lv • ⚡ $energy/4 • ${mood.label}",
                     if (royal != null) "👑 Dragão do Sedentarismo em ${royal.daysLeft} dias (${royal.progressPct}%)" else "👑 Modo Royal inativo"
                 )
             )
 
             rv.setImageViewBitmap(R.id.w_mis_q1, WidgetArt.questItemBitmap(context, dq?.optBoolean("workout") == true, "Fazer 1 sessão de treino hoje", "+20 XP"))
             rv.setImageViewBitmap(R.id.w_mis_q2, WidgetArt.questItemBitmap(context, dq?.optBoolean("water") == true, "Bater meta de água ($goalMl ml)", "+25 XP"))
-            rv.setImageViewBitmap(R.id.w_mis_q3, WidgetArt.questItemBitmap(context, dq?.optBoolean("recipe") == true, "Fazer 1 receita fit", "+15 XP"))
-            rv.setImageViewBitmap(R.id.w_mis_q4, WidgetArt.questItemBitmap(context, dq?.optBoolean("battle") == true, "Vencer 1 fase do Mapa", "+15 XP"))
+            if (!compact) {
+                rv.setImageViewBitmap(R.id.w_mis_q3, WidgetArt.questItemBitmap(context, dq?.optBoolean("recipe") == true, "Fazer 1 receita fit", "+15 XP"))
+                rv.setImageViewBitmap(R.id.w_mis_q4, WidgetArt.questItemBitmap(context, dq?.optBoolean("battle") == true, "Vencer 1 fase do Mapa", "+15 XP"))
+                rv.setOnClickPendingIntent(R.id.w_mis_title, openAppIntent(context, "hero", 29))
+                rv.setOnClickPendingIntent(R.id.w_mis_q3, openAppIntent(context, "health", 35))
+                rv.setOnClickPendingIntent(R.id.w_mis_q4, openAppIntent(context, "battle", 36))
+                bindNavBar(context, rv, 310)
+            }
 
-            // Interatividade completa: tocar no Herói faz ele pular; tocar em cada missão abre a aba correspondente!
-            rv.setOnClickPendingIntent(R.id.w_mis_title, openAppIntent(context, "hero", 29))
+            rv.setOnClickPendingIntent(R.id.w_mis_root, openAppIntent(context, "hero", 30))
             rv.setOnClickPendingIntent(R.id.w_mis_hero_flipper, broadcastIntent(context, MissionsWidgetProvider::class.java, ACTION_HERO_HOP, 31))
             rv.setOnClickPendingIntent(R.id.w_mis_info, openAppIntent(context, "hero", 32))
             rv.setOnClickPendingIntent(R.id.w_mis_q1, openAppIntent(context, "workouts", 33))
             rv.setOnClickPendingIntent(R.id.w_mis_q2, openAppIntent(context, "health", 34))
-            rv.setOnClickPendingIntent(R.id.w_mis_q3, openAppIntent(context, "health", 35))
-            rv.setOnClickPendingIntent(R.id.w_mis_q4, openAppIntent(context, "battle", 36))
-            bindNavBar(context, rv, 310)
             return rv
         }
     }
@@ -288,6 +349,11 @@ class MissionsWidgetProvider : AppWidgetProvider() {
             CloudSync.triggerHeroJump(context)
             updateViews(context, CloudSync.getCachedState(context))
         }
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        val rv = buildRemoteViews(context, CloudSync.getCachedState(context), isCompactHeight(newOptions))
+        appWidgetManager.updateAppWidget(appWidgetId, rv)
     }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
@@ -302,12 +368,13 @@ class MissionsWidgetProvider : AppWidgetProvider() {
         val mgr = AppWidgetManager.getInstance(context)
         val ids = mgr.getAppWidgetIds(ComponentName(context, MissionsWidgetProvider::class.java))
         if (ids.isEmpty()) return
-        val rv = buildRemoteViews(context, state)
-        for (id in ids) mgr.updateAppWidget(id, rv)
+        for (id in ids) {
+            mgr.updateAppWidget(id, buildRemoteViews(context, state, isCompactWidget(mgr, id)))
+        }
     }
 }
 
-// ===== 4. WIDGET TREINO & COMBO (1:1 com widget-workout.html, Image 3!) =====
+// ===== 4. WIDGET TREINO HÍBRIDO (4x4 completo + 4x2 compacto + Herói animado no canto!) =====
 class WorkoutWidgetProvider : AppWidgetProvider() {
     companion object {
         const val ACTION_TYPE_PREV = "com.healthyquest.rpg.WRK_TYPE_PREV"
@@ -316,8 +383,9 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
         const val ACTION_ADD_COMBO = "com.healthyquest.rpg.WRK_ADD_COMBO"
         const val ACTION_POP_COMBO = "com.healthyquest.rpg.WRK_POP_COMBO"
         const val ACTION_SUBMIT = "com.healthyquest.rpg.WRK_SUBMIT"
+        const val ACTION_HERO_HOP = "com.healthyquest.rpg.WRK_HERO_HOP"
 
-        fun buildRemoteViews(context: Context, state: JSONObject?): RemoteViews {
+        fun buildRemoteViews(context: Context, state: JSONObject?, compact: Boolean = false): RemoteViews {
             val locked = CloudSync.hasTrainedToday(state)
             val streak = state?.optInt("streakWeeks", 0) ?: 0
             val typeIdx = CloudSync.getDraftTypeIdx(context)
@@ -326,47 +394,75 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
             val combo = CloudSync.getDraftCombo(context)
             val activeEntries = if (combo.isNotEmpty()) combo else listOf(ComboEntry(typeIdx, mins))
             val prev = CloudSync.calcSessionPreview(activeEntries, streak)
+            val jumping = CloudSync.isHeroJumping(context)
+            val mood = WidgetArt.computeHeroMood(state)
 
-            val rv = RemoteViews(context.packageName, R.layout.widget_workout)
-            rv.setImageViewBitmap(R.id.w_wrk_title, WidgetArt.headerBitmap(context, "🏋️", "TREINO HÍBRIDO", "#FACC15", 580, 56))
+            val layoutId = if (compact) R.layout.widget_workout_compact else R.layout.widget_workout
+            val rv = RemoteViews(context.packageName, layoutId)
 
-            rv.setImageViewBitmap(R.id.w_wrk_type_lbl, WidgetArt.workoutLabelBitmap(context, 230, 68))
+            rv.setImageViewBitmap(
+                R.id.w_wrk_title,
+                WidgetArt.headerBitmap(context, "🏋️", if (compact) "TREINO (${mins}m)" else "TREINO HÍBRIDO", "#FACC15", 520, 56)
+            )
+            // Herói vivo no canto superior direito com TODAS as animações, humores e pulo ao tocar!
+            bindHero4Frames(rv, state, jumping, R.id.w_wrk_hero_f0, R.id.w_wrk_hero_f1, R.id.w_wrk_hero_f2, R.id.w_wrk_hero_f3)
+            rv.setOnClickPendingIntent(R.id.w_wrk_hero_flipper, broadcastIntent(context, WorkoutWidgetProvider::class.java, ACTION_HERO_HOP, 63))
+
             rv.setImageViewBitmap(R.id.w_wrk_type_box, WidgetArt.workoutSelectBoxBitmap(context, opt.icon, opt.name, 540, 68))
-
-            rv.setImageViewBitmap(R.id.w_wrk_dur_hdr, WidgetArt.durationHeaderBitmap(context, mins, 780, 46))
             rv.setImageViewBitmap(R.id.w_wrk_slider_img, WidgetArt.durationSliderBitmap(mins, 780, 46))
 
             rv.setImageViewBitmap(
                 R.id.w_wrk_add_combo,
-                WidgetArt.pixelButtonBitmap(context, "+", "ADICIONAR (HÍBRIDO)", if (locked) "#473F70" else "#D97706", 780, 74, 20f)
+                WidgetArt.pixelButtonBitmap(
+                    context,
+                    "+",
+                    if (compact) "HÍBRIDO (${combo.size})" else "ADICIONAR (HÍBRIDO)",
+                    if (locked) "#473F70" else "#D97706",
+                    if (compact) 320 else 780,
+                    74,
+                    if (compact) 17f else 20f
+                )
             )
-            rv.setImageViewBitmap(R.id.w_wrk_combo_text, WidgetArt.comboListBitmap(context, combo, 780, 76))
-            rv.setImageViewBitmap(R.id.w_wrk_preview, WidgetArt.xpPreviewBoxBitmap(context, locked, prev, 780, 74))
 
             rv.setImageViewBitmap(
                 R.id.w_wrk_submit,
                 WidgetArt.pixelButtonBitmap(
                     context,
                     if (locked) "✅" else "⚔️",
-                    if (locked) "SESSÃO DE HOJE CONCLUÍDA" else "REGISTRAR SESSÃO DE HOJE!",
+                    if (locked) (if (compact) "CONCLUÍDO" else "SESSÃO DE HOJE CONCLUÍDA") else (if (compact) "CONCLUIR (+${prev.xp} XP)" else "REGISTRAR SESSÃO DE HOJE!"),
                     if (locked) "#334155" else "#16A34A",
-                    780, 76, 19f
+                    if (compact) 440 else 780,
+                    76,
+                    if (compact) 17f else 19f
                 )
             )
 
-            val helperMsg = if (locked) {
-                "✅ Sessão de hoje salva na nuvem! Bom descanso."
-            } else {
-                "Registre 1 sessão (simples ou híbrida) direto da tela inicial!"
+            if (!compact) {
+                rv.setImageViewBitmap(
+                    R.id.w_wrk_mood,
+                    WidgetArt.helperCenteredBitmap(context, "${mood.label} • Nv ${state?.optInt("level", 1) ?: 1}", "#FDE047", 520, 40, 29f)
+                )
+                rv.setImageViewBitmap(R.id.w_wrk_type_lbl, WidgetArt.workoutLabelBitmap(context, 230, 68))
+                rv.setImageViewBitmap(R.id.w_wrk_dur_hdr, WidgetArt.durationHeaderBitmap(context, mins, 780, 46))
+                rv.setImageViewBitmap(R.id.w_wrk_combo_text, WidgetArt.comboListBitmap(context, combo, 780, 76))
+                rv.setImageViewBitmap(R.id.w_wrk_preview, WidgetArt.xpPreviewBoxBitmap(context, locked, prev, 780, 74))
+
+                val helperMsg = if (locked) {
+                    "✅ Sessão de hoje salva na nuvem! Bom descanso."
+                } else {
+                    "Registre 1 sessão (simples ou híbrida) direto da tela inicial!"
+                }
+                rv.setImageViewBitmap(
+                    R.id.w_wrk_msg,
+                    WidgetArt.helperCenteredBitmap(context, helperMsg, if (locked) "#4ADE80" else "#A69EC9", 780, 46, 29f)
+                )
+                rv.setOnClickPendingIntent(R.id.w_wrk_msg, openAppIntent(context, "workouts", 48))
+                rv.setOnClickPendingIntent(R.id.w_wrk_combo_text, broadcastIntent(context, WorkoutWidgetProvider::class.java, ACTION_POP_COMBO, 61))
+                bindNavBar(context, rv, 410)
             }
-            rv.setImageViewBitmap(
-                R.id.w_wrk_msg,
-                WidgetArt.helperCenteredBitmap(context, helperMsg, if (locked) "#4ADE80" else "#A69EC9", 780, 46, 29f)
-            )
 
             rv.setOnClickPendingIntent(R.id.w_wrk_root, openAppIntent(context, "workouts", 38))
             rv.setOnClickPendingIntent(R.id.w_wrk_title, openAppIntent(context, "workouts", 39))
-            rv.setOnClickPendingIntent(R.id.w_wrk_msg, openAppIntent(context, "workouts", 48))
             rv.setOnClickPendingIntent(R.id.w_wrk_type_prev, broadcastIntent(context, WorkoutWidgetProvider::class.java, ACTION_TYPE_PREV, 41))
             rv.setOnClickPendingIntent(R.id.w_wrk_type_next, broadcastIntent(context, WorkoutWidgetProvider::class.java, ACTION_TYPE_NEXT, 42))
 
@@ -388,9 +484,7 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
             }
 
             rv.setOnClickPendingIntent(R.id.w_wrk_add_combo, broadcastIntent(context, WorkoutWidgetProvider::class.java, ACTION_ADD_COMBO, 60))
-            rv.setOnClickPendingIntent(R.id.w_wrk_combo_text, broadcastIntent(context, WorkoutWidgetProvider::class.java, ACTION_POP_COMBO, 61))
             rv.setOnClickPendingIntent(R.id.w_wrk_submit, broadcastIntent(context, WorkoutWidgetProvider::class.java, ACTION_SUBMIT, 62))
-            bindNavBar(context, rv, 410)
             return rv
         }
     }
@@ -398,6 +492,7 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
+            ACTION_HERO_HOP -> { CloudSync.triggerHeroJump(context); updateViews(context, CloudSync.getCachedState(context)) }
             ACTION_TYPE_PREV -> { CloudSync.cycleDraftType(context, -1); updateViews(context, CloudSync.getCachedState(context)) }
             ACTION_TYPE_NEXT -> { CloudSync.cycleDraftType(context, 1); updateViews(context, CloudSync.getCachedState(context)) }
             ACTION_SET_MIN -> {
@@ -422,6 +517,11 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        val rv = buildRemoteViews(context, CloudSync.getCachedState(context), isCompactHeight(newOptions))
+        appWidgetManager.updateAppWidget(appWidgetId, rv)
+    }
+
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         updateViews(context, CloudSync.getCachedState(context))
         val pending = goAsync()
@@ -434,7 +534,8 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
         val mgr = AppWidgetManager.getInstance(context)
         val ids = mgr.getAppWidgetIds(ComponentName(context, WorkoutWidgetProvider::class.java))
         if (ids.isEmpty()) return
-        val rv = buildRemoteViews(context, state)
-        for (id in ids) mgr.updateAppWidget(id, rv)
+        for (id in ids) {
+            mgr.updateAppWidget(id, buildRemoteViews(context, state, isCompactWidget(mgr, id)))
+        }
     }
 }

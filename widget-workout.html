@@ -9,14 +9,25 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./extras.css" />
   <style>
-    html, body { height: auto; overflow: auto; background: #12101c; }
+    html, body { height: auto; overflow: auto; background: #0c0b12; }
     .widget-box { max-width: 390px; margin: 10px auto; padding: 12px; }
+    .wt-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .wt-hero-corner { position: relative; width: 74px; height: 74px; overflow: hidden; display: grid; place-items: center; flex-shrink: 0; cursor: pointer; }
+    .wt-mood-pill { font-size: 15px; color: #fde047; margin-top: 3px; }
+    .widget-nav-bar .px-icon { width: 18px; height: 18px; }
   </style>
 </head>
 <body>
   <div class="pixel-card widget-box">
-    <div class="card-header">
-      <span class="pixel-subheading">🏋️ TREINO HÍBRIDO</span>
+    <div class="wt-top-row">
+      <div style="min-width:0; flex:1;">
+        <span class="pixel-subheading">🏋️ TREINO HÍBRIDO</span>
+        <div id="wt-mood-pill" class="wt-mood-pill">🛡️ Pronto</div>
+      </div>
+      <div id="wt-hero-stage" class="wt-hero-corner frame-padrao" title="Toque para pular!">
+        <canvas id="wt-bg" width="160" height="100" class="hero-bg-canvas pixel-sprite"></canvas>
+        <canvas id="wt-hero" width="66" height="66" class="pixel-sprite hero-fg-sprite" style="display:block;"></canvas>
+      </div>
     </div>
 
     <div id="wt-lock" class="xp-preview-box hidden" style="border-color:#4ade80; background:#142b21;"></div>
@@ -39,37 +50,68 @@
     <button type="button" id="wt-submit" class="pixel-btn btn-primary full-width">⚔️ REGISTRAR SESSÃO DE HOJE!</button>
     <div id="wt-msg" class="history-sub" style="margin-top:8px; text-align:center;">Registre 1 sessão (simples ou híbrida) direto da tela inicial!</div>
     <nav class="widget-nav-bar" aria-label="Ir para o app">
-      <a href="./index.html?tab=hero"><span>🛡️</span><span>Herói</span></a>
-      <a href="./index.html?tab=rank"><span>👑</span><span>Royal</span></a>
-      <a href="./index.html?tab=workouts"><span>🏋️</span><span>Treinos</span></a>
-      <a href="./index.html?tab=battle"><span>🗺️</span><span>Mapa</span></a>
-      <a href="./index.html?tab=health"><span>💧</span><span>Saúde</span></a>
-      <a href="./index.html?tab=config"><span>⚙️</span><span>Config</span></a>
+      <a href="./index.html?tab=hero"><span data-px-icon="hero"></span><span>Herói</span></a>
+      <a href="./index.html?tab=rank"><span data-px-icon="royal"></span><span>Royal</span></a>
+      <a href="./index.html?tab=workouts"><span data-px-icon="workouts"></span><span>Treinos</span></a>
+      <a href="./index.html?tab=battle"><span data-px-icon="battle"></span><span>Mapa</span></a>
+      <a href="./index.html?tab=health"><span data-px-icon="health"></span><span>Saúde</span></a>
+      <a href="./index.html?tab=config"><span data-px-icon="config"></span><span>Config</span></a>
     </nav>
   </div>
 
   <script type="module">
     import { loadState, saveState, getTodayKey } from './src/storage.js';
     import { syncWidgetFromCloud, pushWidgetToCloud } from './src/widget-cloud.js';
-    import { WORKOUT_TYPES, STAT_LABELS, calcWorkoutReward, calcSessionWorkoutReward, MAX_ENERGY, xpNeededForLevel } from './src/data.js';
-    const STAT_ICONS = { str: '⚔️', end: '🛡️', vit: '💚', agi: '💨' };
+    import { WORKOUT_TYPES, STAT_LABELS, calcWorkoutReward, calcSessionWorkoutReward, MAX_ENERGY, xpNeededForLevel, getHeroTier, SHOP_ITEMS, HERO_TERRAINS, HERO_FRAMES, getHeroMoodState } from './src/data.js';
+    import { drawHeroSprite, drawTerrainScene } from './src/sprites.js';
+    import { hydratePixelIcons } from './src/icons.js';
 
+    hydratePixelIcons(document);
+    const STAT_ICONS = { str: '⚔️', end: '🛡️', vit: '💚', agi: '💨' };
     const $ = (id) => document.getElementById(id);
     const sel = $('wt-type');
     sel.innerHTML = WORKOUT_TYPES.map((w) => `<option value="${w.id}">${w.icon} ${w.name}</option>`).join('');
 
     let comboList = [];
+    let currentState = loadState();
+    let animFrame = 0;
 
     function hasTrainedToday(state) {
       const today = getTodayKey();
       return (state.workouts || []).some((w) => w.date === today);
     }
 
+    function drawCornerHero(state) {
+      const tier = getHeroTier(state.level);
+      const armor = SHOP_ITEMS.find((i) => i.id === state.equipped?.armor);
+      const weapon = SHOP_ITEMS.find((i) => i.id === state.equipped?.weapon);
+      const mood = getHeroMoodState(state);
+      drawHeroSprite($('wt-hero'), {
+        tierIndex: tier.spriteTier,
+        custom: state.custom,
+        armorColors: armor?.colors,
+        weaponColors: weapon?.colors,
+        hasAura: state.streakWeeks >= 1,
+        mood: mood.id,
+        frame: animFrame
+      });
+    }
+
     function render() {
       const state = loadState();
+      currentState = state;
       const locked = hasTrainedToday(state);
       const mins = Number($('wt-min').value);
       $('wt-min-label').textContent = `${mins} min`;
+
+      const terrain = HERO_TERRAINS.find((t) => t.id === (state.custom?.terrain || 'academia')) || HERO_TERRAINS[0];
+      const frame = HERO_FRAMES.find((f) => f.id === (state.custom?.frame || 'padrao')) || HERO_FRAMES[0];
+      const mood = getHeroMoodState(state);
+      $('wt-hero-stage').className = `wt-hero-corner frame-${frame.id} stage-${mood.css}`;
+      $('wt-hero').className = `pixel-sprite hero-fg-sprite ${mood.css}`;
+      $('wt-mood-pill').textContent = mood.label;
+      drawTerrainScene($('wt-bg'), terrain.id);
+      drawCornerHero(state);
 
       $('wt-lock').classList.toggle('hidden', !locked);
       if (locked) $('wt-lock').textContent = '✅ Sessão de hoje já registrada! Volta amanhã.';
@@ -106,6 +148,24 @@
         const r = calcWorkoutReward(sel.value, mins, state.streakWeeks);
         $('wt-preview').innerHTML = buildGains('Ganhos do Treino', r.xp, r.gold, r.energy, r.stats);
       }
+    }
+
+    $('wt-hero-stage').addEventListener('click', () => {
+      const cv = $('wt-hero');
+      const mood = getHeroMoodState(currentState);
+      const cls = (mood.id === 'dehydrated' || mood.id === 'sluggish') ? 'hero-jump-weak' : mood.id === 'supercharged' ? 'hero-jump-super' : 'hero-jump';
+      cv.classList.remove('hero-jump', 'hero-jump-weak', 'hero-jump-super');
+      void cv.offsetWidth;
+      cv.classList.add(cls);
+      setTimeout(() => cv.classList.remove(cls), 520);
+    });
+
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(() => {
+        if (document.hidden) return;
+        animFrame = (animFrame + 1) % 4;
+        drawCornerHero(currentState);
+      }, 380);
     }
 
     sel.addEventListener('change', render);

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_wrk_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg"
+    android:padding="8dp">
+
+    <!-- Topo: Título + Treino selecionado à esquerda, Herói animado 4 frames no canto direito! -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="112"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="74"
+            android:orientation="vertical"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/w_wrk_title"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="44"
+                android:scaleType="fitStart"
+                android:contentDescription="Treino Híbrido" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="64"
+                android:layout_marginTop="3dp">
+
+                <ImageView
+                    android:id="@+id/w_wrk_type_box"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Tipo selecionado" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+
+                    <ImageView android:id="@+id/w_wrk_type_prev" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="32" android:contentDescription="Treino anterior" />
+                    <ImageView android:id="@+id/w_wrk_type_next" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="68" android:contentDescription="Próximo treino" />
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+
+        <ViewFlipper
+            android:id="@+id/w_wrk_hero_flipper"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="26"
+            android:layout_marginStart="6dp"
+            android:autoStart="true"
+            android:flipInterval="450">
+
+            <ImageView android:id="@+id/w_wrk_hero_f0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Herói quadro 1" />
+            <ImageView android:id="@+id/w_wrk_hero_f1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Herói quadro 2" />
+            <ImageView android:id="@+id/w_wrk_hero_f2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Herói quadro 3" />
+            <ImageView android:id="@+id/w_wrk_hero_f3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Herói quadro 4" />
+        </ViewFlipper>
+    </LinearLayout>
+
+    <!-- Duração + Slider -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="46"
+        android:layout_marginTop="4dp">
+
+        <ImageView
+            android:id="@+id/w_wrk_slider_img"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:contentDescription="Controle de duração" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <ImageView android:id="@+id/w_wrk_s15" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="15 min" />
+            <ImageView android:id="@+id/w_wrk_s30" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="30 min" />
+            <ImageView android:id="@+id/w_wrk_s45" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="45 min" />
+            <ImageView android:id="@+id/w_wrk_s60" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="60 min" />
+            <ImageView android:id="@+id/w_wrk_s75" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="75 min" />
+            <ImageView android:id="@+id/w_wrk_s90" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="90 min" />
+            <ImageView android:id="@+id/w_wrk_s105" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="105 min" />
+            <ImageView android:id="@+id/w_wrk_s120" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:contentDescription="120 min" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Ações: + Híbrido e Registrar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="68"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/w_wrk_add_combo"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="42"
+            android:layout_marginEnd="4dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Adicionar híbrido" />
+
+        <ImageView
+            android:id="@+id/w_wrk_submit"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="58"
+            android:scaleType="fitCenter"
+            android:contentDescription="Registrar sessão" />
+    </LinearLayout>
+</LinearLayout>

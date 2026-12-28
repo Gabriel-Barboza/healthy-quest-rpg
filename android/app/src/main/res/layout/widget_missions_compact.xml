@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_mis_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/widget_bg"
+    android:padding="8dp">
+
+    <!-- Herói animado 4 frames à esquerda -->
+    <ViewFlipper
+        android:id="@+id/w_mis_hero_flipper"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="34"
+        android:autoStart="true"
+        android:flipInterval="450">
+
+        <ImageView android:id="@+id/w_mis_hero_f0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Herói quadro 1" />
+        <ImageView android:id="@+id/w_mis_hero_f1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Herói quadro 2" />
+        <ImageView android:id="@+id/w_mis_hero_f2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Herói quadro 3" />
+        <ImageView android:id="@+id/w_mis_hero_f3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Herói quadro 4" />
+    </ViewFlipper>
+
+    <!-- Infos + 2 missões principais à direita (compacto 4x2) -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="66"
+        android:layout_marginStart="8dp"
+        android:orientation="vertical"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:id="@+id/w_mis_info"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="96"
+            android:scaleType="fitStart"
+            android:contentDescription="Dados do Herói" />
+
+        <ImageView
+            android:id="@+id/w_mis_q1"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="56"
+            android:layout_marginTop="4dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Missão Treino" />
+
+        <ImageView
+            android:id="@+id/w_mis_q2"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="56"
+            android:layout_marginTop="3dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Missão Água" />
+    </LinearLayout>
+</LinearLayout>

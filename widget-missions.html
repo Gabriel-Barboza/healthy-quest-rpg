@@ -9,10 +9,11 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./extras.css" />
   <style>
-    html, body { height: auto; overflow: auto; background: #12101c; }
+    html, body { height: auto; overflow: auto; background: #0c0b12; }
     .widget-box { max-width: 390px; margin: 10px auto; padding: 12px; }
     .widget-hero-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-    .wm-stage { position: relative; width: 96px; height: 96px; overflow: hidden; display: grid; place-items: center; flex-shrink: 0; }
+    .wm-stage { position: relative; width: 96px; height: 96px; overflow: hidden; display: grid; place-items: center; flex-shrink: 0; cursor: pointer; }
+    .widget-nav-bar .px-icon { width: 18px; height: 18px; }
   </style>
 </head>
 <body>
@@ -22,11 +23,11 @@
     </div>
 
     <div class="widget-hero-row">
-      <div id="wm-stage" class="wm-stage frame-padrao">
+      <div id="wm-stage" class="wm-stage frame-padrao" title="Toque para pular!">
         <canvas id="wm-bg" width="160" height="100" class="hero-bg-canvas pixel-sprite"></canvas>
-        <canvas id="wm-hero" width="84" height="84" class="pixel-sprite hero-idle hero-fg-sprite" style="display:block;"></canvas>
+        <canvas id="wm-hero" width="84" height="84" class="pixel-sprite hero-fg-sprite" style="display:block;"></canvas>
       </div>
-      <div style="flex:1;">
+      <div style="flex:1; min-width:0;">
         <div class="pixel-heading" id="wm-name" style="font-size:11px;">Herói</div>
         <div class="history-sub" id="wm-meta">Nv 1 • ⚡ 2/4 • 🔥 0s</div>
         <div id="wm-royal" class="history-sub" style="color:#fef08a; margin-top:4px;">👑 Royal: Configure sua meta</div>
@@ -35,12 +36,12 @@
 
     <div id="wm-quests" class="quest-list"></div>
     <nav class="widget-nav-bar" aria-label="Ir para o app">
-      <a href="./index.html?tab=hero"><span>🛡️</span><span>Herói</span></a>
-      <a href="./index.html?tab=rank"><span>👑</span><span>Royal</span></a>
-      <a href="./index.html?tab=workouts"><span>🏋️</span><span>Treinos</span></a>
-      <a href="./index.html?tab=battle"><span>🗺️</span><span>Mapa</span></a>
-      <a href="./index.html?tab=health"><span>💧</span><span>Saúde</span></a>
-      <a href="./index.html?tab=config"><span>⚙️</span><span>Config</span></a>
+      <a href="./index.html?tab=hero"><span data-px-icon="hero"></span><span>Herói</span></a>
+      <a href="./index.html?tab=rank"><span data-px-icon="royal"></span><span>Royal</span></a>
+      <a href="./index.html?tab=workouts"><span data-px-icon="workouts"></span><span>Treinos</span></a>
+      <a href="./index.html?tab=battle"><span data-px-icon="battle"></span><span>Mapa</span></a>
+      <a href="./index.html?tab=health"><span data-px-icon="health"></span><span>Saúde</span></a>
+      <a href="./index.html?tab=config"><span data-px-icon="config"></span><span>Config</span></a>
     </nav>
   </div>
 
@@ -49,21 +50,40 @@
     import { syncWidgetFromCloud } from './src/widget-cloud.js';
     import { getHeroTier, MAX_ENERGY, SHOP_ITEMS, HERO_TERRAINS, HERO_FRAMES, calcPersonaPlan, getHeroMoodState } from './src/data.js';
     import { drawHeroSprite, drawTerrainScene } from './src/sprites.js';
+    import { hydratePixelIcons } from './src/icons.js';
 
+    hydratePixelIcons(document);
     const $ = (id) => document.getElementById(id);
-    function render(state) {
+    let currentState = loadState();
+    let animFrame = 0;
+
+    function drawHero(state) {
       const tier = getHeroTier(state.level);
-      const armor = SHOP_ITEMS.find((i) => i.id === state.equipped.armor);
-      const weapon = SHOP_ITEMS.find((i) => i.id === state.equipped.weapon);
+      const armor = SHOP_ITEMS.find((i) => i.id === state.equipped?.armor);
+      const weapon = SHOP_ITEMS.find((i) => i.id === state.equipped?.weapon);
+      const mood = getHeroMoodState(state);
+      drawHeroSprite($('wm-hero'), {
+        tierIndex: tier.spriteTier,
+        custom: state.custom,
+        armorColors: armor?.colors,
+        weaponColors: weapon?.colors,
+        hasAura: state.streakWeeks >= 1,
+        mood: mood.id,
+        frame: animFrame
+      });
+    }
+
+    function render(state) {
+      currentState = state;
+      const tier = getHeroTier(state.level);
       const terrain = HERO_TERRAINS.find((t) => t.id === (state.custom.terrain || 'academia')) || HERO_TERRAINS[0];
       const frame = HERO_FRAMES.find((f) => f.id === (state.custom.frame || 'padrao')) || HERO_FRAMES[0];
 
       const mood = getHeroMoodState(state);
       $('wm-stage').className = `wm-stage frame-${frame.id} stage-${mood.css}`;
       drawTerrainScene($('wm-bg'), terrain.id);
-      const wmHero = $('wm-hero');
-      wmHero.className = `pixel-sprite hero-fg-sprite ${mood.css}`;
-      drawHeroSprite(wmHero, { tierIndex: tier.spriteTier, custom: state.custom, armorColors: armor?.colors, weaponColors: weapon?.colors, hasAura: state.streakWeeks >= 1, mood: mood.id });
+      $('wm-hero').className = `pixel-sprite hero-fg-sprite ${mood.css}`;
+      drawHero(state);
 
       $('wm-name').textContent = `${state.name} (${tier.rank})`;
       $('wm-meta').textContent = `Nv ${state.level} • ⚡ ${state.energy}/${MAX_ENERGY} • ${mood.shortLabel}`;
@@ -87,7 +107,26 @@
         `;
       }).join('');
     }
-    render(loadState());
+
+    $('wm-stage').addEventListener('click', () => {
+      const cv = $('wm-hero');
+      const mood = getHeroMoodState(currentState);
+      const cls = (mood.id === 'dehydrated' || mood.id === 'sluggish') ? 'hero-jump-weak' : mood.id === 'supercharged' ? 'hero-jump-super' : 'hero-jump';
+      cv.classList.remove('hero-jump', 'hero-jump-weak', 'hero-jump-super');
+      void cv.offsetWidth;
+      cv.classList.add(cls);
+      setTimeout(() => cv.classList.remove(cls), 520);
+    });
+
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(() => {
+        if (document.hidden) return;
+        animFrame = (animFrame + 1) % 4;
+        drawHero(currentState);
+      }, 380);
+    }
+
+    render(currentState);
     syncWidgetFromCloud().then(render);
   </script>
 </body>

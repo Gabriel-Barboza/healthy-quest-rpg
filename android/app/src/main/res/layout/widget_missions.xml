@@ -39,7 +39,7 @@
             android:layout_height="match_parent"
             android:layout_weight="27"
             android:autoStart="true"
-            android:flipInterval="700">
+            android:flipInterval="450">
 
             <ImageView
                 android:id="@+id/w_mis_hero_f0"
@@ -54,6 +54,20 @@
                 android:layout_height="match_parent"
                 android:scaleType="fitCenter"
                 android:contentDescription="Herói quadro 2" />
+
+            <ImageView
+                android:id="@+id/w_mis_hero_f2"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:contentDescription="Herói quadro 3" />
+
+            <ImageView
+                android:id="@+id/w_mis_hero_f3"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:contentDescription="Herói quadro 4" />
         </ViewFlipper>
 
         <ImageView

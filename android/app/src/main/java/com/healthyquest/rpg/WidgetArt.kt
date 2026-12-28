@@ -211,7 +211,48 @@ object WidgetArt {
         return bmp
     }
 
-    fun navTileBitmap(context: Context, emoji: String, label: String, w: Int = 124, h: Int = 92): Bitmap {
+    private fun drawPixelNavIcon16(c: Canvas, kind: String, ox: Float, oy: Float, sizePx: Float) {
+        val s = sizePx / 16f
+        val p = Paint().apply { isAntiAlias = false; style = Paint.Style.FILL }
+        fun r(x: Int, y: Int, w: Int, h: Int, hex: String) {
+            p.color = col(hex)
+            c.drawRect(ox + floor(x * s), oy + floor(y * s), ox + ceil((x + w) * s), oy + ceil((y + h) * s), p)
+        }
+        when (kind) {
+            "hero" -> {
+                r(3, 2, 10, 9, "#090710"); r(5, 11, 6, 3, "#090710")
+                r(4, 3, 8, 7, "#38BDF8"); r(6, 10, 4, 3, "#38BDF8")
+                r(4, 3, 4, 7, "#7DD3FC"); r(7, 4, 2, 7, "#E0F2FE"); r(5, 6, 6, 2, "#E0F2FE")
+            }
+            "royal" -> {
+                r(1, 5, 14, 7, "#090710"); r(5, 4, 2, 3, "#090710"); r(9, 4, 2, 3, "#090710")
+                r(2, 6, 12, 5, "#FACC15"); r(5, 5, 2, 3, "#FACC15"); r(9, 5, 2, 3, "#FACC15")
+                r(2, 9, 12, 2, "#CA8A04"); r(7, 9, 2, 1, "#EF4444"); r(4, 9, 1, 1, "#38BDF8"); r(11, 9, 1, 1, "#38BDF8")
+            }
+            "workouts" -> {
+                r(1, 5, 3, 6, "#090710"); r(12, 5, 3, 6, "#090710"); r(4, 6, 8, 4, "#090710")
+                r(2, 6, 2, 4, "#94A3B8"); r(12, 6, 2, 4, "#94A3B8"); r(4, 7, 8, 2, "#E2E8F0")
+                r(2, 6, 1, 2, "#F8FAFC"); r(13, 6, 1, 2, "#F8FAFC")
+            }
+            "battle" -> {
+                r(1, 3, 14, 10, "#090710")
+                r(2, 4, 3, 8, "#4ADE80"); r(5, 4, 4, 8, "#22C55E"); r(9, 4, 5, 8, "#38BDF8")
+                r(7, 7, 2, 2, "#FACC15"); r(3, 6, 1, 2, "#15803D"); r(11, 8, 2, 2, "#0284C7")
+            }
+            "health" -> {
+                r(6, 2, 4, 3, "#090710"); r(5, 5, 6, 3, "#090710"); r(4, 8, 8, 5, "#090710"); r(6, 13, 4, 1, "#090710")
+                r(7, 3, 2, 3, "#38BDF8"); r(6, 6, 4, 2, "#38BDF8"); r(5, 8, 6, 4, "#38BDF8"); r(6, 12, 4, 1, "#38BDF8")
+                r(6, 7, 2, 3, "#E0F2FE"); r(7, 5, 1, 2, "#BAE6FD")
+            }
+            else -> {
+                r(6, 2, 4, 12, "#090710"); r(2, 6, 12, 4, "#090710"); r(4, 4, 8, 8, "#090710")
+                r(7, 3, 2, 10, "#94A3B8"); r(3, 7, 10, 2, "#94A3B8"); r(5, 5, 6, 6, "#94A3B8")
+                r(6, 6, 4, 4, "#090710"); r(7, 7, 2, 2, "#334155"); r(7, 3, 2, 1, "#E2E8F0")
+            }
+        }
+    }
+
+    fun navTileBitmap(context: Context, iconKey: String, label: String, w: Int = 124, h: Int = 92): Bitmap {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val p = Paint().apply { isAntiAlias = false }
@@ -223,15 +264,20 @@ object WidgetArt {
         p.strokeWidth = 4f
         c.drawRect(2f, 2f, w - 2f, h - 2f, p)
 
-        val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.DEFAULT; textSize = 31f; textAlign = Paint.Align.CENTER; color = Color.WHITE
+        val key = when (iconKey) {
+            "🛡️", "hero" -> "hero"
+            "👑", "royal" -> "royal"
+            "🏋️", "workouts" -> "workouts"
+            "🗺️", "battle" -> "battle"
+            "💧", "health" -> "health"
+            else -> "config"
         }
-        c.drawText(emoji, w / 2f, 42f, ep)
+        drawPixelNavIcon16(c, key, (w - 38f) / 2f, 10f, 38f)
 
         val lp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = retroFont(context); textSize = 27f; textAlign = Paint.Align.CENTER; color = col("#F4F1FF")
         }
-        drawShadowText(c, label, w / 2f, 76f, lp, 2f, 2f)
+        drawShadowText(c, label, w / 2f, 77f, lp, 2f, 2f)
         return bmp
     }
 
@@ -467,23 +513,32 @@ object WidgetArt {
         return bmp
     }
 
-    fun statBoxBitmap(context: Context, label: String, value: String, w: Int = 248, h: Int = 104): Bitmap {
+    fun statBoxBitmap(
+        context: Context,
+        label: String,
+        value: String,
+        w: Int = 248,
+        h: Int = 104,
+        borderHex: String = "#2B2740",
+        bgHex: String = "#1C1A28",
+        valHex: String = "#F2F0FA"
+    ): Bitmap {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val p = Paint().apply { isAntiAlias = false }
-        p.color = col("#0C0A14")
+        p.color = col(borderHex)
         p.style = Paint.Style.FILL
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
-        p.color = col("#282342")
+        p.color = col(bgHex)
         c.drawRect(4f, 4f, w - 4f, h - 4f, p)
 
         val lp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = retroFont(context); textSize = 29f; color = col("#A69EC9"); textAlign = Paint.Align.CENTER
+            typeface = pixelFont(context); textSize = 15f; color = col("#9892B0"); textAlign = Paint.Align.CENTER
         }
-        drawShadowText(c, label, w / 2f, 38f, lp, 2f, 2f)
+        drawShadowText(c, label, w / 2f, 36f, lp, 2f, 2f)
 
         val vp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = pixelFont(context); textSize = 23f; color = Color.WHITE; textAlign = Paint.Align.CENTER
+            typeface = pixelFont(context); textSize = 22f; color = col(valHex); textAlign = Paint.Align.CENTER
         }
         drawShadowText(c, value, w / 2f, 80f, vp, 3f, 3f)
         return bmp
@@ -693,10 +748,28 @@ object WidgetArt {
         }
     }
 
+    data class HeroMoodInfo(val id: String, val label: String)
+
+    fun computeHeroMood(state: JSONObject?): HeroMoodInfo {
+        val waterGoal = max(500, state?.optInt("waterGoalMl", 2000) ?: 2000)
+        val waterMl = state?.optInt("waterTodayMl", 0) ?: 0
+        val waterRatio = waterMl.toDouble() / waterGoal.toDouble()
+        val trainedToday = CloudSync.hasTrainedToday(state)
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val lastWorkoutTs = state?.optLong("lastWorkoutTs", 0L) ?: 0L
+        val daysSinceWorkout = if (lastWorkoutTs > 0L) (System.currentTimeMillis() - lastWorkoutTs) / 86_400_000L else 0L
+
+        if (trainedToday && waterRatio >= 1.0) return HeroMoodInfo("supercharged", "⚡ Imparável")
+        if (trainedToday || waterRatio >= 0.75) return HeroMoodInfo("pumped", "🔥 Energizado")
+        if ((hour >= 11 && waterRatio < 0.25) || (hour >= 15 && waterRatio < 0.45)) return HeroMoodInfo("dehydrated", "🥵 Com Sede")
+        if (lastWorkoutTs > 0L && daysSinceWorkout >= 2L) return HeroMoodInfo("sluggish", "💤 Enferrujado")
+        return HeroMoodInfo("normal", "🛡️ Pronto")
+    }
+
     /**
-     * Port 1:1 pixel por pixel de drawHeroSprite() de src/sprites.js!
+     * Port 1:1 pixel por pixel de drawHeroSprite() de src/sprites.js (com todos os 5 humores e 4 frames!).
      */
-    private fun drawRealHeroSprite32(c: Canvas, ox: Float, oy: Float, sizePx: Float, state: JSONObject?) {
+    private fun drawRealHeroSprite32(c: Canvas, ox: Float, oy: Float, sizePx: Float, state: JSONObject?, moodId: String = "normal", frameRaw: Int = 0) {
         val scale = sizePx / 32f
         val level = state?.optInt("level", 1) ?: 1
         val tier = CloudSync.getHeroTier(level).spriteTier.coerceIn(0, 11)
@@ -723,6 +796,15 @@ object WidgetArt {
         }
         val bladeHi = weaponC?.glow ?: "#f8fafc"
         val o = "#110c14"
+        val isWeak = moodId == "dehydrated" || moodId == "sluggish"
+        val isSuper = moodId == "supercharged"
+        val isPumped = moodId == "pumped"
+        val frame = (frameRaw % 4 + 4) % 4
+        val breatheY = if (frame == 1 || frame == 2) 1 else 0
+        val slumpY = (if (isWeak) 1 else 0) + (if (isWeak) (if (frame >= 2) 1 else 0) else breatheY)
+        val blink = !isWeak && frame == 3
+        val capeShift = if (frame % 2 == 1) -1 else 0
+        val wingLift = if (frame == 1 || frame == 2) -1 else 0
 
         val p = Paint().apply { isAntiAlias = false; style = Paint.Style.FILL }
         fun pxI(x: Int, y: Int, w: Int, h: Int, colorInt: Int) {
@@ -737,9 +819,10 @@ object WidgetArt {
         }
         fun px(x: Int, y: Int, w: Int, h: Int, hex: String) = pxI(x, y, w, h, col(hex))
 
-        // Aura
-        if (tier >= 2 || hasAura) {
+        // Aura (desativada quando fraco; no modo Imparável a aura vem do céu no palco!)
+        if (!isWeak && (tier >= 2 || hasAura || isPumped)) {
             val outerAura = when {
+                isPumped && tier < 2 && !hasAura -> Color.argb(42, 56, 189, 248)
                 tier >= 11 -> Color.argb(71, 232, 121, 249)
                 tier >= 10 -> Color.argb(87, 253, 224, 71)
                 tier >= 7 -> Color.argb(66, 56, 189, 248)
@@ -759,16 +842,16 @@ object WidgetArt {
         }
 
         if (tier >= 11) {
-            px(9, 0, 14, 1, "#fef08a"); px(8, 1, 2, 1, "#facc15"); px(22, 1, 2, 1, "#facc15")
+            px(9, 0 + slumpY, 14, 1, "#fef08a"); px(8, 1 + slumpY, 2, 1, "#facc15"); px(22, 1 + slumpY, 2, 1, "#facc15")
         }
 
         if (tier >= 6) {
             val wMain = if (tier >= 11) "#facc15" else if (tier >= 10) "#f8fafc" else "#7c3aed"
             val wShade = if (tier >= 11) "#b45309" else if (tier >= 10) "#fde047" else "#3b0764"
             val wHi = if (tier >= 11) "#fef9c3" else if (tier >= 10) "#ffffff" else "#c084fc"
-            px(0, 9, 6, 12, o); px(1, 10, 5, 10, wMain); px(1, 10, 4, 2, wHi); px(2, 16, 4, 3, wShade)
-            px(26, 9, 6, 12, o); px(26, 10, 5, 10, wMain); px(27, 10, 4, 2, wHi); px(26, 16, 4, 3, wShade)
-            if (tier >= 10) { px(0, 6, 4, 4, wHi); px(28, 6, 4, 4, wHi) }
+            px(0, 9 + wingLift, 6, 12, o); px(1, 10 + wingLift, 5, 10, wMain); px(1, 10 + wingLift, 4, 2, wHi); px(2, 16 + wingLift, 4, 3, wShade)
+            px(26, 9 + wingLift, 6, 12, o); px(26, 10 + wingLift, 5, 10, wMain); px(27, 10 + wingLift, 4, 2, wHi); px(26, 16 + wingLift, 4, 3, wShade)
+            if (tier >= 10) { px(0, 6 + wingLift, 4, 4, wHi); px(28, 6 + wingLift, 4, 4, wHi) }
         }
 
         // Ground shadow
@@ -778,7 +861,7 @@ object WidgetArt {
         if (tier >= 3) {
             val capeCol = if (tier >= 9) "#991b1b" else if (tier >= 5) "#b91c1c" else armShade
             val capeTrim = if (tier >= 4) "#facc15" else armTrim
-            val capeX = if (tier >= 9) 4 else 6
+            val capeX = (if (tier >= 9) 4 else 6) + capeShift
             val capeW = if (tier >= 9) 19 else 15
             px(capeX, 17, capeW, 12, o)
             px(capeX + 1, 18, capeW - 2, 10, capeCol)
@@ -789,7 +872,7 @@ object WidgetArt {
         }
 
         if (isFem) {
-            px(6, 8, 5, 13, o); px(7, 9, 4, 11, hair.shade); px(8, 10, 2, 8, hair.base)
+            px(6, 8 + slumpY, 5, 13, o); px(7, 9 + slumpY, 4, 11, hair.shade); px(8, 10 + slumpY, 2, 8, hair.base)
         }
 
         // Boots & Greaves
@@ -826,78 +909,138 @@ object WidgetArt {
         px(torsoX + 1, 22, torsoW - 2, 2, "#181426")
         px(15, 22, 2, 2, "#facc15")
 
-        // Head
-        px(10, 7, 13, 12, o)
-        px(11, 8, 11, 10, skin.base)
-        px(11, 15, 11, 3, skin.shade)
-        px(14, 12, 3, 3, "#ffffff"); px(19, 12, 3, 3, "#ffffff")
-        val iris = if (tier >= 11) "#7c3aed" else "#1e1018"
-        px(15, 12, 2, 3, iris); px(20, 12, 2, 3, iris)
-        px(15, 12, 1, 1, "#ffffff"); px(20, 12, 1, 1, "#ffffff")
-        if (isFem) {
-            px(13, 12, 1, 1, o); px(22, 12, 1, 1, o)
-            pxI(13, 15, 2, 1, Color.argb(115, 248, 113, 113))
-            pxI(20, 15, 2, 1, Color.argb(115, 248, 113, 113))
+        // Head (acompanha slumpY + 5 humores + piscar no frame 3!)
+        val hY = slumpY
+        px(10, 7 + hY, 13, 12, o)
+        px(11, 8 + hY, 11, 10, skin.base)
+        px(11, 15 + hY, 11, 3, skin.shade)
+        when {
+            moodId == "dehydrated" -> {
+                px(14, 13 + hY, 3, 2, "#ffffff"); px(19, 13 + hY, 3, 2, "#ffffff")
+                px(15, 13 + hY, 2, 2, "#2d1b24"); px(20, 13 + hY, 2, 2, "#2d1b24")
+                if (isFem) { px(13, 13 + hY, 1, 1, o); px(22, 13 + hY, 1, 1, o) }
+                px(14, 12 + hY, 3, 1, skin.shade); px(19, 12 + hY, 3, 1, skin.shade)
+                pxI(14, 15 + hY, 3, 1, Color.argb(115, 99, 76, 122)); pxI(19, 15 + hY, 3, 1, Color.argb(115, 99, 76, 122))
+                px(14, 11 + hY, 2, 1, hair.shade); px(20, 11 + hY, 2, 1, hair.shade)
+                px(16, 16 + hY, 3, 2, "#5c1a24"); px(17, 17 + hY, 1, 1, "#f87171")
+            }
+            moodId == "sluggish" -> {
+                px(14, 13 + hY, 3, 1, "#ffffff"); px(19, 13 + hY, 3, 1, "#ffffff")
+                px(15, 13 + hY, 2, 1, "#1e1018"); px(20, 13 + hY, 2, 1, "#1e1018")
+                if (isFem) { px(13, 13 + hY, 1, 1, o); px(22, 13 + hY, 1, 1, o) }
+                px(14, 12 + hY, 3, 1, hair.shade); px(19, 12 + hY, 3, 1, hair.shade)
+                px(16, 16 + hY, 3, 1, "#7c4d3a")
+            }
+            blink -> {
+                px(14, 14 + hY, 3, 1, "#1e1018"); px(19, 14 + hY, 3, 1, "#1e1018")
+                if (isFem) { px(13, 14 + hY, 1, 1, o); px(22, 14 + hY, 1, 1, o) }
+                px(14, 11 + hY, 3, 1, hair.shade); px(19, 11 + hY, 3, 1, hair.shade)
+                if (isSuper || isPumped) { px(15, 16 + hY, 5, 1, "#8c4a32"); px(16, 16 + hY, 3, 1, "#ffffff") }
+                else px(16, 16 + hY, 3, 1, "#9e6248")
+            }
+            else -> {
+                px(14, 12 + hY, 3, 3, "#ffffff"); px(19, 12 + hY, 3, 3, "#ffffff")
+                val iris = if (isSuper) "#0284c7" else if (tier >= 11) "#7c3aed" else "#1e1018"
+                px(15, 12 + hY, 2, 3, iris); px(20, 12 + hY, 2, 3, iris)
+                px(15, 12 + hY, 1, 1, "#ffffff"); px(20, 12 + hY, 1, 1, "#ffffff")
+                if (isSuper) { px(16, 14 + hY, 1, 1, "#fef08a"); px(21, 14 + hY, 1, 1, "#fef08a") }
+                if (isFem) {
+                    px(13, 12 + hY, 1, 1, o); px(22, 12 + hY, 1, 1, o)
+                    pxI(13, 15 + hY, 2, 1, Color.argb(115, 248, 113, 113))
+                    pxI(20, 15 + hY, 2, 1, Color.argb(115, 248, 113, 113))
+                }
+                px(14, 11 + hY, 3, 1, hair.shade); px(19, 11 + hY, 3, 1, hair.shade)
+                if (isSuper || isPumped) { px(15, 16 + hY, 5, 1, "#8c4a32"); px(16, 16 + hY, 3, 1, "#ffffff") }
+                else px(16, 16 + hY, 3, 1, "#9e6248")
+            }
         }
-        px(14, 11, 3, 1, hair.shade); px(19, 11, 3, 1, hair.shade)
-        px(16, 16, 3, 1, "#9e6248")
 
         // Hair
-        px(9, 4, 14, 6, o); px(10, 3, 11, 4, o); px(21, 6, 3, 6, o)
-        px(10, 5, 12, 5, hair.base); px(11, 4, 9, 3, hair.base)
-        px(20, 7, 3, 4, hair.base); px(10, 9, 3, 4, hair.shade)
-        px(12, 5, 3, 2, hair.hi); px(17, 5, 3, 1, hair.hi)
-        px(14, 8, 4, 2, hair.shade); px(18, 9, 3, 2, hair.base)
+        px(9, 4 + hY, 14, 6, o); px(10, 3 + hY, 11, 4, o); px(21, 6 + hY, 3, 6, o)
+        px(10, 5 + hY, 12, 5, hair.base); px(11, 4 + hY, 9, 3, hair.base)
+        px(20, 7 + hY, 3, 4, hair.base); px(10, 9 + hY, 3, 4, hair.shade)
+        px(12, 5 + hY, 3, 2, hair.hi); px(17, 5 + hY, 3, 1, hair.hi)
+        px(14, 8 + hY, 4, 2, hair.shade); px(18, 9 + hY, 3, 2, hair.base)
         if (isFem) {
-            px(21, 10, 2, 6, hair.base); px(13, 4, 4, 1, "#f43f5e")
+            px(21, 10 + hY, 2, 6, hair.base); px(13, 4 + hY, 4, 1, "#f43f5e")
         }
 
         // Crown
         if (tier >= 3) {
-            px(11, 2, 9, 3, o); px(12, 2, 7, 2, "#facc15")
-            px(12, 1, 1, 1, "#fef08a")
-            px(15, 1, 1, 1, if (tier >= 6) "#f43f5e" else "#38bdf8")
-            px(18, 1, 1, 1, "#fef08a")
+            px(11, 2 + hY, 9, 3, o); px(12, 2 + hY, 7, 2, "#facc15")
+            px(12, 1 + hY, 1, 1, "#fef08a")
+            px(15, 1 + hY, 1, 1, if (tier >= 6) "#f43f5e" else "#38bdf8")
+            px(18, 1 + hY, 1, 1, "#fef08a")
             if (tier >= 9) {
-                px(10, 1, 2, 3, "#facc15"); px(19, 1, 2, 3, "#facc15"); px(15, 0, 2, 2, "#38bdf8")
+                px(10, 1 + hY, 2, 3, "#facc15"); px(19, 1 + hY, 2, 3, "#facc15"); px(15, 0 + hY, 2, 2, "#38bdf8")
             }
         }
 
-        // Sword
-        val swordTop = when {
+        // Sword (abaixada quando fraco; brilho subindo no modo Imparável!)
+        val swordDrop = if (isWeak) 4 else 0
+        val swordTop = (when {
             tier >= 8 -> 0
             tier >= 4 -> 1
             tier >= 2 -> 2
             else -> 5
-        }
-        val bladeH = 19 - swordTop
+        }) + swordDrop
+        val bladeH = max(8, 19 + min(2, swordDrop) - swordTop)
         px(6, swordTop, 5, bladeH, o)
         px(7, swordTop - 1, 3, 2, o)
-        px(7, swordTop, 3, bladeH - 1, blade)
-        px(8, swordTop + 1, 1, bladeH - 2, bladeHi)
+        px(7, swordTop, 3, bladeH - 1, if (isWeak) "#64748b" else blade)
+        px(8, swordTop + 1, 1, bladeH - 2, if (isWeak) "#94a3b8" else bladeHi)
         px(7, swordTop + 1, 1, bladeH - 2, "#475569")
-        if (tier >= 8) {
+        if (!isWeak && (tier >= 8 || isSuper)) {
             px(8, swordTop + 3, 1, 2, "#fef08a"); px(8, swordTop + 7, 1, 2, "#fef08a")
         }
-        px(3, 18, 11, 3, o)
-        px(4, 19, 9, 1, "#facc15"); px(5, 19, 7, 1, "#fef08a"); px(4, 20, 9, 1, "#b45309")
-        px(6, 21, 5, 4, o); px(7, 21, 3, 3, skin.base); px(7, 24, 3, 2, "#eab308")
+        val guardY = 18 + min(2, swordDrop)
+        px(3, guardY, 11, 3, o)
+        px(4, guardY + 1, 9, 1, "#facc15"); px(5, guardY + 1, 7, 1, "#fef08a"); px(4, guardY + 2, 9, 1, "#b45309")
+        px(6, guardY + 3, 5, 4, o); px(7, guardY + 3, 3, 3, skin.base); px(7, guardY + 6, 3, 2, "#eab308")
 
         // Shield
-        px(19, 18, 10, 11, o); px(20, 28, 8, 2, o)
-        px(20, 19, 8, 9, outfit.shield); px(21, 27, 6, 2, outfit.shield)
-        px(21, 19, 6, 1, "#fde047"); px(20, 20, 1, 7, "#f59e0b")
-        if (tier >= 7) px(27, 20, 1, 7, "#38bdf8")
-        px(22, 21, 4, 5, "#cbd5e1"); px(23, 21, 2, 4, "#f8fafc")
-        if (tier >= 2) px(23, 22, 2, 2, "#facc15")
-        if (tier >= 4) px(23, 23, 2, 1, "#38bdf8")
+        val shY = slumpY
+        px(19, 18 + shY, 10, 11, o); px(20, 28 + shY, 8, 2, o)
+        px(20, 19 + shY, 8, 9, outfit.shield); px(21, 27 + shY, 6, 2, outfit.shield)
+        px(21, 19 + shY, 6, 1, "#fde047"); px(20, 20 + shY, 1, 7, "#f59e0b")
+        if (tier >= 7 && !isWeak) px(27, 20 + shY, 1, 7, "#38bdf8")
+        px(22, 21 + shY, 4, 5, "#cbd5e1"); px(23, 21 + shY, 2, 4, "#f8fafc")
+        if (tier >= 2) px(23, 22 + shY, 2, 2, "#facc15")
+        if (tier >= 4) px(23, 23 + shY, 2, 1, "#38bdf8")
+
+        // Efeitos 32-bit de estado sobre o sprite (animados por frame!)
+        when {
+            moodId == "dehydrated" -> {
+                val dropOff = frame % 2
+                px(23, 9 + dropOff, 3, 4, o); px(24, 10 + dropOff, 2, 2, "#38bdf8"); px(24, 10 + dropOff, 1, 1, "#e0f2fe")
+                px(25, 14 + (if (frame >= 2) 2 else 0), 1, 2, "#38bdf8")
+            }
+            moodId == "sluggish" -> {
+                val zLift = frame % 2
+                px(24, 3 - zLift, 4, 1, "#cbd5e1"); px(26, 4 - zLift, 1, 1, "#cbd5e1")
+                px(25, 5 - zLift, 1, 1, "#cbd5e1"); px(24, 6 - zLift, 4, 1, "#cbd5e1")
+                if (frame >= 1) {
+                    val z2 = min(1, frame - 1)
+                    px(28, 1 - z2, 3, 1, "#94a3b8"); px(29, 2 - z2, 1, 1, "#94a3b8"); px(28, 3 - z2, 3, 1, "#94a3b8")
+                }
+            }
+            isPumped -> {
+                val sy = 5 - (frame % 2)
+                px(25, sy, 1, 3, "#fef08a"); px(24, sy + 1, 3, 1, "#fef08a")
+            }
+            isSuper -> {
+                val sy = 3 + (frame % 2)
+                px(25, sy, 1, 5, "#fef08a"); px(23, sy + 2, 5, 1, "#fef08a"); px(25, sy + 2, 1, 1, "#ffffff")
+                px(8, max(swordTop + 1, 15 - frame * 3), 1, 2, "#ffffff")
+            }
+        }
     }
 
     /**
-     * Renderiza o palco 96x96 (2x = 192x192) do widget-missions.html com terreno real,
-     * moldura real e offset Y de animação idle/pulo!
+     * Renderiza o palco 96x96 (2x = 192x192) com terreno real, moldura real,
+     * todos os 5 estados de humor, feixe celestial e 4 quadros multi-frame!
      */
-    fun drawHeroStageBitmap(state: JSONObject?, yOffsetPx: Float = 0f): Bitmap {
+    fun drawHeroStageBitmap(state: JSONObject?, yOffsetPx: Float = 0f, frame: Int = 0): Bitmap {
         val size = 192
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -905,28 +1048,26 @@ object WidgetArt {
         val custom = state?.optJSONObject("custom")
         val terrainId = custom?.optString("terrain", "academia") ?: "academia"
         val frameId = custom?.optString("frame", "padrao") ?: "padrao"
+        val mood = computeHeroMood(state)
 
         drawTerrain160x100(c, size, size, terrainId)
 
-        // Estado vivo do Herói (água / treino) + Feixe de luz celestial no modo Imparável!
-        val waterGoal = max(500, state?.optInt("waterGoalMl", 2000) ?: 2000)
-        val waterMl = state?.optInt("waterTodayMl", 0) ?: 0
-        val trainedToday = CloudSync.hasTrainedToday(state)
-        val isSuper = trainedToday && waterMl >= waterGoal
-        if (isSuper) {
+        // Feixe de luz celestial no modo Imparável (pulsa levemente entre frames!)
+        if (mood.id == "supercharged") {
+            val alphaBoost = if (frame % 2 == 1) 140 else 112
             val beam = Path().apply {
                 moveTo(size * 0.30f, 0f); lineTo(size * 0.70f, 0f)
                 lineTo(size * 0.88f, size.toFloat()); lineTo(size * 0.12f, size.toFloat()); close()
             }
             c.drawPath(beam, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = LinearGradient(0f, 0f, 0f, size.toFloat(), Color.argb(120, 254, 240, 138), Color.argb(12, 56, 189, 248), Shader.TileMode.CLAMP)
+                shader = LinearGradient(0f, 0f, 0f, size.toFloat(), Color.argb(alphaBoost, 254, 240, 138), Color.argb(14, 56, 189, 248), Shader.TileMode.CLAMP)
             })
             val core = Path().apply {
                 moveTo(size * 0.42f, 0f); lineTo(size * 0.58f, 0f)
                 lineTo(size * 0.68f, size.toFloat()); lineTo(size * 0.32f, size.toFloat()); close()
             }
             c.drawPath(core, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = LinearGradient(0f, 0f, 0f, size.toFloat(), Color.argb(100, 255, 255, 255), Color.argb(0, 254, 240, 138), Shader.TileMode.CLAMP)
+                shader = LinearGradient(0f, 0f, 0f, size.toFloat(), Color.argb(alphaBoost - 15, 255, 255, 255), Color.argb(0, 254, 240, 138), Shader.TileMode.CLAMP)
             })
         }
 
@@ -934,7 +1075,7 @@ object WidgetArt {
         val heroSize = 168f
         val ox = (size - heroSize) / 2f
         val oy = (size - heroSize) / 2f + yOffsetPx
-        drawRealHeroSprite32(c, ox, oy, heroSize, state)
+        drawRealHeroSprite32(c, ox, oy, heroSize, state, mood.id, frame)
 
         // Molduras ornamentadas 1:1 com styles.css (.frame-*)
         val (outerHex, innerHex) = when (frameId) {

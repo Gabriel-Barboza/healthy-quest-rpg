@@ -9,15 +9,15 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./extras.css" />
   <style>
-    html, body { height: auto; overflow: auto; background: #12101c; }
+    html, body { height: auto; overflow: auto; background: #0c0b12; }
     .widget-box { max-width: 390px; margin: 10px auto; padding: 12px; }
-    .royal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+    .widget-nav-bar .px-icon { width: 18px; height: 18px; }
   </style>
 </head>
 <body>
   <div class="pixel-card persona-card widget-box">
     <div class="card-header">
-      <span class="pixel-subheading" style="color:#f87171;">👑 WIDGET MODO ROYAL</span>
+      <span class="pixel-subheading" style="color:#f87171;">👑 MODO ROYAL</span>
     </div>
 
     <div id="wr-p5" class="p5-countdown" style="margin-bottom:10px;">
@@ -31,22 +31,22 @@
       <div class="p5-ribbon"><span class="p5-objective">Abra o app e inicie o Modo Royal</span></div>
     </div>
 
-    <div class="royal-grid">
-      <div class="stat-box"><span class="stat-label">INÍCIO</span><span id="wr-start" class="stat-val">--</span></div>
-      <div class="stat-box"><span class="stat-label">ATUAL</span><span id="wr-cur" class="stat-val">--</span></div>
-      <div class="stat-box"><span class="stat-label">META</span><span id="wr-goal" class="stat-val">--</span></div>
+    <div class="royal-weight-grid">
+      <div class="royal-weight-card"><span class="royal-w-label">INÍCIO</span><strong id="wr-start" class="royal-w-val">--</strong></div>
+      <div class="royal-weight-card is-current"><span class="royal-w-label">ATUAL</span><strong id="wr-cur" class="royal-w-val">--</strong></div>
+      <div class="royal-weight-card is-target"><span class="royal-w-label">META</span><strong id="wr-goal" class="royal-w-val">--</strong></div>
     </div>
 
     <div class="bar-meta"><span>⚖️ Progresso</span><span id="wr-pct">0%</span></div>
     <div class="pixel-bar xp-bar"><div id="wr-fill" class="pixel-bar-fill" style="width:0%"></div></div>
     <div id="wr-meta" class="history-sub" style="margin-top:8px; text-align:center;">Meta desta semana: -- kg</div>
     <nav class="widget-nav-bar" aria-label="Ir para o app">
-      <a href="./index.html?tab=hero"><span>🛡️</span><span>Herói</span></a>
-      <a href="./index.html?tab=rank"><span>👑</span><span>Royal</span></a>
-      <a href="./index.html?tab=workouts"><span>🏋️</span><span>Treinos</span></a>
-      <a href="./index.html?tab=battle"><span>🗺️</span><span>Mapa</span></a>
-      <a href="./index.html?tab=health"><span>💧</span><span>Saúde</span></a>
-      <a href="./index.html?tab=config"><span>⚙️</span><span>Config</span></a>
+      <a href="./index.html?tab=hero"><span data-px-icon="hero"></span><span>Herói</span></a>
+      <a href="./index.html?tab=rank"><span data-px-icon="royal"></span><span>Royal</span></a>
+      <a href="./index.html?tab=workouts"><span data-px-icon="workouts"></span><span>Treinos</span></a>
+      <a href="./index.html?tab=battle"><span data-px-icon="battle"></span><span>Mapa</span></a>
+      <a href="./index.html?tab=health"><span data-px-icon="health"></span><span>Saúde</span></a>
+      <a href="./index.html?tab=config"><span data-px-icon="config"></span><span>Config</span></a>
     </nav>
   </div>
 
@@ -54,7 +54,9 @@
     import { loadState } from './src/storage.js';
     import { syncWidgetFromCloud } from './src/widget-cloud.js';
     import { calcPersonaPlan } from './src/data.js';
+    import { hydratePixelIcons } from './src/icons.js';
 
+    hydratePixelIcons(document);
     const $ = (id) => document.getElementById(id);
     function render(state) {
       const p = state.persona;
@@ -62,10 +64,10 @@
       if (!plan) {
         $('wr-p5').innerHTML = `
           <div class="p5-top">
-            <div class="p5-label-col"><span class="p5-kicker">Modo Royal</span><span class="p5-event">Inativo:</span></div>
+            <div class="p5-label-col"><span class="p5-kicker">Modo Royal</span><span class="p5-event">Sem Prazo:</span></div>
             <div class="p5-digits"><span class="p5-digit d0 p5-word">META</span></div>
           </div>
-          <div class="p5-ribbon"><span class="p5-objective">Abra o app e inicie o Modo Royal</span></div>`;
+          <div class="p5-ribbon"><span class="p5-objective">Trace sua meta no Modo Royal</span></div>`;
       } else {
         const digitsHtml = plan.daysLeft === 0
           ? '<span class="p5-digit d0 p5-word">HOJE</span>'

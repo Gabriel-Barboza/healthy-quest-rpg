@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_water_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/widget_bg"
+    android:padding="8dp">
+
+    <!-- Copo animado à esquerda -->
+    <ViewFlipper
+        android:id="@+id/w_water_flipper"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="34"
+        android:autoStart="true"
+        android:flipInterval="750">
+
+        <ImageView
+            android:id="@+id/w_water_glass_f0"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:contentDescription="Copo de água" />
+
+        <ImageView
+            android:id="@+id/w_water_glass_f1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:contentDescription="Copo de água animado" />
+    </ViewFlipper>
+
+    <!-- Controles à direita (compacto 4x2) -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="66"
+        android:layout_marginStart="8dp"
+        android:orientation="vertical"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:id="@+id/w_water_title"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="42"
+            android:scaleType="fitStart"
+            android:contentDescription="Água Diária" />
+
+        <ImageView
+            android:id="@+id/w_water_streak"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="44"
+            android:layout_marginTop="3dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Streak de Água" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="64"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <ImageView android:id="@+id/w_btn_200" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:scaleType="fitCenter" android:contentDescription="+200 ml" />
+            <ImageView android:id="@+id/w_btn_400" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginHorizontal="2dp" android:scaleType="fitCenter" android:contentDescription="+400 ml" />
+            <ImageView android:id="@+id/w_btn_500" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:scaleType="fitCenter" android:contentDescription="+500 ml" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/w_water_msg"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="34"
+            android:layout_marginTop="3dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Status da meta" />
+    </LinearLayout>
+</LinearLayout>
