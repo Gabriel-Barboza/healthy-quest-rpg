@@ -389,7 +389,15 @@ function setupApkPanel() {
   document.getElementById('notif-workout-time')?.addEventListener('change', pushPrefs);
 
   const on = (id, fn) => document.getElementById(id)?.addEventListener('click', () => { try { fn(); } catch (e) { window.hqApkStatus(String(e)); } });
-  on('btn-apk-update', () => { window.hqApkStatus('Verificando atualização…'); br.checkUpdate(); });
+  on('btn-apk-update', () => {
+    if (typeof br.checkUpdate === 'function') {
+      window.hqApkStatus('Verificando atualização…');
+      br.checkUpdate();
+    } else {
+      window.hqApkStatus('Sua versão do APK é antiga. Abrindo download direto da nova versão…');
+      window.open(APK_DOWNLOAD_URL, '_blank');
+    }
+  });
   on('btn-apk-notif-test', () => { pushPrefs(); br.testNotification(); });
   on('btn-apk-notif-settings', () => br.openNotificationSettings());
   on('btn-apk-battery', () => br.openBatterySettings());
@@ -419,11 +427,11 @@ function setupDeepLinkHelper() {
 const HELP_TOPICS = {
   evo: { title: 'Evolução do Herói', body: '12 estágios visuais do Nível 1 ao 60. Conforme você treina e sobe de nível, seu personagem ganha ombreiras, capa, coroa, asas e halo.' },
   shop: { title: 'Loja & Forja ∞', body: '28 equipamentos (armaduras, armas e amuletos) liberados por nível para manter o equilíbrio. Na Forja ∞ você pode evoluir cada slot sem limite.' },
-  workout: { title: 'Treino & Combo', body: 'Registre 1 sessão por dia. Quer somar Musculação + Cardio? Escolha cada um e toque em ➕ ADICIONAR antes de concluir para ganhar bônus de combo.' },
+  workout: { title: 'Treino, Atributos & Combo', body: 'Atributos: FOR = Força, RES = Resistência, VIT = Vitalidade, AGI = Agilidade. Registre 1 sessão por dia. Para somar 2 ou mais treinos (ex: Musculação + HIIT), escolha cada um e toque em ➕ ADD no Combo antes de concluir.' },
   map: { title: 'Arquipélago Royal', body: '7 ilhas temáticas com 20 fases cada (140 no total). Limite de 2 fases por dia para acompanhar seu hábito real. Treinar e beber água recarregam Energia ⚡.' },
   ach: { title: 'Conquistas & Cosméticos', body: '20 conquistas ligadas à rotina de 66 dias, água, receitas, combos e chefes. Cada uma desbloqueia cenários e molduras novas para o Herói.' },
-  water: { title: 'Checklist de Água', body: 'Recompensas ao bater 25%, 50% (+1 poção), 75% (+1 ⚡) e 100% (+1 poção +1 ⚡) da sua meta diária. Beber 50% antes das 12:30 dá bônus da manhã.' },
-  royal: { title: 'Modo Royal', body: 'Meta real de peso com prazo final contra o Dragão do Sedentarismo. Pese 1x por semana no dia escolhido: perder peso quebra a barreira do chefe.' },
+  water: { title: 'Checklist de Água', body: 'Recompensas ao bater 25%, 50% (+1 poção), 75% (+1 ⚡) e 100% (+1 poção +1 ⚡) da sua meta diária. Beber 50% antes das 12:30 dá bônus matinal.' },
+  royal: { title: 'Modo Royal', body: 'Meta real de peso com prazo final contra o Dragão do Sedentarismo. Treinos e água fortalecem seu Herói, mas perder peso nas pesagens semanais (1x/semana) é o que quebra a Barreira do Dragão.' },
   cloud: { title: 'Salvamento na Nuvem', body: 'Seu código pessoal salva o progresso automaticamente na nuvem. Anote-o para restaurar tudo em outro aparelho.' },
   notifs: { title: 'Notificações', body: 'No APK os avisos são nativos (Config → App Android). No navegador, você também pode baixar os alarmes .ics para o Google Agenda.' },
   widgets: { title: 'APK & Widgets', body: 'No Android, baixe o APK para usar os 4 widgets vivos na tela inicial (Missões, Treino, Água e Royal). No iPhone, use Compartilhar → Tela de Início.' }

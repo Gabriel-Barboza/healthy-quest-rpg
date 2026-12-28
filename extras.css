@@ -373,3 +373,129 @@
   .pixel-btn, .bottom-nav .nav-btn, .pixel-bar-fill, .big-glass-fill, .help-dot { transition: none; }
   .tab-panel.active, .hero-subpanel:not(.hidden), .modal-overlay:not(.hidden) .modal-box { animation: none; }
 }
+
+/* ===== v20.1: Limpeza tela por tela (Herói, Royal, Treino, HUD) ===== */
+.hero-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.morning-clock-bar {
+  justify-content: center;
+  color: #fde047;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  padding: 5px 10px;
+}
+
+/* Caixa vermelha chamativa do Dragão do Sedentarismo na aba Herói */
+.hero-dragon-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, #5c1018 0%, #310a12 100%);
+  border: 2px solid #ef4444;
+  box-shadow: inset 0 1px 0 rgba(254, 202, 202, 0.2), 0 3px 0 #08070d;
+}
+.hero-dragon-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.hero-dragon-kicker {
+  font-family: var(--font-pixel);
+  font-size: 7.5px;
+  color: #fecaca;
+  letter-spacing: 0.4px;
+}
+.hero-dragon-days {
+  font-family: var(--font-pixel);
+  font-size: clamp(14px, 4.2vw, 17px);
+  color: #fef08a;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.hero-dragon-card .pixel-btn {
+  flex-shrink: 0;
+  padding: 7px 10px;
+}
+
+/* Modo Royal: Dragão grande no topo + 3 cards de peso limpos */
+.royal-dragon-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 10px 10px;
+  margin-bottom: 10px;
+  background: radial-gradient(circle at 50% 30%, #3d121c 0%, #171222 72%);
+  border: 2px solid #7f1d1d;
+  box-shadow: inset 0 1px 0 rgba(248, 113, 113, 0.16);
+}
+.royal-dragon-canvas {
+  width: 144px;
+  height: 144px;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+.barrier-bar .pixel-bar-fill {
+  background: linear-gradient(90deg, #a855f7, #f43f5e);
+}
+.royal-weight-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.royal-weight-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 6px;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.royal-weight-card.is-current {
+  border-color: #facc15;
+  background: #242033;
+}
+.royal-weight-card.is-target {
+  border-color: #4ade80;
+  background: #14251e;
+}
+.royal-w-label {
+  font-family: var(--font-pixel);
+  font-size: 7.5px;
+  color: var(--text-muted);
+}
+.royal-w-val {
+  font-family: var(--font-pixel);
+  font-size: clamp(10px, 3vw, 12px);
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+.royal-weight-card.is-current .royal-w-val { color: #fef08a; }
+.royal-weight-card.is-target .royal-w-val { color: #86efac; }
+
+/* Treinos: barra compacta de Combo */
+.combo-compact-bar {
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-subtle);
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+.combo-compact-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.combo-compact-bar .session-combo-list:not(.hidden) {
+  margin-top: 8px;
+}

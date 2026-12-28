@@ -1,10 +1,10 @@
 export const WORKOUT_TYPES = [
-  { id: 'musculacao', name: 'Musculação', icon: '🏋️', xpPerMin: 1.8, primaryStat: 'str', secondaryStat: 'vit', desc: 'Força (FOR) e Vitalidade (VIT)' },
-  { id: 'cardio', name: 'Cardio / Corrida', icon: '🏃', xpPerMin: 1.7, primaryStat: 'end', secondaryStat: 'agi', desc: 'Resistência (RES) e Agilidade (AGI)' },
-  { id: 'casa', name: 'Treino em Casa', icon: '🏠', xpPerMin: 1.5, primaryStat: 'vit', secondaryStat: 'str', desc: 'Vitalidade (VIT) e Força (FOR)' },
-  { id: 'hiit', name: 'HIIT / Intenso', icon: '🔥', xpPerMin: 2.0, primaryStat: 'agi', secondaryStat: 'end', desc: 'Alto XP! Agilidade (AGI) e RES' },
-  { id: 'caminhada', name: 'Caminhada', icon: '🚶', xpPerMin: 1.1, primaryStat: 'end', secondaryStat: 'vit', desc: 'Constância! RES e VIT' },
-  { id: 'alongamento', name: 'Alongamento / Yoga', icon: '🧘', xpPerMin: 1.0, primaryStat: 'vit', secondaryStat: 'agi', desc: 'Recuperação ativa! VIT e AGI' }
+  { id: 'musculacao', name: 'Musculação', icon: '🏋️', xpPerMin: 1.8, primaryStat: 'str', secondaryStat: 'vit', desc: 'FOR • VIT' },
+  { id: 'cardio', name: 'Cardio / Corrida', icon: '🏃', xpPerMin: 1.7, primaryStat: 'end', secondaryStat: 'agi', desc: 'RES • AGI' },
+  { id: 'casa', name: 'Treino em Casa', icon: '🏠', xpPerMin: 1.5, primaryStat: 'vit', secondaryStat: 'str', desc: 'VIT • FOR' },
+  { id: 'hiit', name: 'HIIT / Intenso', icon: '🔥', xpPerMin: 2.0, primaryStat: 'agi', secondaryStat: 'end', desc: 'AGI • RES' },
+  { id: 'caminhada', name: 'Caminhada', icon: '🚶', xpPerMin: 1.1, primaryStat: 'end', secondaryStat: 'vit', desc: 'RES • VIT' },
+  { id: 'alongamento', name: 'Alongamento / Yoga', icon: '🧘', xpPerMin: 1.0, primaryStat: 'vit', secondaryStat: 'agi', desc: 'VIT • AGI' }
 ];
 
 export const STAT_LABELS = { str: 'FOR', end: 'RES', vit: 'VIT', agi: 'AGI' };

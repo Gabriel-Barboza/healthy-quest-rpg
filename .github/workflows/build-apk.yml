@@ -78,11 +78,15 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          VER_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' android/app/build.gradle.kts)
+          VER_CODE=$(grep -oP 'versionCode\s*=\s*\K\d+' android/app/build.gradle.kts)
+          NOTES=$(printf "App Android nativo do Healthy Quest RPG com 4 widgets vivos na tela inicial (Água, Royal, Missões, Treino), notificações em segundo plano e atualizador in-app.\n\nVERSION=%s\nBUILD_CODE=%s" "$VER_NAME" "$VER_CODE")
           if gh release view latest-apk >/dev/null 2>&1; then
             gh release upload latest-apk HealthyQuestRPG.apk --clobber
+            gh release edit latest-apk --notes "$NOTES"
           else
             gh release create latest-apk HealthyQuestRPG.apk \
               --title "Healthy Quest RPG — Android APK" \
-              --notes "App Android nativo do Healthy Quest RPG com 4 widgets vivos na tela inicial (Água, Royal, Missões, Treino) e notificações em segundo plano." \
+              --notes "$NOTES" \
               --latest
           fi

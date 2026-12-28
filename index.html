@@ -21,21 +21,19 @@
     <header class="top-hud">
       <div class="hud-left">
         <span class="hud-title">HEALTHY QUEST</span>
-        <span id="hud-rank-badge" class="rank-pill">RANK E</span>
       </div>
       <div class="hud-right">
-        <span id="hud-energy" class="hud-chip energy" title="Energia de Batalha (recarrega treinando e bebendo água)">⚡ 3/12</span>
-        <span id="hud-streak" class="hud-chip" title="Sequência de semanas batendo a meta">🔥 0s</span>
-        <span id="hud-gold" class="hud-chip gold" title="Ouro para a Loja">🪙 0</span>
+        <span id="hud-energy" class="hud-chip energy" title="Energia de Batalha">⚡ 3/12</span>
+        <span id="hud-streak" class="hud-chip" title="Sequência de semanas">🔥 0s</span>
+        <span id="hud-gold" class="hud-chip gold" title="Ouro">🪙 0</span>
+        <button type="button" id="btn-quick-mute" class="mini-btn" title="Ligar/Desligar Som" style="padding:2px 6px;">🔊</button>
         <button id="btn-install-pwa" class="hud-install hidden" title="Instalar app no celular">⬇ APP</button>
       </div>
     </header>
 
-    <!-- Live Morning Bonus Clock (< 12:30) + Quick Audio Mute -->
-    <div id="morning-clock-bar" class="morning-clock-bar">
-      <span id="live-clock-time">🕐 00:00</span>
-      <span id="live-clock-status">🌅 Bônus Manhã (&lt;12:30)</span>
-      <button type="button" id="btn-quick-mute" class="mini-btn" title="Ligar/Desligar Som" style="padding:1px 6px;">🔊</button>
+    <!-- Live Morning Bonus Bar (só aparece antes das 12:30) -->
+    <div id="morning-clock-bar" class="morning-clock-bar hidden">
+      <span id="live-clock-status">🌅 Bônus Matinal</span>
     </div>
 
     <!-- Main Scrollable Content -->
@@ -47,6 +45,7 @@
             <div>
               <div class="hero-name-row">
                 <h1 id="hero-name" class="pixel-heading">Herói</h1>
+                <span id="hud-rank-badge" class="rank-pill">RANK E</span>
                 <button id="btn-edit-name" class="mini-btn" title="Mudar nome">✏️</button>
               </div>
               <div id="hero-class" class="hero-class-label">Novato da Academia</div>
@@ -57,9 +56,12 @@
             </div>
           </div>
 
-          <div id="hero-royal-countdown" class="hero-royal-banner">
-            <span>👑 Modo Royal: Trace sua meta para começar!</span>
-            <button type="button" id="btn-hero-open-royal" class="mini-btn" style="color:#facc15;">ABRIR ↗</button>
+          <div id="hero-royal-countdown" class="hero-dragon-card">
+            <div class="hero-dragon-left">
+              <span class="hero-dragon-kicker">🐉 DRAGÃO DO SEDENTARISMO</span>
+              <strong class="hero-dragon-days">INICIAR ROYAL</strong>
+            </div>
+            <button type="button" id="btn-hero-open-royal" class="pixel-btn btn-danger">ABRIR ↗</button>
           </div>
 
           <div id="hero-arena-preview" class="hero-arena-preview frame-padrao">
@@ -178,10 +180,6 @@
             <div class="stat-box"><span class="stat-label">💚 VIT</span><span id="stat-vit" class="stat-val">5</span></div>
             <div class="stat-box"><span class="stat-label">⚡ AGI</span><span id="stat-agi" class="stat-val">5</span></div>
           </div>
-
-          <div class="power-banner">
-            PODER: <strong id="hero-power">20</strong> • POÇÕES: <strong id="hero-potions">1</strong> 🧪 • BÔNUS STREAK: <strong id="hero-streak-bonus">+0%</strong>
-          </div>
         </div>
 
         <!-- Subpanel: Daily Quests -->
@@ -192,10 +190,6 @@
               <span id="weekly-progress-pill" class="muted-tag">Semana: 0/4</span>
             </div>
             <div id="daily-quests-list" class="quest-list"></div>
-          </div>
-          <div class="pixel-card tip-card">
-            <div class="tip-title">💬 DICA DO MESTRE 32-BIT</div>
-            <p id="daily-tip-text" class="tip-body"></p>
           </div>
         </div>
       </section>
@@ -230,22 +224,18 @@
             </div>
           </div>
 
-          <!-- Multi-Workout Combo Session Builder (2, 3, 4+ workouts!) -->
-          <div class="duration-section" style="margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-              <span class="pixel-label" style="color:#facc15;">🔥 MONTAR COMBO (2, 3+ TREINOS)</span>
-              <button type="button" id="btn-add-to-session" class="pixel-btn btn-warning" style="padding:6px 8px;">➕ ADICIONAR</button>
+          <!-- Multi-Workout Combo Session Builder (compacto) -->
+          <div class="combo-compact-bar">
+            <div class="combo-compact-top">
+              <span class="pixel-label" style="color:#facc15;">🔥 COMBO <span id="combo-count-pill" class="muted-tag hidden">0x</span></span>
+              <button type="button" id="btn-add-to-session" class="pixel-btn btn-warning" style="padding:6px 10px;">➕ ADD</button>
             </div>
-            <div id="session-combo-list" class="session-combo-list">
-              <div class="history-sub">Sem combo.</div>
-            </div>
+            <div id="session-combo-list" class="session-combo-list hidden"></div>
           </div>
 
           <div id="workout-daily-lock" class="xp-preview-box hidden" style="border-color:#4ade80; background:#142b21;"></div>
 
           <div id="workout-preview" class="xp-preview-box"></div>
-
-          <input type="text" id="workout-note" class="pixel-input" maxlength="60" placeholder="Nota opcional (ex: Peito e tríceps, corrida 5km...)" />
 
           <button id="btn-complete-workout" class="pixel-btn btn-primary full-width">
             ⚔️ CONCLUIR TREINO
@@ -453,7 +443,7 @@
         <!-- Brazilian Healthy Recipes + Infinite Generator -->
         <div class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">🇧🇷 RECEITAS BRASILEIRAS FIT</h2>
+            <h2 class="pixel-subheading">🍽️ RECEITAS</h2>
             <span class="muted-tag">+25 XP & +1⚡</span>
           </div>
           <div class="goal-adjust-row" style="margin-bottom: 8px;">
@@ -531,60 +521,77 @@
 
           <!-- Active Persona Dashboard -->
           <div id="persona-active-panel" class="hidden">
-            <div class="persona-deadline-banner">
-              <div class="persona-days-num" id="persona-days-left">30 DIAS</div>
-              <div class="persona-days-sub" id="persona-deadline-sub">ATÉ O SUPER BOSS DO PALÁCIO</div>
+            <!-- Destaque principal: Dragão do Sedentarismo grande no topo -->
+            <div class="royal-dragon-hero">
+              <canvas id="persona-boss-canvas" width="144" height="144" class="pixel-sprite royal-dragon-canvas"></canvas>
+              <div class="pixel-subheading" style="color:#f87171; margin-top:4px;">🐉 DRAGÃO DO SEDENTARISMO</div>
+
+              <div class="bars-stack" style="width:100%; margin-top:8px;">
+                <div class="bar-row">
+                  <div class="bar-meta">
+                    <span>❤️ HP DO DRAGÃO</span>
+                    <span id="persona-boss-hp-txt">1500 / 1500</span>
+                  </div>
+                  <div class="pixel-bar enemy-hp-bar"><div id="persona-boss-hp-fill" class="pixel-bar-fill" style="width:100%"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta">
+                    <span>🛡️ BARREIRA DO DRAGÃO</span>
+                    <span id="persona-barrier-txt">100%</span>
+                  </div>
+                  <div class="pixel-bar barrier-bar"><div id="persona-barrier-fill" class="pixel-bar-fill" style="width:100%"></div></div>
+                </div>
+              </div>
             </div>
 
-            <div id="persona-health-box" class="xp-preview-box" style="margin-bottom:10px;"></div>
+            <!-- Dias faltando em destaque -->
+            <div class="persona-deadline-banner">
+              <div class="persona-days-num" id="persona-days-left">30 DIAS</div>
+              <div class="persona-days-sub" id="persona-deadline-sub">PRAZO FINAL</div>
+            </div>
 
-            <div class="bars-stack">
+            <!-- 3 cards claros de peso: Início / Atual / Meta -->
+            <div class="royal-weight-grid">
+              <div class="royal-weight-card">
+                <span class="royal-w-label">INÍCIO</span>
+                <strong class="royal-w-val" id="persona-w-start">90.0 kg</strong>
+              </div>
+              <div class="royal-weight-card is-current">
+                <span class="royal-w-label">ATUAL</span>
+                <strong class="royal-w-val" id="persona-w-current">90.0 kg</strong>
+              </div>
+              <div class="royal-weight-card is-target">
+                <span class="royal-w-label">META</span>
+                <strong class="royal-w-val" id="persona-w-target">84.0 kg</strong>
+              </div>
+            </div>
+
+            <!-- Barra de progresso embaixo -->
+            <div class="bars-stack" style="margin-bottom:12px;">
               <div class="bar-row">
                 <div class="bar-meta">
-                  <span>⚖️ PROGRESSO DE PESO</span>
-                  <span id="persona-weight-txt">90.0 → 84.0 kg</span>
+                  <span>⚖️ PROGRESSO</span>
+                  <span id="persona-weight-txt">0% (-0.0 kg)</span>
                 </div>
                 <div class="pixel-bar xp-bar"><div id="persona-weight-fill" class="pixel-bar-fill" style="width:0%"></div></div>
               </div>
-              <div class="bar-row">
-                <div class="bar-meta">
-                  <span>🛡️ BARREIRA DO SUPER BOSS</span>
-                  <span id="persona-barrier-txt">100% (Intacta)</span>
-                </div>
-                <div class="pixel-bar enemy-hp-bar"><div id="persona-barrier-fill" class="pixel-bar-fill" style="width:100%"></div></div>
-              </div>
             </div>
 
-            <div class="power-banner" id="persona-stats-banner" style="margin-bottom:10px;">
-              IMC: 29.4 → 27.4 • Pontos de Destino: 0 ⭐
+            <!-- Ações de combate do Dragão -->
+            <div id="persona-boss-log" class="battle-log hidden" style="margin-bottom:8px;"></div>
+            <div class="battle-controls" style="margin-bottom:12px;">
+              <button type="button" id="btn-persona-attack" class="pixel-btn btn-danger full-span">⚔️ ENFRENTAR DRAGÃO</button>
+              <button type="button" id="btn-persona-extend" class="pixel-btn btn-secondary">⏳ +14 DIAS</button>
+              <button type="button" id="btn-persona-newseason" class="pixel-btn btn-warning">🔄 NOVA META</button>
             </div>
 
             <!-- Weekly Weigh-in (1x per week on chosen official day!) -->
             <div class="duration-section">
-              <div class="pixel-label" style="margin-bottom:4px;">⚖️ PESAGEM SEMANAL (Meta desta semana: <span id="persona-week-target">0.8 kg</span>)</div>
+              <div class="pixel-label" style="margin-bottom:4px;">⚖️ PESAGEM SEMANAL (Meta: <span id="persona-week-target">0.8 kg</span>)</div>
               <div id="persona-weighin-schedule" class="history-sub" style="margin-bottom:6px; color:#fde047;">📅 Dia oficial: Segunda-feira</div>
               <div class="custom-water-row" style="margin-bottom:0;">
                 <input type="number" id="p-weighin-input" class="pixel-input compact" step="0.1" min="35" max="250" placeholder="kg hoje" />
-                <button type="button" id="btn-log-weighin" class="pixel-btn btn-primary">⚖️ REGISTRAR PESO</button>
-              </div>
-            </div>
-
-            <!-- Super Boss Battle Area -->
-            <div class="persona-boss-box">
-              <div class="persona-boss-row">
-                <canvas id="persona-boss-canvas" width="96" height="96" class="pixel-sprite"></canvas>
-                <div style="flex:1;">
-                  <div class="pixel-subheading" style="color:#f87171;">🐉 DRAGÃO DO SEDENTARISMO</div>
-                  <div class="history-sub" id="persona-boss-desc">Perca peso toda semana para quebrar a barreira!</div>
-                  <div class="pixel-bar enemy-hp-bar" style="margin-top:6px;"><div id="persona-boss-hp-fill" class="pixel-bar-fill" style="width:100%"></div></div>
-                  <div class="mini-hp-text" id="persona-boss-hp-txt">HP: 1500 / 1500</div>
-                </div>
-              </div>
-              <div id="persona-boss-log" class="battle-log" style="margin-top:8px;">Treinos/água fortalecem você; perder peso quebra o escudo.</div>
-              <div class="battle-controls">
-                <button type="button" id="btn-persona-attack" class="pixel-btn btn-danger full-span">⚔️ ENFRENTAR SUPER BOSS!</button>
-                <button type="button" id="btn-persona-extend" class="pixel-btn btn-secondary">⏳ +14 DIAS PRAZO</button>
-                <button type="button" id="btn-persona-newseason" class="pixel-btn btn-warning">🔄 NOVA TEMPORADA</button>
+                <button type="button" id="btn-log-weighin" class="pixel-btn btn-primary">⚖️ REGISTRAR</button>
               </div>
             </div>
 

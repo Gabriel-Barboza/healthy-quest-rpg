@@ -241,21 +241,28 @@ function renderHeroTab() {
   const streakBonusPct = Math.min(50, state.streakWeeks * 5);
 
   $('hero-name').textContent = state.name;
-  $('hero-class').textContent = `${tier.title} • ${tier.rank}`;
+  $('hero-class').textContent = tier.title;
   $('hero-level').textContent = state.level;
 
   const royalBanner = $('hero-royal-countdown');
   if (royalBanner) {
     const plan = calcPersonaPlan(state.persona);
     if (plan) {
+      const daysTxt = plan.daysLeft === 0 ? 'DIA FINAL!' : `${plan.daysLeft} ${plan.daysLeft === 1 ? 'DIA' : 'DIAS'}`;
       royalBanner.innerHTML = `
-        <span>👑 <strong>Dragão do Sedentarismo:</strong> ${plan.daysLeft === 0 ? 'DIA FINAL!' : `Faltam ${plan.daysLeft} dias`} • ${plan.progressPct}% da meta</span>
-        <button type="button" id="btn-hero-open-royal" class="mini-btn" style="color:#facc15;">VER ↗</button>
+        <div class="hero-dragon-left">
+          <span class="hero-dragon-kicker">🐉 DRAGÃO DO SEDENTARISMO</span>
+          <strong class="hero-dragon-days">${daysTxt}</strong>
+        </div>
+        <button type="button" id="btn-hero-open-royal" class="pixel-btn btn-danger">ROYAL ↗</button>
       `;
     } else {
       royalBanner.innerHTML = `
-        <span>👑 Modo Royal: Trace sua meta para liberar o Mapa!</span>
-        <button type="button" id="btn-hero-open-royal" class="mini-btn" style="color:#facc15;">INICIAR ↗</button>
+        <div class="hero-dragon-left">
+          <span class="hero-dragon-kicker">🐉 DRAGÃO DO SEDENTARISMO</span>
+          <strong class="hero-dragon-days">DEFINIR META</strong>
+        </div>
+        <button type="button" id="btn-hero-open-royal" class="pixel-btn btn-danger">INICIAR ↗</button>
       `;
     }
     $('btn-hero-open-royal')?.addEventListener('click', () => {
@@ -306,9 +313,9 @@ function renderHeroTab() {
   $('stat-end').textContent = state.stats.end;
   $('stat-vit').textContent = state.stats.vit;
   $('stat-agi').textContent = state.stats.agi;
-  $('hero-power').textContent = combat.power;
-  $('hero-potions').textContent = state.potions;
-  $('hero-streak-bonus').textContent = `+${streakBonusPct}%`;
+  if ($('hero-power')) $('hero-power').textContent = combat.power;
+  if ($('hero-potions')) $('hero-potions').textContent = state.potions;
+  if ($('hero-streak-bonus')) $('hero-streak-bonus').textContent = `+${streakBonusPct}%`;
 
   document.querySelectorAll('.subtab-btn').forEach((b) => b.classList.toggle('active', b.dataset.heropanel === activeHeroPanel));
   document.querySelectorAll('.hero-subpanel').forEach((p) => p.classList.toggle('hidden', p.id !== `heropanel-${activeHeroPanel}`));
@@ -318,7 +325,7 @@ function renderHeroTab() {
   const quests = [
     { key: 'workout', title: 'Fazer 1 sessão de treino hoje', reward: '+20 XP' },
     { key: 'water', title: `Bater meta de água (${state.waterGoalMl} ml)`, reward: '+25 XP' },
-    { key: 'recipe', title: 'Fazer 1 receita brasileira fit', reward: '+15 XP' },
+    { key: 'recipe', title: 'Fazer 1 receita fit', reward: '+15 XP' },
     { key: 'battle', title: 'Vencer 1 fase de Masmorra', reward: '+15 XP' }
   ];
   $('daily-quests-list').innerHTML = quests.map((q) => {
@@ -326,7 +333,7 @@ function renderHeroTab() {
     return `<div class="quest-item ${done ? 'done' : ''}"><div class="quest-left"><span class="quest-check">${done ? '✓' : ''}</span><span>${q.title}</span></div><span class="quest-reward">${done ? 'FEITO!' : q.reward}</span></div>`;
   }).join('');
 
-  $('daily-tip-text').textContent = MOTIVATIONAL_TIPS[new Date().getDate() % MOTIVATIONAL_TIPS.length];
+  if ($('daily-tip-text')) $('daily-tip-text').textContent = MOTIVATIONAL_TIPS[new Date().getDate() % MOTIVATIONAL_TIPS.length];
 
   renderCustomSwatches('custom-genders', HERO_CUSTOM_OPTIONS.genders, 'gender');
   renderCustomSwatches('custom-skins', HERO_CUSTOM_OPTIONS.skins, 'skin');
@@ -479,13 +486,20 @@ function renderWorkoutsTab() {
   document.querySelectorAll('#duration-presets .preset-btn').forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.min) === selectedDuration));
 
   const sessionListEl = $('session-combo-list');
+  const comboPill = $('combo-count-pill');
+  if (comboPill) {
+    comboPill.classList.toggle('hidden', sessionEntries.length === 0);
+    comboPill.textContent = `${sessionEntries.length}x`;
+  }
   if (sessionListEl) {
     if (sessionEntries.length === 0) {
-      sessionListEl.innerHTML = `<div class="history-sub">Quer combinar 2, 3 ou mais treinos (ex: Musculação + HIIT + Alongamento)? Escolha acima e toque em <strong>➕ ADICIONAR</strong>!</div>`;
+      sessionListEl.classList.add('hidden');
+      sessionListEl.innerHTML = '';
     } else {
+      sessionListEl.classList.remove('hidden');
       sessionListEl.innerHTML = sessionEntries.map((entry, idx) => {
         const wObj = WORKOUT_TYPES.find((w) => w.id === entry.typeId) || WORKOUT_TYPES[0];
-        return `<div class="session-chip"><span>${idx + 1}. ${wObj.icon} <strong>${wObj.name}</strong> (${entry.minutes} min)</span><button type="button" class="mini-btn" data-rem-session="${idx}" title="Remover">✖</button></div>`;
+        return `<div class="session-chip"><span>${idx + 1}. ${wObj.icon} <strong>${wObj.name}</strong> (${entry.minutes}m)</span><button type="button" class="mini-btn" data-rem-session="${idx}" title="Remover">✖</button></div>`;
       }).join('');
       sessionListEl.querySelectorAll('[data-rem-session]').forEach((btn) => { btn.addEventListener('click', () => { sessionEntries.splice(Number(btn.dataset.remSession), 1); renderWorkoutsTab(); }); });
     }
@@ -495,7 +509,7 @@ function renderWorkoutsTab() {
   const lockBox = $('workout-daily-lock');
   if (lockBox) {
     lockBox.classList.toggle('hidden', !trainedToday);
-    lockBox.innerHTML = '✅ <strong>Treino de hoje já registrado!</strong> Para fazer vários exercícios no mesmo dia, use o <strong>Combo (➕ ADICIONAR)</strong> antes de concluir. Amanhã libera uma nova sessão!';
+    lockBox.innerHTML = '✅ <strong>Treino de hoje já registrado!</strong> Volta amanhã.';
   }
   if ($('btn-add-to-session')) $('btn-add-to-session').disabled = trainedToday;
 
@@ -503,16 +517,14 @@ function renderWorkoutsTab() {
   if (sessionEntries.length > 0) {
     const sess = calcSessionWorkoutReward(sessionEntries, state.streakWeeks, morningNow);
     const statStr = Object.entries(sess.stats).map(([k, v]) => `+${v} ${STAT_LABELS[k]}`).join(' • ');
-    const comboLabel = sess.comboPct > 0 ? `COMBO ${sess.count}x (+${sess.comboPct}% XP)` : 'SESSÃO (1 treino)';
-    $('workout-preview').innerHTML = `<div>🔥 <strong>${comboLabel}${morningNow ? ' + 🌅 Manhã +10%' : ''}</strong>: <span class="xp-preview-highlight">+${sess.xp} XP</span> • +${sess.gold} 🪙 • <strong>+${sess.energy} ⚡</strong> • ${statStr}</div><div class="history-sub">Tempo total: ${sess.minutes} min • Adicione mais treinos acima ou clique em Concluir!</div>`;
-    $('btn-complete-workout').textContent = trainedToday ? '✅ SESSÃO DE HOJE CONCLUÍDA' : `⚔️ CONCLUIR SESSÃO (${sess.count} TREINO${sess.count > 1 ? 'S' : ''}) +${sess.xp} XP!`;
+    const comboLabel = sess.comboPct > 0 ? `🔥 COMBO ${sess.count}x (+${sess.comboPct}%)` : `SESSÃO (${sess.minutes}m)`;
+    $('workout-preview').innerHTML = `<div><strong>${comboLabel}${morningNow ? ' • 🌅 +10%' : ''}</strong>: <span class="xp-preview-highlight">+${sess.xp} XP</span> • +${sess.gold} 🪙 • <strong>+${sess.energy} ⚡</strong> • ${statStr}</div>`;
+    $('btn-complete-workout').textContent = trainedToday ? '✅ CONCLUÍDO HOJE' : `⚔️ CONCLUIR (${sess.count}x) +${sess.xp} XP`;
   } else {
     const reward = calcWorkoutReward(selectedWorkoutType, selectedDuration, state.streakWeeks, morningNow);
-    const reward15 = calcWorkoutReward(selectedWorkoutType, 15, state.streakWeeks, morningNow);
-    const reward60 = calcWorkoutReward(selectedWorkoutType, 60, state.streakWeeks, morningNow);
     const statStr = Object.entries(reward.stats).map(([k, v]) => `+${v} ${STAT_LABELS[k]}`).join(' • ');
-    $('workout-preview').innerHTML = `<div>Ganho (${reward.tierLabel}${morningNow ? ' + 🌅 Manhã +10%' : ''}): <span class="xp-preview-highlight">+${reward.xp} XP</span> • +${reward.gold} 🪙 • <strong>+${reward.energy} ⚡</strong> • ${statStr}</div><div class="history-sub">Comparativo: 15 min = +${reward15.xp} XP (+${reward15.energy}⚡) | 60 min = +${reward60.xp} XP (+${reward60.energy}⚡)</div>`;
-    $('btn-complete-workout').textContent = trainedToday ? '✅ SESSÃO DE HOJE CONCLUÍDA (VOLTA AMANHÃ)' : '⚔️ CONCLUIR TREINO E GANHAR XP + ⚡!';
+    $('workout-preview').innerHTML = `<div>Ganho${morningNow ? ' (🌅 +10%)' : ''}: <span class="xp-preview-highlight">+${reward.xp} XP</span> • +${reward.gold} 🪙 • <strong>+${reward.energy} ⚡</strong> • ${statStr}</div>`;
+    $('btn-complete-workout').textContent = trainedToday ? '✅ CONCLUÍDO HOJE' : '⚔️ CONCLUIR TREINO';
   }
   $('btn-complete-workout').disabled = trainedToday;
 
@@ -564,7 +576,7 @@ function completeWorkout() {
   }
   const morningNow = isBefore1230();
   const noteInput = $('workout-note');
-  const note = noteInput.value.trim();
+  const note = noteInput ? noteInput.value.trim() : '';
   const entriesToLog = sessionEntries.length > 0 ? [...sessionEntries] : [{ typeId: selectedWorkoutType, minutes: selectedDuration }];
   const previewSess = calcSessionWorkoutReward(entriesToLog, state.streakWeeks, morningNow);
   const isCombo = previewSess.count >= 2;
@@ -906,9 +918,17 @@ function renderHealthTab() {
 
   const halfGoal = Math.round(state.waterGoalMl * 0.5), today = getTodayKey();
   const morningHint = $('water-morning-hint');
-  if (state.waterMorningBonusDate === today) morningHint.textContent = '🌅 Bônus Manhã (<12:30): ✅ CONQUISTADO HOJE!';
-  else if (isBefore1230()) morningHint.textContent = `🌅 Bônus Manhã (50% antes 12:30): Faltam ${Math.max(0, halfGoal - state.waterTodayMl)} ml`;
-  else morningHint.textContent = '🌙 Bônus Manhã (<12:30) encerrado hoje — volta amanhã!';
+  if (morningHint) {
+    if (state.waterMorningBonusDate === today) {
+      morningHint.classList.remove('hidden');
+      morningHint.textContent = '🌅 Bônus Matinal: ✅ Conquistado!';
+    } else if (isBefore1230()) {
+      morningHint.classList.remove('hidden');
+      morningHint.textContent = `🌅 Bônus Matinal (50%): faltam ${Math.max(0, halfGoal - state.waterTodayMl)} ml`;
+    } else {
+      morningHint.classList.add('hidden');
+    }
+  }
   const wStreak = getWaterStreak(state.waterGoalDays, today);
   if ($('water-streak-hint')) $('water-streak-hint').textContent = `🔥 Sequência de água: ${wStreak} dia(s) seguidos`;
 
@@ -979,12 +999,15 @@ function renderRankTab() {
     if (plan) {
       $('persona-days-left').textContent = plan.daysLeft === 0 ? 'DIA FINAL!' : `FALTAM ${plan.daysLeft} DIAS`;
       $('persona-deadline-sub').textContent = `PRAZO: ${p.deadlineDate} • SEMANA ${plan.currentWeek}/${plan.totalWeeks}`;
-      $('persona-health-box').textContent = plan.healthStatus;
-      $('persona-weight-txt').textContent = `${p.currentWeight.toFixed(1)} kg (Meta: ${plan.targetWeight} kg • -${plan.actualLoss} kg)`;
+      if ($('persona-w-start')) $('persona-w-start').textContent = `${Number(p.startWeight).toFixed(1)} kg`;
+      if ($('persona-w-current')) $('persona-w-current').textContent = `${Number(p.currentWeight).toFixed(1)} kg`;
+      if ($('persona-w-target')) $('persona-w-target').textContent = `${plan.targetWeight} kg`;
+      $('persona-weight-txt').textContent = `${plan.progressPct}% (-${plan.actualLoss} kg)`;
       $('persona-weight-fill').style.width = `${plan.progressPct}%`;
       $('persona-barrier-txt').textContent = `${plan.bossBarrierPct}% (${plan.bossBarrierPct <= 25 ? 'Vulnerável!' : 'Forte'})`;
       $('persona-barrier-fill').style.width = `${plan.bossBarrierPct}%`;
-      $('persona-stats-banner').textContent = `IMC: ${plan.bmiCurrent} → ${plan.bmiTarget} • Destino: ${p.destinyPoints || 0} ⭐`;
+      if ($('persona-health-box')) $('persona-health-box').textContent = plan.healthStatus;
+      if ($('persona-stats-banner')) $('persona-stats-banner').textContent = `IMC: ${plan.bmiCurrent} → ${plan.bmiTarget} • Destino: ${p.destinyPoints || 0} ⭐`;
       $('persona-week-target').textContent = `${plan.thisWeekTarget} kg`;
 
       const wInfo = getNextWeighInInfo(p);
@@ -1066,12 +1089,13 @@ function attackPersonaBoss() {
   const dmg = Math.max(8, Math.round(combat.atk * 2.2 * prepMult * barrierReduction));
   personaBoss.hp = Math.max(0, personaBoss.hp - dmg);
   playSpecialAttack();
+  const logEl = $('persona-boss-log');
   if (personaBoss.hp <= 0) {
     p.bossDefeated = true;
     state.royalBossesDefeated = (state.royalBossesDefeated || 0) + 1;
     grantXpAndGold(600, 450); addEnergy(4);
     playVictory('royal');
-    $('persona-boss-log').textContent = `🏆 DRAGÃO DO SEDENTARISMO DERROTADO! Você venceu o Capítulo ${p.season}! +600 XP e +450 🪙!`;
+    if (logEl) { logEl.classList.remove('hidden'); logEl.textContent = `🏆 DRAGÃO DO SEDENTARISMO DERROTADO! +600 XP e +450 🪙!`; }
     saveState(state); autoSyncCloud();
     showVictoryModal('royal', {
       title: 'PALÁCIO ROYAL CONQUISTADO!',
@@ -1079,9 +1103,12 @@ function attackPersonaBoss() {
       loot: '+600 XP • +450 🪙 • 👑 Moldura Ouro Royal'
     });
   } else {
-    $('persona-boss-log').textContent = plan.bossBarrierPct > 35
-      ? `⚔️ Você causou ${dmg} de dano (barreira de ${plan.bossBarrierPct}% reduziu seu golpe! Perca mais kg ou estenda o prazo).`
-      : `💥 Golpe poderoso! Você causou ${dmg} de dano no Dragão do Sedentarismo!`;
+    if (logEl) {
+      logEl.classList.remove('hidden');
+      logEl.textContent = plan.bossBarrierPct > 35
+        ? `⚔️ ${dmg} de dano (barreira de ${plan.bossBarrierPct}% reduziu o golpe).`
+        : `💥 Golpe poderoso! ${dmg} de dano no Dragão!`;
+    }
   }
   renderRankTab();
 }
@@ -1178,17 +1205,13 @@ function bindEvents() {
 }
 
 function updateMorningClock() {
-  const now = new Date(), hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0');
+  const now = new Date();
   const bar = $('morning-clock-bar'); if (!bar) return;
-  $('live-clock-time').textContent = `🕐 ${hh}:${mm}`;
   if (isBefore1230(now)) {
-    const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 30, 0);
-    const diffMin = Math.max(0, Math.ceil((cutoff - now) / 60000));
-    $('live-clock-status').textContent = `🌅 BÔNUS MANHÃ ATIVO! (Faltam ${Math.floor(diffMin / 60)}h ${String(diffMin % 60).padStart(2, '0')}m)`;
-    bar.classList.remove('ended');
+    bar.classList.remove('hidden', 'ended');
+    if ($('live-clock-status')) $('live-clock-status').textContent = '🌅 Bônus Matinal';
   } else {
-    $('live-clock-status').textContent = '🌙 Bônus Manhã (<12:30) volta amanhã';
-    bar.classList.add('ended');
+    bar.classList.add('hidden', 'ended');
   }
 }
 

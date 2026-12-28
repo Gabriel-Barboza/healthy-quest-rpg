@@ -135,7 +135,10 @@ class WidgetVerificationTest {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         val posted = org.robolectric.Shadows.shadowOf(nm).allNotifications
         assertTrue("Notificação de teste deve ser publicada", posted.isNotEmpty())
-        assertEquals("1.19.1", AppUpdater.versionName(ctx))
+        assertEquals("1.20.0", AppUpdater.versionName(ctx))
+        assertEquals(10L, AppUpdater.parseRemoteBuildCode("Notas...\nVERSION=1.20.0\nBUILD_CODE=10"))
+        assertEquals("1.20.0", AppUpdater.parseRemoteVersionName("VERSION=1.20.0\nBUILD_CODE=10"))
+        assertEquals(0L, AppUpdater.parseRemoteBuildCode("sem versao"))
     }
 
     @Test
