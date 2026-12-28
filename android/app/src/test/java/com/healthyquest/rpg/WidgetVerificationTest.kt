@@ -95,16 +95,17 @@ class WidgetVerificationTest {
         CloudSync.clearDraftCombo(ctx)
 
         val provider = WorkoutWidgetProvider()
-        fun clickAndDeliver(viewId: Int) {
+        fun clickAndDeliver(viewId: Int, alreadyApplied: () -> Boolean = { false }) {
             org.robolectric.shadows.ShadowApplication.getInstance().clearBroadcastIntents()
             val v = inflateAndMeasure(ctx, WorkoutWidgetProvider.buildRemoteViews(ctx, st), 780, 780)
             val target = v.findViewById<View>(viewId)
             assertTrue("Zona $viewId precisa ser clicável", target.hasOnClickListeners())
             target.performClick()
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
-            // entrega manualmente o broadcast capturado ao provider (fluxo igual ao do launcher)
             val sent = org.robolectric.Shadows.shadowOf(ctx as android.app.Application).broadcastIntents
-            sent.lastOrNull()?.let { provider.onReceive(ctx, it) }
+            if (!alreadyApplied()) {
+                sent.lastOrNull()?.let { provider.onReceive(ctx, it) }
+            }
         }
 
         val zones = listOf(
@@ -112,17 +113,17 @@ class WidgetVerificationTest {
             R.id.w_wrk_s75 to 75, R.id.w_wrk_s90 to 90, R.id.w_wrk_s105 to 105, R.id.w_wrk_s120 to 120
         )
         for ((id, mins) in zones) {
-            clickAndDeliver(id)
+            clickAndDeliver(id) { CloudSync.getDraftMinutes(ctx) == mins }
             assertEquals("Toque na zona do slider deve ir para $mins min", mins, CloudSync.getDraftMinutes(ctx))
         }
 
         val before = CloudSync.getDraftTypeIdx(ctx)
-        clickAndDeliver(R.id.w_wrk_type_next)
+        clickAndDeliver(R.id.w_wrk_type_next) { CloudSync.getDraftTypeIdx(ctx) != before }
         assertEquals((before + 1) % CloudSync.WORKOUT_OPTIONS.size, CloudSync.getDraftTypeIdx(ctx))
 
-        clickAndDeliver(R.id.w_wrk_add_combo)
+        clickAndDeliver(R.id.w_wrk_add_combo) { CloudSync.getDraftCombo(ctx).size == 1 }
         assertEquals(1, CloudSync.getDraftCombo(ctx).size)
-        clickAndDeliver(R.id.w_wrk_combo_text)
+        clickAndDeliver(R.id.w_wrk_combo_text) { CloudSync.getDraftCombo(ctx).isEmpty() }
         assertEquals(0, CloudSync.getDraftCombo(ctx).size)
     }
 

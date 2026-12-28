@@ -346,10 +346,31 @@ function updateWidgetLinks() {
   });
 }
 
+function ensureApkPanel() {
+  let panel = document.getElementById('apk-panel');
+  if (panel) return panel;
+  const cfg = document.getElementById('tab-config');
+  if (!cfg) return null;
+  panel = document.createElement('div');
+  panel.id = 'apk-panel';
+  panel.className = 'pixel-card hidden';
+  panel.innerHTML = `<div class="card-header"><h2 class="pixel-subheading">🤖 APP ANDROID</h2><span id="apk-version" class="muted-tag">v?</span></div>
+    <div class="battle-controls">
+      <button type="button" id="btn-apk-update" class="pixel-btn btn-primary full-span">🔄 ATUALIZAR APP</button>
+      <button type="button" id="btn-apk-notif-test" class="pixel-btn btn-warning">🔔 TESTAR AVISO</button>
+      <button type="button" id="btn-apk-notif-settings" class="pixel-btn btn-secondary">⚙️ PERMISSÕES</button>
+      <button type="button" id="btn-apk-battery" class="pixel-btn btn-water full-span">🔋 LIBERAR BATERIA (AVISOS EM 2º PLANO)</button>
+    </div>
+    <div id="apk-status" class="history-sub" style="margin-top:8px;min-height:22px;"></div>`;
+  cfg.insertBefore(panel, cfg.children[2] || null);
+  return panel;
+}
+
 function setupApkPanel() {
   const br = window.AndroidBridge;
-  const panel = document.getElementById('apk-panel');
-  if (!br || !panel) return;
+  if (!br) return;
+  const panel = ensureApkPanel();
+  if (!panel) return;
   panel.classList.remove('hidden');
   const status = document.getElementById('apk-status');
   window.hqApkStatus = (m) => { if (status) status.textContent = m; };
