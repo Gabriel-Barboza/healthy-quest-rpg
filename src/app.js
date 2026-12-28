@@ -1207,11 +1207,19 @@ function init() {
   bindEvents();
   updateMorningClock();
   setInterval(updateMorningClock, 15000);
+  const switchToTab = (tabName) => {
+    if (!tabName || !document.getElementById(`tab-${tabName}`)) return;
+    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+    if (tabName === 'workouts') renderWorkoutsTab();
+    else if (tabName === 'health') renderHealthTab();
+    else if (tabName === 'battle') renderBattleTab();
+    else if (tabName === 'rank') renderPersonaTab();
+    else if (tabName === 'hero') renderHeroTab();
+  };
+  window.hqSwitchTab = switchToTab;
   const startTab = new URLSearchParams(window.location.search).get('tab');
-  if (startTab && document.getElementById(`tab-${startTab}`)) {
-    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === startTab));
-    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${startTab}`));
-  }
+  if (startTab) switchToTab(startTab);
   const startDungeon = state.selectedDungeonId || 'floresta';
   const startStage = state.dungeonProgress[startDungeon] || 1;
   loadDungeonStage(startDungeon, startDungeon === 'infinita' ? startStage : Math.min(20, startStage));

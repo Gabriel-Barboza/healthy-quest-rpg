@@ -1,17 +1,22 @@
 :root {
-  --bg-deep: #12101c;
-  --bg-card: #1f1b33;
-  --bg-card-alt: #282342;
-  --border-light: #5c548a;
-  --border-dark: #0a0812;
-  --text-main: #f4f1ff;
-  --text-muted: #a69ec9;
+  --bg-deep: #0f0e17;
+  --bg-card: #171622;
+  --bg-card-alt: #1f1d2d;
+  --bg-elevated: #272438;
+  --border-light: #474163;
+  --border-subtle: #2f2b42;
+  --border-dark: #08070d;
+  --text-main: #f1effa;
+  --text-muted: #9b95b3;
   --accent-gold: #facc15;
+  --accent-gold-dim: #ca8a04;
   --accent-green: #4ade80;
   --accent-red: #f87171;
   --accent-blue: #38bdf8;
   --accent-purple: #c084fc;
   --accent-orange: #fb923c;
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
   --font-pixel: 'Press Start 2P', monospace;
   --font-retro: 'VT323', monospace;
 }

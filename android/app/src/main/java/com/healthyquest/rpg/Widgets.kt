@@ -18,8 +18,10 @@ private val widgetExecutor = Executors.newSingleThreadExecutor()
 
 private fun openAppIntent(context: Context, tab: String, reqCode: Int): PendingIntent {
     val intent = Intent(context, MainActivity::class.java).apply {
+        action = Intent.ACTION_VIEW
+        data = android.net.Uri.parse("hqapp://tab/$tab")
         putExtra("tab", tab)
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
     }
     return PendingIntent.getActivity(
         context, reqCode, intent,
@@ -112,6 +114,7 @@ class WaterWidgetProvider : AppWidgetProvider() {
                 WidgetArt.helperCenteredBitmap(context, msgText, if (ml >= goal) "#4ADE80" else "#A69EC9", 780, 46, 32f)
             )
 
+            rv.setOnClickPendingIntent(R.id.w_water_title, openAppIntent(context, "health", 9))
             rv.setOnClickPendingIntent(R.id.w_water_open, openAppIntent(context, "health", 10))
             rv.setOnClickPendingIntent(R.id.w_water_flipper, openAppIntent(context, "health", 11))
             rv.setOnClickPendingIntent(R.id.w_btn_200, broadcastIntent(context, WaterWidgetProvider::class.java, ACTION_WATER_200, 200))
@@ -202,6 +205,7 @@ class RoyalWidgetProvider : AppWidgetProvider() {
                 )
             )
 
+            rv.setOnClickPendingIntent(R.id.w_royal_title, openAppIntent(context, "rank", 19))
             rv.setOnClickPendingIntent(R.id.w_royal_open, openAppIntent(context, "rank", 20))
             rv.setOnClickPendingIntent(R.id.w_royal_banner, openAppIntent(context, "rank", 21))
             bindNavBar(context, rv, 210)
@@ -266,6 +270,7 @@ class MissionsWidgetProvider : AppWidgetProvider() {
             rv.setImageViewBitmap(R.id.w_mis_q4, WidgetArt.questItemBitmap(context, dq?.optBoolean("battle") == true, "Vencer 1 fase do Mapa", "+15 XP"))
 
             // Interatividade completa: tocar no Herói faz ele pular; tocar em cada missão abre a aba correspondente!
+            rv.setOnClickPendingIntent(R.id.w_mis_title, openAppIntent(context, "hero", 29))
             rv.setOnClickPendingIntent(R.id.w_mis_open, openAppIntent(context, "hero", 30))
             rv.setOnClickPendingIntent(R.id.w_mis_hero_flipper, broadcastIntent(context, MissionsWidgetProvider::class.java, ACTION_HERO_HOP, 31))
             rv.setOnClickPendingIntent(R.id.w_mis_info, openAppIntent(context, "hero", 32))
@@ -361,7 +366,10 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
                 WidgetArt.helperCenteredBitmap(context, helperMsg, if (locked) "#4ADE80" else "#A69EC9", 780, 46, 29f)
             )
 
+            rv.setOnClickPendingIntent(R.id.w_wrk_root, openAppIntent(context, "workouts", 38))
+            rv.setOnClickPendingIntent(R.id.w_wrk_title, openAppIntent(context, "workouts", 39))
             rv.setOnClickPendingIntent(R.id.w_wrk_open, openAppIntent(context, "workouts", 40))
+            rv.setOnClickPendingIntent(R.id.w_wrk_msg, openAppIntent(context, "workouts", 48))
             rv.setOnClickPendingIntent(R.id.w_wrk_type_prev, broadcastIntent(context, WorkoutWidgetProvider::class.java, ACTION_TYPE_PREV, 41))
             rv.setOnClickPendingIntent(R.id.w_wrk_type_next, broadcastIntent(context, WorkoutWidgetProvider::class.java, ACTION_TYPE_NEXT, 42))
 

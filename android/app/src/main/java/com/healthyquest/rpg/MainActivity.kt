@@ -66,9 +66,17 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        val tab = intent.getStringExtra("tab")
+        setIntent(intent)
+        val tab = intent.getStringExtra("tab") ?: intent.data?.lastPathSegment
         if (!tab.isNullOrBlank() && ::webView.isInitialized) {
-            webView.loadUrl("https://healthy-quest-rpg.vercel.app/index.html?tab=$tab")
+            val safeTab = JSONObject.quote(tab)
+            webView.evaluateJavascript(
+                "(function(){if(typeof window.hqSwitchTab==='function'){window.hqSwitchTab($safeTab);return 'ok';}return 'reload';})();"
+            ) { res ->
+                if (res == null || !res.contains("ok")) {
+                    webView.loadUrl("https://healthy-quest-rpg.vercel.app/index.html?tab=$tab")
+                }
+            }
         }
     }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v19-apk-update';
+const CACHE_NAME = 'healthyquest-v19.1-polish-deeplink';
 const ASSETS = [
   './',
   './index.html',
