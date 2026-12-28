@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v28-pro-polish';
+const CACHE_NAME = 'healthyquest-v28.1-stat-spacing';
 const ASSETS = [
   './',
   './index.html',

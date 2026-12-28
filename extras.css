@@ -944,10 +944,24 @@ a,
   height: 15px;
   vertical-align: 0;
 }
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+}
 .stat-label {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  line-height: 1.1;
+}
+.stat-val {
+  display: block;
+  line-height: 1.2;
 }
 .stat-label .px-icon {
   width: 14px;
