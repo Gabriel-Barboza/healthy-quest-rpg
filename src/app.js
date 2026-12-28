@@ -601,7 +601,7 @@ function completeWorkout() {
     showToast('🌟 Conquista 15 Dias! Bônus +150 🪙 recebido!');
   }
   checkDailyQuest('workout', 20, 'Treino do Dia');
-  noteInput.value = '';
+  if (noteInput) noteInput.value = '';
   saveState(state);
   autoSyncCloud();
   syncBattleMaxHp(false);
@@ -1237,7 +1237,7 @@ function init() {
     if (tabName === 'workouts') renderWorkoutsTab();
     else if (tabName === 'health') renderHealthTab();
     else if (tabName === 'battle') renderBattleTab();
-    else if (tabName === 'rank') renderPersonaTab();
+    else if (tabName === 'rank') renderRankTab();
     else if (tabName === 'hero') renderHeroTab();
   };
   window.hqSwitchTab = switchToTab;
