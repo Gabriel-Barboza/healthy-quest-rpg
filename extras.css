@@ -134,130 +134,242 @@
 .hq-ib-text strong { color: #fef08a; }
 .hq-ib-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
-/* ===== v19.1: Craft & Anti-Slop Polish (Surfaces, Spacing, Type, Tactile Motion) ===== */
+/* ===== v22: Emil Kowalski Design Engineering (emil-design-eng + mobile-native + improve-animations) ===== */
 :root {
-  --bg-deep: #0f0e17;
-  --bg-card: #171622;
-  --bg-card-alt: #1f1d2d;
-  --bg-elevated: #272438;
-  --border-light: #474163;
-  --border-subtle: #2f2b42;
-  --border-dark: #08070d;
-  --text-main: #f1effa;
-  --text-muted: #9b95b3;
-  --accent-gold: #facc15;
-  --accent-gold-dim: #ca8a04;
-  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-press: cubic-bezier(0.2, 0, 0, 1);
-}
-.app-shell {
-  background: var(--bg-deep);
-  border-left: 1px solid var(--border-subtle);
-  border-right: 1px solid var(--border-subtle);
+  /* 4-tier Surface Ladder (coesa, sem tons roxos desconexos) */
+  --surface-0: #0c0b12;
+  --surface-1: #14131d;
+  --surface-2: #1c1a28;
+  --surface-3: #252236;
+
+  /* Compatibilidade com tokens existentes */
+  --bg-deep: var(--surface-0);
+  --bg-card: var(--surface-1);
+  --bg-card-alt: var(--surface-2);
+  --bg-elevated: var(--surface-3);
+
+  /* Bordas & Hairlines (contraste controlado, zero glow artificial) */
+  --border-dark: #07060b;
+  --border-subtle: #2b2740;
+  --border-light: #433d5e;
+  --hairline-top: rgba(255, 255, 255, 0.06);
+
+  /* Tipografia & Semântica */
+  --text-main: #f2f0fa;
+  --text-muted: #9892b0;
+  --accent-gold: #f5c431;
+  --accent-gold-dim: #b48612;
+  --accent-green: #34d399;
+  --accent-red: #f87171;
+  --accent-blue: #38bdf8;
+
+  /* Curvas oficiais Emil Kowalski (sem curvas inventadas) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-snappy: var(--ease-out);
+  --ease-press: var(--ease-out);
+
+  /* Escala de espaçamento 4 / 8 / 12 / 16 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
 }
 
-/* Tactile matte 32-bit RPG cards: crisp bevels, zero muddy neon glow */
+/* Mobile-native platform layer */
+html, body {
+  background: var(--surface-0);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+.app-shell {
+  background: var(--surface-0);
+  border-left: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  height: 100dvh;
+}
+.main-content {
+  padding: var(--space-3) var(--space-3) calc(22px + env(safe-area-inset-bottom, 0px));
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.tab-panel {
+  gap: var(--space-3);
+}
+
+/* Prevenir zoom acidental no iOS Safari em inputs/selects */
+input, textarea, select {
+  font-size: max(16px, 1rem);
+}
+
+/* Controles touch nativos: sem delay 300ms, sem seleção por long-press */
+button,
+a,
+[role="button"],
+.nav-btn,
+.subtab-btn,
+.chip,
+.preset-btn,
+.workout-type-btn,
+.mini-btn,
+.help-dot,
+.swatch-btn,
+.map-pin {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Surface 1: Cards principais (bevel 32-bit limpo, zero neon borrado) */
 .pixel-card {
-  background: var(--bg-card);
+  background: var(--surface-1);
   border: 2px solid var(--border-dark);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 var(--hairline-top),
     inset 0 0 0 1px var(--border-subtle),
-    0 3px 0 var(--border-dark);
-  padding: 12px;
+    0 2px 0 var(--border-dark);
+  padding: 14px 12px;
+}
+.card-header {
+  margin-bottom: var(--space-3);
 }
 
 .persona-card {
-  background: linear-gradient(180deg, #21141e 0%, var(--bg-card) 100%);
-  border-color: #7f1d1d;
+  background: linear-gradient(180deg, #1d1118 0%, var(--surface-1) 42%);
+  border-color: #6b1d24;
   box-shadow:
     inset 0 1px 0 rgba(248, 113, 113, 0.14),
-    0 3px 0 var(--border-dark);
+    inset 0 0 0 1px rgba(127, 29, 29, 0.55),
+    0 2px 0 var(--border-dark);
 }
 
-/* Calmer, crisper header & HUD spacing */
+/* Top HUD & Bottom Nav: Surface 1 ancorada com safe-area */
 .top-hud {
-  background: #13121c;
+  background: var(--surface-1);
   border-bottom: 2px solid var(--border-dark);
   box-shadow: inset 0 -1px 0 var(--border-subtle);
-  padding: 9px 12px;
+  padding: max(9px, env(safe-area-inset-top, 9px)) var(--space-3) 9px;
 }
-.hud-chip, .rank-pill {
+.bottom-nav {
+  background: var(--surface-1);
+  border-top: 2px solid var(--border-dark);
+  box-shadow: inset 0 1px 0 var(--border-subtle);
+  padding-bottom: max(8px, env(safe-area-inset-bottom, 8px));
+}
+.bottom-nav .nav-btn {
+  border-radius: 2px;
+  transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.bottom-nav .nav-btn.active {
+  background: rgba(245, 196, 49, 0.08);
+  box-shadow: inset 0 2px 0 var(--accent-gold);
+}
+
+/* Surface 3: Chips, tags e badges elevados */
+.hud-chip,
+.rank-pill,
+.muted-tag,
+.mini-btn {
+  background: var(--surface-3);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 var(--hairline-top);
   font-variant-numeric: tabular-nums;
-  border-width: 1px;
-  border-color: var(--border-subtle);
-  background: var(--bg-card-alt);
 }
 .rank-pill {
-  background: #27223d;
   border-color: var(--border-light);
-  color: #f8f7fc;
+  color: var(--text-main);
 }
 
 .morning-clock-bar {
-  background: #121521;
+  background: #131624;
   border-bottom: 1px solid var(--border-subtle);
   font-variant-numeric: tabular-nums;
 }
 
-/* Quiet sub-surfaces & crisp tabular numbers everywhere */
+/* Surface 2: Sub-cards silenciosos e bem espaçados */
 .stat-box,
 .quest-item,
 .history-item,
 .ach-item,
 .duration-section,
-.shop-item {
-  background: var(--bg-card-alt);
+.shop-item,
+.recipe-card,
+.combo-compact-bar,
+.royal-weight-card,
+.water-status-banner {
+  background: var(--surface-2);
   border: 1px solid var(--border-subtle);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
+
+/* Números tabulares em todos os indicadores dinâmicos (zero layout jitter) */
 .stat-val,
 .bar-meta span:last-child,
 .level-num,
 .duration-badge,
 .persona-days-num,
-.big-glass-center {
+.big-glass-center,
+.hero-dragon-days,
+.royal-w-val,
+.gain-chip,
+.history-xp,
+.mini-hp-text {
   font-variant-numeric: tabular-nums;
 }
 
+/* Estados semânticos contidos */
 .quest-item.done {
-  background: #152620;
-  border-color: #2f855a;
+  background: #12241d;
+  border-color: #276749;
 }
 .ach-item.unlocked {
-  background: #241f30;
+  background: #211d2e;
   border-color: var(--accent-gold-dim);
 }
 .xp-preview-box {
-  background: #12211b;
-  border: 1px solid #2f855a;
-  box-shadow: inset 0 1px 0 rgba(74, 222, 128, 0.12);
+  background: #102019;
+  border: 1px solid #276749;
+  box-shadow: inset 0 1px 0 rgba(52, 211, 153, 0.1);
 }
 
-/* Cleaner typography rhythm */
-.helper-text {
+/* Tipografia: ritmo legível, linha máxima 65ch em textos de apoio */
+.pixel-heading {
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+.pixel-subheading {
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+}
+.helper-text,
+.hq-help-body,
+.battle-log {
   color: var(--text-muted);
   font-size: clamp(16px, 4vw, 18px);
-  line-height: 1.28;
-  margin: 0 0 10px;
+  line-height: 1.32;
+  max-width: 65ch;
 }
-.pixel-heading { letter-spacing: 0.4px; }
-.pixel-subheading { letter-spacing: 0.35px; }
+.hq-help-body {
+  color: var(--text-main);
+  margin: 8px 0 12px;
+}
 
-/* Tactile mechanical buttons */
+/* Botões táteis (press feedback Emil: 140ms ease-out, scale 0.97) */
 .pixel-btn {
   border: 2px solid var(--border-dark);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.3),
     0 2px 0 var(--border-dark);
-  transition: transform 90ms var(--ease-press), filter 120ms var(--ease-snappy), box-shadow 90ms var(--ease-press);
+  transition: transform 140ms var(--ease-out), filter 140ms ease, box-shadow 140ms var(--ease-out);
 }
-.pixel-btn:hover:not(:disabled) { filter: brightness(1.06); }
 .pixel-btn:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: scale(0.97) translateY(1px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
     inset 0 -1px 0 rgba(0, 0, 0, 0.25);
 }
 
@@ -265,69 +377,90 @@
 .preset-btn,
 .subtab-btn,
 .chip,
-.mini-btn {
-  transition: background-color 140ms var(--ease-snappy), border-color 140ms var(--ease-snappy), transform 90ms var(--ease-press);
+.mini-btn,
+.swatch-btn,
+.help-dot {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms var(--ease-out);
 }
 .workout-type-btn:active,
 .preset-btn:active,
 .subtab-btn:active,
 .chip:active,
-.mini-btn:active { transform: scale(0.97); }
-
-/* Crisp bottom navigation with subtle active indicator */
-.bottom-nav {
-  background: #13121c;
-  border-top: 2px solid var(--border-dark);
-  box-shadow: inset 0 1px 0 var(--border-subtle);
+.mini-btn:active,
+.swatch-btn:active,
+.nav-btn:active {
+  transform: scale(0.97);
 }
-.bottom-nav .nav-btn {
-  border-radius: 2px;
-  transition: color 140ms var(--ease-snappy), background-color 140ms var(--ease-snappy), transform 90ms var(--ease-press);
-}
-.bottom-nav .nav-btn.active {
-  background: rgba(250, 204, 21, 0.08);
-  box-shadow: inset 0 2px 0 var(--accent-gold);
+.help-dot:active {
+  transform: scale(0.94);
 }
 
-/* Refined, snappy motion (no sluggish float or bounce slop) */
+/* Hover gating rigoroso (nunca trava hover no touch de celular!) */
+@media (hover: hover) and (pointer: fine) {
+  .pixel-btn:hover:not(:disabled) { filter: brightness(1.07); }
+  .help-dot:hover {
+    color: var(--accent-gold);
+    border-color: var(--accent-gold);
+    background: #2c2742;
+  }
+  .workout-type-btn:hover,
+  .preset-btn:hover,
+  .subtab-btn:hover,
+  .chip:hover,
+  .mini-btn:hover {
+    border-color: var(--border-light);
+  }
+}
+
+/* Animações revisadas (< 300ms, ease-out, nunca scale(0), só transform + opacity) */
 @keyframes hqTabIn {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes hqPop {
   from { opacity: 0; transform: scale(0.96) translateY(6px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
+@keyframes hqFadeOnly {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 .tab-panel.active,
 #overworld-view:not(.hidden),
 #dungeon-battle-view:not(.hidden),
 #map-achievements-card:not(.hidden),
 .hero-subpanel:not(.hidden) {
-  animation: hqTabIn 220ms var(--ease-snappy);
+  animation: hqTabIn 180ms var(--ease-out);
+}
+.modal-overlay:not(.hidden) {
+  animation: hqFadeOnly 160ms var(--ease-out);
 }
 .modal-overlay:not(.hidden) .modal-box {
-  animation: hqPop 180ms var(--ease-snappy);
+  animation: hqPop 220ms var(--ease-out);
+}
+.toast {
+  animation: hqPop 220ms var(--ease-out);
 }
 .pixel-bar-fill {
-  transition: width 260ms var(--ease-snappy);
+  transition: width 240ms var(--ease-out);
 }
 .big-glass-fill {
-  transition: height 320ms var(--ease-snappy);
+  transition: height 280ms var(--ease-out);
 }
 
-/* Clean, restrained victory modal accents */
+/* Modais de vitória contidos e legíveis */
 .victory-boss {
-  box-shadow: inset 0 0 0 1px #facc15, 0 4px 0 #08070d;
+  box-shadow: inset 0 0 0 1px var(--accent-gold), 0 4px 0 var(--border-dark);
 }
 .victory-royal {
-  box-shadow: inset 0 0 0 2px #facc15, 0 6px 0 #08070d;
+  box-shadow: inset 0 0 0 2px var(--accent-gold), 0 6px 0 var(--border-dark);
 }
 .hq-install-banner {
-  background: #14221d;
-  border-bottom: 1px solid #2f855a;
+  background: #11211b;
+  border-bottom: 1px solid #276749;
 }
 
-/* Botão ? de ajuda contextual (mantém o jogo direto sem parágrafos repetitivos) */
+/* Botão ? de ajuda contextual */
 .title-with-help {
   display: inline-flex;
   align-items: center;
@@ -335,43 +468,43 @@
   min-width: 0;
 }
 .help-dot {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   flex-shrink: 0;
   display: inline-grid;
   place-items: center;
   padding: 0;
-  background: var(--bg-elevated);
+  background: var(--surface-3);
   border: 1px solid var(--border-light);
   color: var(--text-muted);
   font-family: var(--font-pixel);
   font-size: 9px;
   line-height: 1;
   cursor: pointer;
-  transition: color 120ms var(--ease-snappy), border-color 120ms var(--ease-snappy), background-color 120ms var(--ease-snappy), transform 90ms var(--ease-press);
 }
-.help-dot:hover,
-.help-dot:active {
-  color: var(--accent-gold);
-  border-color: var(--accent-gold);
-  background: #2b2640;
-}
-.help-dot:active { transform: scale(0.92); }
 .hq-help-box {
   width: min(360px, 92vw);
   text-align: left;
   padding: 14px;
 }
-.hq-help-body {
-  color: var(--text-main);
-  font-size: 19px;
-  line-height: 1.32;
-  margin: 8px 0 12px;
-}
 
+/* Reduced motion: mantém fade de compreensão, remove deslocamento */
 @media (prefers-reduced-motion: reduce) {
-  .pixel-btn, .bottom-nav .nav-btn, .pixel-bar-fill, .big-glass-fill, .help-dot { transition: none; }
-  .tab-panel.active, .hero-subpanel:not(.hidden), .modal-overlay:not(.hidden) .modal-box { animation: none; }
+  .tab-panel.active,
+  #overworld-view:not(.hidden),
+  #dungeon-battle-view:not(.hidden),
+  #map-achievements-card:not(.hidden),
+  .hero-subpanel:not(.hidden),
+  .modal-overlay:not(.hidden) .modal-box,
+  .toast {
+    animation: hqFadeOnly 160ms ease;
+  }
+  .pixel-btn, .bottom-nav .nav-btn, .pixel-bar-fill, .big-glass-fill, .help-dot {
+    transition: opacity 140ms ease, background-color 140ms ease, border-color 140ms ease;
+  }
+  .hero-idle, .hq-cd.shake, .hq-cd-num.slam, .hq-cd-dragon {
+    animation: none;
+  }
 }
 
 /* ===== v20.1: Limpeza tela por tela (Herói, Royal, Treino, HUD) ===== */
