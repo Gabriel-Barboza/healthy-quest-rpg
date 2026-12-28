@@ -22,13 +22,6 @@
             android:layout_weight="1"
             android:scaleType="fitStart"
             android:contentDescription="Missões Diárias" />
-
-        <ImageView
-            android:id="@+id/w_mis_open"
-            android:layout_width="98dp"
-            android:layout_height="match_parent"
-            android:scaleType="fitEnd"
-            android:contentDescription="Abrir App" />
     </LinearLayout>
 
     <!-- Herói Pixel-Art Real Animado (ViewFlipper 1.4s = hero-idle!) + Infos -->

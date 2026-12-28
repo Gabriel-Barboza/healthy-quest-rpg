@@ -98,9 +98,9 @@ export function drawHeroSprite(canvas, opts = {}) {
 
   // Supreme Halo above Crown (Tier 11!)
   if (tier >= 11) {
-    px(ctx, 9, 0, 14, 1, '#fef08a', scale);
-    px(ctx, 8, 1, 2, 1, '#facc15', scale);
-    px(ctx, 22, 1, 2, 1, '#facc15', scale);
+    px(ctx, 9, 0 + slumpY, 14, 1, '#fef08a', scale);
+    px(ctx, 8, 1 + slumpY, 2, 1, '#facc15', scale);
+    px(ctx, 22, 1 + slumpY, 2, 1, '#facc15', scale);
   }
 
   // Wings! Draconic (Tier 6+), Celestial White/Gold (Tier 10+), Supreme Golden Wings (Tier 11)
@@ -144,9 +144,9 @@ export function drawHeroSprite(canvas, opts = {}) {
   }
 
   if (isFem) {
-    px(ctx, 6, 8, 5, 13, o, scale);
-    px(ctx, 7, 9, 4, 11, hair.shade, scale);
-    px(ctx, 8, 10, 2, 8, hair.base, scale);
+    px(ctx, 6, 8 + slumpY, 5, 13, o, scale);
+    px(ctx, 7, 9 + slumpY, 4, 11, hair.shade, scale);
+    px(ctx, 8, 10 + slumpY, 2, 8, hair.base, scale);
   }
 
   // Boots & Greaves
@@ -199,6 +199,7 @@ export function drawHeroSprite(canvas, opts = {}) {
     // Olhos caídos / semi-fechados + olheiras + boca ofegante + gota grande de suor!
     px(ctx, 14, 13 + hY, 3, 2, '#ffffff', scale); px(ctx, 19, 13 + hY, 3, 2, '#ffffff', scale);
     px(ctx, 15, 13 + hY, 2, 2, '#2d1b24', scale); px(ctx, 20, 13 + hY, 2, 2, '#2d1b24', scale);
+    if (isFem) { px(ctx, 13, 13 + hY, 1, 1, o, scale); px(ctx, 22, 13 + hY, 1, 1, o, scale); }
     // Pálpebras pesadas caídas
     px(ctx, 14, 12 + hY, 3, 1, skin.shade, scale); px(ctx, 19, 12 + hY, 3, 1, skin.shade, scale);
     // Olheiras sutis
@@ -212,6 +213,7 @@ export function drawHeroSprite(canvas, opts = {}) {
     // Olhos sonolentos / quase fechados
     px(ctx, 14, 13 + hY, 3, 1, '#ffffff', scale); px(ctx, 19, 13 + hY, 3, 1, '#ffffff', scale);
     px(ctx, 15, 13 + hY, 2, 1, '#1e1018', scale); px(ctx, 20, 13 + hY, 2, 1, '#1e1018', scale);
+    if (isFem) { px(ctx, 13, 13 + hY, 1, 1, o, scale); px(ctx, 22, 13 + hY, 1, 1, o, scale); }
     px(ctx, 14, 12 + hY, 3, 1, hair.shade, scale); px(ctx, 19, 12 + hY, 3, 1, hair.shade, scale);
     // Boca neutra / cansada
     px(ctx, 16, 16 + hY, 3, 1, '#7c4d3a', scale);
@@ -274,8 +276,8 @@ export function drawHeroSprite(canvas, opts = {}) {
   const bladeH = Math.max(8, 19 + Math.min(2, swordDrop) - swordTop);
   px(ctx, 6, swordTop, 5, bladeH, o, scale);
   px(ctx, 7, swordTop - 1, 3, 2, o, scale);
-  px(ctx, 7, swordTop, 3, bladeH - 1, isWeak ? '#64748b' : blade, scale);
-  px(ctx, 8, swordTop + 1, 1, bladeH - 2, isWeak ? '#94a3b8' : bladeHi, scale);
+  px(ctx, 7, swordTop, 3, bladeH - 1, isWeak ? shadeHex(blade, -48) : blade, scale);
+  px(ctx, 8, swordTop + 1, 1, bladeH - 2, isWeak ? shadeHex(bladeHi, -48) : bladeHi, scale);
   px(ctx, 7, swordTop + 1, 1, bladeH - 2, '#475569', scale);
   if (!isWeak && (tier >= 8 || isSuper)) {
     // Runic glowing edge

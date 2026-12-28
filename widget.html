@@ -18,7 +18,6 @@
   <div class="pixel-card widget-box">
     <div class="card-header">
       <span class="pixel-subheading">🛡️ HEALTHY QUEST WIDGET</span>
-      <a href="./index.html" class="muted-tag" style="text-decoration:none; color:#facc15;">Abrir App ↗</a>
     </div>
 
     <div class="widget-top">
@@ -41,7 +40,7 @@
 
   <script type="module">
     import { loadState, saveState, getTodayKey } from './src/storage.js';
-    import { getHeroTier, calcWorkoutReward, MAX_ENERGY, SHOP_ITEMS } from './src/data.js';
+    import { getHeroTier, calcWorkoutReward, MAX_ENERGY, SHOP_ITEMS, getHeroMoodState } from './src/data.js';
     import { drawHeroSprite } from './src/sprites.js';
 
     let state = loadState();
@@ -52,7 +51,7 @@
       const tier = getHeroTier(state.level);
       const armor = SHOP_ITEMS.find((i) => i.id === state.equipped.armor);
       const weapon = SHOP_ITEMS.find((i) => i.id === state.equipped.weapon);
-      drawHeroSprite($('w-hero'), { tierIndex: tier.spriteTier, custom: state.custom, armorColors: armor?.colors, weaponColors: weapon?.colors, hasAura: state.streakWeeks >= 1 });
+      drawHeroSprite($('w-hero'), { tierIndex: tier.spriteTier, custom: state.custom, armorColors: armor?.colors, weaponColors: weapon?.colors, hasAura: state.streakWeeks >= 1, mood: getHeroMoodState(state).id });
       $('w-name').textContent = `${state.name} (${tier.rank})`;
       $('w-meta').textContent = `Nv ${state.level} • ⚡ ${state.energy}/${MAX_ENERGY} • 🔥 ${state.streakWeeks}s`;
       $('w-water-txt').textContent = `${state.waterTodayMl} / ${state.waterGoalMl} ml`;

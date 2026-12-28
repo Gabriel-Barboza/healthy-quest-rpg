@@ -22,13 +22,6 @@
             android:layout_weight="1"
             android:scaleType="fitStart"
             android:contentDescription="Treino e Combo" />
-
-        <ImageView
-            android:id="@+id/w_wrk_open"
-            android:layout_width="98dp"
-            android:layout_height="match_parent"
-            android:scaleType="fitEnd"
-            android:contentDescription="Abrir App" />
     </LinearLayout>
 
     <!-- Row 2: "Treino:" + Select Box idêntico ao HTML -->

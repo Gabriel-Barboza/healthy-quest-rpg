@@ -1217,7 +1217,6 @@ function bindEvents() {
     void cv.offsetWidth;
     cv.classList.add(jumpCls);
     setTimeout(() => cv.classList.remove(jumpCls), 520);
-    if (mood.tapMsg) showToast(mood.tapMsg);
   });
   $('btn-add-to-session')?.addEventListener('click', () => {
     if (hasTrainedToday()) { showToast('✅ Sessão de hoje já registrada!', true); return; }

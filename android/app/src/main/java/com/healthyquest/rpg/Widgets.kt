@@ -100,7 +100,6 @@ class WaterWidgetProvider : AppWidgetProvider() {
 
             val rv = RemoteViews(context.packageName, R.layout.widget_water)
             rv.setImageViewBitmap(R.id.w_water_title, WidgetArt.headerBitmap(context, "💧", "WIDGET ÁGUA DIÁRIA", "#FACC15", 580, 56))
-            rv.setImageViewBitmap(R.id.w_water_open, WidgetArt.openChipBitmap(context, "Abrir App ↗", 196, 52))
             rv.setImageViewBitmap(R.id.w_water_streak, WidgetArt.streakBadgeBitmap(context, streak, 580, 62))
             rv.setImageViewBitmap(R.id.w_water_glass_f0, WidgetArt.drawWaterGlass(context, pct, ml, 0))
             rv.setImageViewBitmap(R.id.w_water_glass_f1, WidgetArt.drawWaterGlass(context, pct, ml, 1))
@@ -115,7 +114,6 @@ class WaterWidgetProvider : AppWidgetProvider() {
             )
 
             rv.setOnClickPendingIntent(R.id.w_water_title, openAppIntent(context, "health", 9))
-            rv.setOnClickPendingIntent(R.id.w_water_open, openAppIntent(context, "health", 10))
             rv.setOnClickPendingIntent(R.id.w_water_flipper, openAppIntent(context, "health", 11))
             rv.setOnClickPendingIntent(R.id.w_btn_200, broadcastIntent(context, WaterWidgetProvider::class.java, ACTION_WATER_200, 200))
             rv.setOnClickPendingIntent(R.id.w_btn_400, broadcastIntent(context, WaterWidgetProvider::class.java, ACTION_WATER_400, 400))
@@ -172,7 +170,6 @@ class RoyalWidgetProvider : AppWidgetProvider() {
             val rv = RemoteViews(context.packageName, R.layout.widget_royal)
 
             rv.setImageViewBitmap(R.id.w_royal_title, WidgetArt.headerBitmap(context, "👑", "WIDGET MODO ROYAL", "#F87171", 570, 56))
-            rv.setImageViewBitmap(R.id.w_royal_open, WidgetArt.openChipBitmap(context, "Abrir Royal ↗", 210, 52))
 
             val bannerBmp = if (royal == null) {
                 WidgetArt.royalBannerBitmap(context, "INATIVO", "ABRA O APP E INICIE O MODO ROYAL")
@@ -206,7 +203,6 @@ class RoyalWidgetProvider : AppWidgetProvider() {
             )
 
             rv.setOnClickPendingIntent(R.id.w_royal_title, openAppIntent(context, "rank", 19))
-            rv.setOnClickPendingIntent(R.id.w_royal_open, openAppIntent(context, "rank", 20))
             rv.setOnClickPendingIntent(R.id.w_royal_banner, openAppIntent(context, "rank", 21))
             bindNavBar(context, rv, 210)
             return rv
@@ -248,7 +244,6 @@ class MissionsWidgetProvider : AppWidgetProvider() {
 
             val rv = RemoteViews(context.packageName, R.layout.widget_missions)
             rv.setImageViewBitmap(R.id.w_mis_title, WidgetArt.headerBitmap(context, "📜", "MISSÕES DIÁRIAS", "#FACC15", 580, 56))
-            rv.setImageViewBitmap(R.id.w_mis_open, WidgetArt.openChipBitmap(context, "Abrir App ↗", 196, 52))
 
             // 2 quadros de animação viva (idle bobbing 1.4s ou pulo alto ao tocar no herói!)
             rv.setImageViewBitmap(R.id.w_mis_hero_f0, WidgetArt.drawHeroStageBitmap(state, if (jumping) -18f else 0f))
@@ -271,7 +266,6 @@ class MissionsWidgetProvider : AppWidgetProvider() {
 
             // Interatividade completa: tocar no Herói faz ele pular; tocar em cada missão abre a aba correspondente!
             rv.setOnClickPendingIntent(R.id.w_mis_title, openAppIntent(context, "hero", 29))
-            rv.setOnClickPendingIntent(R.id.w_mis_open, openAppIntent(context, "hero", 30))
             rv.setOnClickPendingIntent(R.id.w_mis_hero_flipper, broadcastIntent(context, MissionsWidgetProvider::class.java, ACTION_HERO_HOP, 31))
             rv.setOnClickPendingIntent(R.id.w_mis_info, openAppIntent(context, "hero", 32))
             rv.setOnClickPendingIntent(R.id.w_mis_q1, openAppIntent(context, "workouts", 33))
@@ -330,7 +324,6 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
 
             val rv = RemoteViews(context.packageName, R.layout.widget_workout)
             rv.setImageViewBitmap(R.id.w_wrk_title, WidgetArt.headerBitmap(context, "🏋️", "TREINO HÍBRIDO", "#FACC15", 580, 56))
-            rv.setImageViewBitmap(R.id.w_wrk_open, WidgetArt.openChipBitmap(context, "Abrir App ↗", 196, 52))
 
             rv.setImageViewBitmap(R.id.w_wrk_type_lbl, WidgetArt.workoutLabelBitmap(context, 230, 68))
             rv.setImageViewBitmap(R.id.w_wrk_type_box, WidgetArt.workoutSelectBoxBitmap(context, opt.icon, opt.name, 540, 68))
@@ -368,7 +361,6 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
 
             rv.setOnClickPendingIntent(R.id.w_wrk_root, openAppIntent(context, "workouts", 38))
             rv.setOnClickPendingIntent(R.id.w_wrk_title, openAppIntent(context, "workouts", 39))
-            rv.setOnClickPendingIntent(R.id.w_wrk_open, openAppIntent(context, "workouts", 40))
             rv.setOnClickPendingIntent(R.id.w_wrk_msg, openAppIntent(context, "workouts", 48))
             rv.setOnClickPendingIntent(R.id.w_wrk_type_prev, broadcastIntent(context, WorkoutWidgetProvider::class.java, ACTION_TYPE_PREV, 41))
             rv.setOnClickPendingIntent(R.id.w_wrk_type_next, broadcastIntent(context, WorkoutWidgetProvider::class.java, ACTION_TYPE_NEXT, 42))
