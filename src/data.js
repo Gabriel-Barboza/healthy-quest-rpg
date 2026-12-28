@@ -579,7 +579,7 @@ export function getHeroMoodState(state) {
   const waterMl = state?.waterTodayMl || 0;
   const waterRatio = waterMl / waterGoal;
 
-  const history = Array.isArray(state?.workoutHistory) ? state.workoutHistory : [];
+  const history = Array.isArray(state?.workouts) ? state.workouts : (Array.isArray(state?.workoutHistory) ? state.workoutHistory : []);
   const trainedToday = history.some((w) => w.date === todayStr);
 
   let daysSinceWorkout = 99;
