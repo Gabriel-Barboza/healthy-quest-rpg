@@ -5,22 +5,22 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_bg_royal"
-    android:padding="8dp">
+    android:padding="10dp">
 
     <ImageView
         android:id="@+id/w_royal_banner"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="126"
+        android:layout_weight="136"
         android:scaleType="fitCenter"
         android:contentDescription="Contagem regressiva Royal" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="88"
+        android:layout_weight="92"
         android:orientation="horizontal"
-        android:layout_marginTop="5dp">
+        android:layout_marginTop="6dp">
 
         <ImageView android:id="@+id/w_royal_start" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="3dp" android:scaleType="fitCenter" android:contentDescription="Início" />
         <ImageView android:id="@+id/w_royal_cur" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginHorizontal="2dp" android:scaleType="fitCenter" android:contentDescription="Atual" />
@@ -31,8 +31,9 @@
         android:id="@+id/w_royal_prog"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="66"
+        android:layout_weight="74"
         android:layout_marginTop="4dp"
+        android:layout_marginBottom="2dp"
         android:scaleType="fitCenter"
         android:contentDescription="Progresso" />
 </LinearLayout>

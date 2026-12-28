@@ -374,7 +374,7 @@ class MissionsWidgetProvider : AppWidgetProvider() {
     }
 }
 
-// ===== 4. WIDGET TREINO HÍBRIDO (4x4 completo + 4x2 compacto + Herói animado no canto!) =====
+// ===== 4. WIDGET TREINO HÍBRIDO (4x4 completo + 4x2 compacto, sem herói) =====
 class WorkoutWidgetProvider : AppWidgetProvider() {
     companion object {
         const val ACTION_TYPE_PREV = "com.healthyquest.rpg.WRK_TYPE_PREV"
@@ -383,7 +383,6 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
         const val ACTION_ADD_COMBO = "com.healthyquest.rpg.WRK_ADD_COMBO"
         const val ACTION_POP_COMBO = "com.healthyquest.rpg.WRK_POP_COMBO"
         const val ACTION_SUBMIT = "com.healthyquest.rpg.WRK_SUBMIT"
-        const val ACTION_HERO_HOP = "com.healthyquest.rpg.WRK_HERO_HOP"
 
         fun buildRemoteViews(context: Context, state: JSONObject?, compact: Boolean = false): RemoteViews {
             val locked = CloudSync.hasTrainedToday(state)
@@ -394,19 +393,14 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
             val combo = CloudSync.getDraftCombo(context)
             val activeEntries = if (combo.isNotEmpty()) combo else listOf(ComboEntry(typeIdx, mins))
             val prev = CloudSync.calcSessionPreview(activeEntries, streak)
-            val jumping = CloudSync.isHeroJumping(context)
-            val mood = WidgetArt.computeHeroMood(state)
 
             val layoutId = if (compact) R.layout.widget_workout_compact else R.layout.widget_workout
             val rv = RemoteViews(context.packageName, layoutId)
 
             rv.setImageViewBitmap(
                 R.id.w_wrk_title,
-                WidgetArt.headerBitmap(context, "🏋️", if (compact) "TREINO (${mins}m)" else "TREINO HÍBRIDO", "#FACC15", 520, 56)
+                WidgetArt.headerBitmap(context, "🏋️", if (compact) "TREINO (${mins}m)" else "TREINO HÍBRIDO", "#FACC15", if (compact) 360 else 580, 56)
             )
-            // Herói vivo no canto superior direito com TODAS as animações, humores e pulo ao tocar!
-            bindHero4Frames(rv, state, jumping, R.id.w_wrk_hero_f0, R.id.w_wrk_hero_f1, R.id.w_wrk_hero_f2, R.id.w_wrk_hero_f3)
-            rv.setOnClickPendingIntent(R.id.w_wrk_hero_flipper, broadcastIntent(context, WorkoutWidgetProvider::class.java, ACTION_HERO_HOP, 63))
 
             rv.setImageViewBitmap(R.id.w_wrk_type_box, WidgetArt.workoutSelectBoxBitmap(context, opt.icon, opt.name, 540, 68))
             rv.setImageViewBitmap(R.id.w_wrk_slider_img, WidgetArt.durationSliderBitmap(mins, 780, 46))
@@ -438,10 +432,6 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
             )
 
             if (!compact) {
-                rv.setImageViewBitmap(
-                    R.id.w_wrk_mood,
-                    WidgetArt.helperCenteredBitmap(context, "${mood.label} • Nv ${state?.optInt("level", 1) ?: 1}", "#FDE047", 520, 40, 29f)
-                )
                 rv.setImageViewBitmap(R.id.w_wrk_type_lbl, WidgetArt.workoutLabelBitmap(context, 230, 68))
                 rv.setImageViewBitmap(R.id.w_wrk_dur_hdr, WidgetArt.durationHeaderBitmap(context, mins, 780, 46))
                 rv.setImageViewBitmap(R.id.w_wrk_combo_text, WidgetArt.comboListBitmap(context, combo, 780, 76))
@@ -492,7 +482,6 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
-            ACTION_HERO_HOP -> { CloudSync.triggerHeroJump(context); updateViews(context, CloudSync.getCachedState(context)) }
             ACTION_TYPE_PREV -> { CloudSync.cycleDraftType(context, -1); updateViews(context, CloudSync.getCachedState(context)) }
             ACTION_TYPE_NEXT -> { CloudSync.cycleDraftType(context, 1); updateViews(context, CloudSync.getCachedState(context)) }
             ACTION_SET_MIN -> {

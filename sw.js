@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v29-widgets-sync';
+const CACHE_NAME = 'healthyquest-v30-saves-royal-fix';
 const ASSETS = [
   './',
   './index.html',

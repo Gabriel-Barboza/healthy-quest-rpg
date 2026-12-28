@@ -417,7 +417,7 @@ object WidgetArt {
 
     // ===== 2. WIDGET MODO ROYAL (1:1 com widget-royal.html) =====
 
-    fun royalBannerBitmap(context: Context, mainText: String, subText: String, w: Int = 780, h: Int = 148): Bitmap {
+    fun royalBannerBitmap(context: Context, mainText: String, subText: String, w: Int = 780, h: Int = 172): Bitmap {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -428,7 +428,7 @@ object WidgetArt {
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
 
         // Header escuro (#251526 -> #171220)
-        val topH = (h * 0.62f)
+        val topH = (h * 0.63f)
         p.shader = LinearGradient(0f, 0f, w.toFloat(), topH, col("#251526"), col("#171220"), Shader.TileMode.CLAMP)
         c.drawRect(4f, 4f, w - 4f, topH, p)
         p.shader = null
@@ -458,47 +458,59 @@ object WidgetArt {
             typeface = pixelFont(context); textSize = 15f; color = col("#FCA5A5"); textAlign = Paint.Align.LEFT
         }
         val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = pixelFont(context); textSize = 23f; color = col("#F87171"); textAlign = Paint.Align.LEFT
+            typeface = pixelFont(context); textSize = 24f; color = col("#F87171"); textAlign = Paint.Align.LEFT
         }
-        drawShadowText(c, if (isInactive) "Modo Royal" else "Dias até a", 24f, 34f, kp, 2f, 2f, col("#07060B"))
-        drawShadowText(c, if (isInactive) "Sem Prazo:" else "Batalha Final:", 24f, 70f, ep, 3f, 3f, col("#07060B"))
+        drawShadowText(c, if (isInactive) "Modo Royal" else "Dias até a", 26f, 40f, kp, 2f, 2f, col("#07060B"))
+        drawShadowText(c, if (isInactive) "Sem Prazo:" else "Batalha Final:", 26f, 78f, ep, 3f, 3f, col("#07060B"))
 
-        // Dígitos vermelhos inclinados estilo Persona 5 (único elemento rotacionado!)
+        // Dígitos vermelhos inclinados estilo Persona 5 (d0 na frente de d1, igual .p5-digit!)
         val numToken = when {
             isInactive -> "META"
             mainText.contains("FINAL", ignoreCase = true) -> "HOJE"
             else -> Regex("\\d+").find(mainText)?.value ?: mainText.take(4)
         }
-        val isWord = numToken.length > 2 || !numToken.all { it.isDigit() }
+        val isWord = numToken.length > 3 || !numToken.all { it.isDigit() }
         val digitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = pixelFont(context)
-            textSize = if (isWord) 20f else 36f
+            textSize = if (isWord) 22f else 38f
             color = col("#0B0910")
             textAlign = Paint.Align.CENTER
         }
         val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        val hiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.argb(90, 254, 202, 202) }
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE; strokeWidth = 4f; color = col("#07060B")
+            style = Paint.Style.STROKE; strokeWidth = 4.5f; color = col("#07060B")
         }
 
         if (isWord) {
-            val bw = 114f; val bh = 66f
-            val bx = w - 26f - bw / 2f; val by = topH / 2f + 2f
+            val bw = 126f; val bh = 72f
+            val bx = w - 28f - bw / 2f; val by = topH / 2f + 2f
             c.save(); c.translate(bx, by); c.rotate(-5f)
-            boxPaint.color = col("#EF4444"); c.drawRect(-bw / 2f, -bh / 2f, bw / 2f, bh / 2f, boxPaint)
+            boxPaint.shader = null; boxPaint.color = col("#07060B")
+            c.drawRect(-bw / 2f + 4f, -bh / 2f + 5f, bw / 2f + 4f, bh / 2f + 5f, boxPaint)
+            boxPaint.shader = LinearGradient(0f, -bh / 2f, 0f, bh / 2f, col("#EF4444"), col("#DC2626"), Shader.TileMode.CLAMP)
+            c.drawRect(-bw / 2f, -bh / 2f, bw / 2f, bh / 2f, boxPaint)
+            boxPaint.shader = null
+            c.drawRect(-bw / 2f + 3f, -bh / 2f + 3f, bw / 2f - 3f, -bh / 2f + 6f, hiPaint)
             c.drawRect(-bw / 2f, -bh / 2f, bw / 2f, bh / 2f, borderPaint)
             c.drawText(numToken, 0f, -(digitPaint.descent() + digitPaint.ascent()) / 2f, digitPaint)
             c.restore()
         } else {
             val chars = numToken.toCharArray()
-            val bw = 58f; val bh = 68f
-            val startX = w - 28f - chars.size * (bw - 4f)
-            for (i in chars.indices) {
-                val cx = startX + i * (bw - 4f) + bw / 2f
-                val cy = topH / 2f + (if (i % 2 == 1) 4f else 0f)
+            val bw = 64f; val bh = 74f
+            val step = bw - 8f // sobreposição igual margin-left: -4px
+            val startX = w - 30f - ((chars.size - 1) * step + bw)
+            // Ordem reversa para d0 (esquerda) ficar SEMPRE na frente (z-index: 2)!
+            for (i in chars.indices.reversed()) {
+                val cx = startX + i * step + bw / 2f
+                val cy = topH / 2f + (if (i % 2 == 1) 5f else 0f)
                 c.save(); c.translate(cx, cy); c.rotate(if (i % 2 == 0) -6f else 4f)
-                boxPaint.color = col("#07060B"); c.drawRect(-bw / 2f + 4f, -bh / 2f + 5f, bw / 2f + 4f, bh / 2f + 5f, boxPaint)
-                boxPaint.color = col("#EF4444"); c.drawRect(-bw / 2f, -bh / 2f, bw / 2f, bh / 2f, boxPaint)
+                boxPaint.shader = null; boxPaint.color = col("#07060B")
+                c.drawRect(-bw / 2f + 4f, -bh / 2f + 6f, bw / 2f + 4f, bh / 2f + 6f, boxPaint)
+                boxPaint.shader = LinearGradient(0f, -bh / 2f, 0f, bh / 2f, col("#EF4444"), col("#DC2626"), Shader.TileMode.CLAMP)
+                c.drawRect(-bw / 2f, -bh / 2f, bw / 2f, bh / 2f, boxPaint)
+                boxPaint.shader = null
+                c.drawRect(-bw / 2f + 3f, -bh / 2f + 3f, bw / 2f - 3f, -bh / 2f + 6f, hiPaint)
                 c.drawRect(-bw / 2f, -bh / 2f, bw / 2f, bh / 2f, borderPaint)
                 c.drawText(chars[i].toString(), 0f, -(digitPaint.descent() + digitPaint.ascent()) / 2f, digitPaint)
                 c.restore()
@@ -507,7 +519,7 @@ object WidgetArt {
 
         // Objetivo dinâmico na faixa inferior
         val op = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = retroFont(context); textSize = 31f; color = col("#FEF2F2"); textAlign = Paint.Align.CENTER
+            typeface = retroFont(context); textSize = 33f; color = col("#FEF2F2"); textAlign = Paint.Align.CENTER
         }
         drawShadowText(c, subText, w / 2f, topH + (h - topH) / 2f - (op.descent() + op.ascent()) / 2f, op, 2f, 2f, col("#450A0A"))
         return bmp
@@ -518,7 +530,7 @@ object WidgetArt {
         label: String,
         value: String,
         w: Int = 248,
-        h: Int = 104,
+        h: Int = 112,
         borderHex: String = "#2B2740",
         bgHex: String = "#1C1A28",
         valHex: String = "#F2F0FA"
@@ -532,38 +544,39 @@ object WidgetArt {
         p.color = col(bgHex)
         c.drawRect(4f, 4f, w - 4f, h - 4f, p)
 
+        // Usa fonte retroFont para acentos como "Í" em INÍCIO ficarem 100% nítidos e sem corte!
         val lp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = pixelFont(context); textSize = 15f; color = col("#9892B0"); textAlign = Paint.Align.CENTER
+            typeface = retroFont(context); textSize = 31f; color = col("#A69EC9"); textAlign = Paint.Align.CENTER
         }
-        drawShadowText(c, label, w / 2f, 36f, lp, 2f, 2f)
+        drawShadowText(c, label, w / 2f, 40f, lp, 2f, 2f)
 
         val vp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = pixelFont(context); textSize = 22f; color = col(valHex); textAlign = Paint.Align.CENTER
         }
-        drawShadowText(c, value, w / 2f, 80f, vp, 3f, 3f)
+        drawShadowText(c, value, w / 2f, 86f, vp, 3f, 3f)
         return bmp
     }
 
-    fun progressBarBitmap(context: Context, pct: Int, leftText: String, rightText: String, w: Int = 780, h: Int = 84): Bitmap {
+    fun progressBarBitmap(context: Context, pct: Int, leftText: String, rightText: String, w: Int = 780, h: Int = 88): Bitmap {
         val safe = pct.coerceIn(0, 100)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
 
         val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT; textSize = 26f; color = Color.WHITE }
-        c.drawText("⚖️", 4f, 30f, ep)
+        c.drawText("⚖️", 4f, 31f, ep)
         val ew = ep.measureText("⚖️") + 8f
 
         val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = retroFont(context); textSize = 33f; color = col("#F4F1FF"); textAlign = Paint.Align.LEFT
         }
-        drawShadowText(c, leftText, 4f + ew, 30f, tp, 2f, 2f)
+        drawShadowText(c, leftText, 4f + ew, 31f, tp, 2f, 2f)
 
         val rp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = retroFont(context); textSize = 33f; color = col("#F4F1FF"); textAlign = Paint.Align.RIGHT
         }
-        drawShadowText(c, rightText, w - 4f, 30f, rp, 2f, 2f)
+        drawShadowText(c, rightText, w - 4f, 31f, rp, 2f, 2f)
 
-        // .pixel-bar.xp-bar
+        // .pixel-bar.xp-bar com respiro inferior de 10px para não colar na borda do widget
         val p = Paint().apply { isAntiAlias = false; style = Paint.Style.FILL }
         p.color = Color.BLACK
         c.drawRect(0f, 44f, w.toFloat(), 78f, p)

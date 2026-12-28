@@ -1,5 +1,5 @@
-// Cloud sync helper for widgets (?code=SEU-CODIGO) with conflict-safe merge!
-import { loadState, saveState, mergeStates } from './storage.js';
+// Cloud sync helper for widgets (?code=SEU-CODIGO) — saves isolados por código (sem mesclar).
+import { loadState, saveState } from './storage.js';
 
 function getCodeFromUrlOrState(state) {
   const param = new URLSearchParams(window.location.search).get('code');
@@ -16,7 +16,7 @@ export async function syncWidgetFromCloud() {
     if (res.ok) {
       const data = await res.json();
       if (data?.state) {
-        state = mergeStates({ ...state, cloudCode: code }, { ...data.state, cloudCode: code });
+        state = { ...data.state, cloudCode: code };
         saveState(state);
       }
     }
@@ -28,17 +28,7 @@ export async function pushWidgetToCloud(state) {
   const code = getCodeFromUrlOrState(state);
   if (!code) return;
   try {
-    let toSend = { ...state, cloudCode: code };
-    try {
-      const getRes = await fetch(`/api/cloud-save?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
-      if (getRes.ok) {
-        const d = await getRes.json();
-        if (d?.state) {
-          toSend = mergeStates(toSend, { ...d.state, cloudCode: code });
-          saveState(toSend);
-        }
-      }
-    } catch {}
+    const toSend = { ...state, cloudCode: code };
     await fetch('/api/cloud-save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

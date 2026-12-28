@@ -135,9 +135,9 @@ class WidgetVerificationTest {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         val posted = org.robolectric.Shadows.shadowOf(nm).allNotifications
         assertTrue("Notificação de teste deve ser publicada", posted.isNotEmpty())
-        assertEquals("1.29.0", AppUpdater.versionName(ctx))
-        assertEquals(13L, AppUpdater.parseRemoteBuildCode("Notas...\nVERSION=1.29.0\nBUILD_CODE=13"))
-        assertEquals("1.29.0", AppUpdater.parseRemoteVersionName("VERSION=1.29.0\nBUILD_CODE=13"))
+        assertEquals("1.30.0", AppUpdater.versionName(ctx))
+        assertEquals(14L, AppUpdater.parseRemoteBuildCode("Notas...\nVERSION=1.30.0\nBUILD_CODE=14"))
+        assertEquals("1.30.0", AppUpdater.parseRemoteVersionName("VERSION=1.30.0\nBUILD_CODE=14"))
         assertEquals(0L, AppUpdater.parseRemoteBuildCode("sem versao"))
     }
 
@@ -191,9 +191,10 @@ class WidgetVerificationTest {
         CloudSync.setDraftMinutes(ctx, 30)
 
         val sizes = listOf(
-            780 to 780, // 390x390dp (4x4 padrão)
-            824 to 860, // Realme GT 7T 4x4 alto
-            720 to 580  // Redimensionado compacto 4x3
+            780 to 780,  // 390x390dp (4x4 padrão)
+            824 to 860,  // Realme GT 7T 4x4 alto
+            720 to 580,  // Redimensionado compacto 4x3
+            980 to 1320  // Grade 5x7 estendida!
         )
 
         val outDir = File("build/widget-previews")
@@ -220,17 +221,15 @@ class WidgetVerificationTest {
             if (idx == 0) renderViewToPng(vMis, File(outDir, "preview_missions.png"))
             if (idx == 2) renderViewToPng(vMis, File(outDir, "preview_missions_compact_4x3.png"))
 
-            // 2. TREINO HÍBRIDO (com Herói animado 4 frames no canto!)
+            // 2. TREINO HÍBRIDO (limpo, sem herói no widget de treino)
             val rvWrk = WorkoutWidgetProvider.buildRemoteViews(ctx, st)
             val vWrk = inflateAndMeasure(ctx, rvWrk, w, h)
-            val wrkHeroFlip = vWrk.findViewById<ViewFlipper>(R.id.w_wrk_hero_flipper)
-            assertTrue(wrkHeroFlip.isAutoStart)
-            assertEquals(4, wrkHeroFlip.childCount)
-            for (id in listOf(R.id.w_wrk_title, R.id.w_wrk_mood, R.id.w_wrk_hero_flipper, R.id.w_wrk_type_lbl, R.id.w_wrk_type_box, R.id.w_wrk_dur_hdr, R.id.w_wrk_slider_img, R.id.w_wrk_add_combo, R.id.w_wrk_combo_text, R.id.w_wrk_preview, R.id.w_wrk_submit, R.id.w_wrk_msg, R.id.wnav_workouts)) {
+            for (id in listOf(R.id.w_wrk_title, R.id.w_wrk_type_lbl, R.id.w_wrk_type_box, R.id.w_wrk_dur_hdr, R.id.w_wrk_slider_img, R.id.w_wrk_add_combo, R.id.w_wrk_combo_text, R.id.w_wrk_preview, R.id.w_wrk_submit, R.id.w_wrk_msg, R.id.wnav_workouts)) {
                 val child = vWrk.findViewById<View>(id)
                 assertTrue("View $id no widget Treino (${w}x$h) colapsou: h=${child.height}", child.width >= 36 && child.height >= 20)
             }
             if (idx == 0) renderViewToPng(vWrk, File(outDir, "preview_workout.png"))
+            if (idx == 3) renderViewToPng(vWrk, File(outDir, "preview_workout_5x7.png"))
 
             // 3. ÁGUA
             val rvWat = WaterWidgetProvider.buildRemoteViews(ctx, st)
@@ -283,7 +282,7 @@ class WidgetVerificationTest {
         renderViewToPng(cMis, File(outDir, "preview_missions_4x2.png"))
 
         val cWrk = inflateAndMeasure(ctx, WorkoutWidgetProvider.buildRemoteViews(ctx, st, compact = true), 780, 360)
-        assertEquals(4, cWrk.findViewById<ViewFlipper>(R.id.w_wrk_hero_flipper).childCount)
+        assertTrue(cWrk.findViewById<View>(R.id.w_wrk_submit).height >= 24)
         renderViewToPng(cWrk, File(outDir, "preview_workout_4x2.png"))
 
         val cWat = inflateAndMeasure(ctx, WaterWidgetProvider.buildRemoteViews(ctx, stWater, compact = true), 780, 360)

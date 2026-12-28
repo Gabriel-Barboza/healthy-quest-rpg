@@ -29,7 +29,7 @@ import {
   getHeroMoodState
 } from './data.js';
 import { HERO_CUSTOM_OPTIONS, drawHeroSprite, drawTerrainScene, drawMobSprite, drawItemSprite, drawArchipelagoMap } from './sprites.js';
-import { loadState, saveState, resetState, getTodayKey, getWeekKey, mergeStates } from './storage.js';
+import { loadState, saveState, resetState, getTodayKey, getWeekKey } from './storage.js';
 import { pxIcon, hydratePixelIcons } from './icons.js';
 import {
   getNotifPermission,
@@ -1087,27 +1087,14 @@ async function cloudSave(silent = false) {
   if (code.length < 4) { if (!silent) showToast('Digite um código pessoal com pelo menos 4 caracteres!', true); return; }
   state.cloudCode = code; saveState(state);
   try {
-    // Conflict-safe merge: pull remote first and merge so offline widget/device logs are never lost!
-    let merged = state;
-    try {
-      const checkRes = await fetch(`/api/cloud-save?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
-      if (checkRes.ok) {
-        const remoteData = await checkRes.json();
-        if (remoteData?.state) {
-          merged = mergeStates({ ...state, cloudCode: code }, { ...remoteData.state, cloudCode: code });
-          state = merged;
-          saveState(state);
-        }
-      }
-    } catch {}
-    const res = await fetch('/api/cloud-save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, state: merged }) });
+    const res = await fetch('/api/cloud-save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, state }) });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Erro');
     state.lastCloudSync = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     saveState(state);
     if ($('cloud-sync-status')) $('cloud-sync-status').textContent = `Nuvem ${state.lastCloudSync} ✅`;
     if ($('royal-cloud-pill')) $('royal-cloud-pill').textContent = `☁️ ${state.lastCloudSync} ✅`;
-    if (!silent) showToast('☁️ Sincronizado na nuvem (merge seguro sem perdas)!');
+    if (!silent) showToast(`☁️ Save salvo no código "${code}"!`);
   } catch (err) { if (!silent) showToast(`Erro na nuvem: ${err.message}`, true); }
 }
 
@@ -1118,11 +1105,11 @@ async function cloudLoad() {
     const res = await fetch(`/api/cloud-save?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
     const data = await res.json();
     if (!res.ok || !data.state) throw new Error(data.error || 'Save não encontrado');
-    state = mergeStates({ ...state, cloudCode: code }, { ...data.state, cloudCode: code });
+    state = { ...resetState(), ...data.state, cloudCode: code };
     saveState(state);
     loadDungeonStage(state.selectedDungeonId || 'floresta', state.dungeonProgress[state.selectedDungeonId || 'floresta'] || 1);
     renderAll();
-    showToast('✅ Progresso mesclado com a nuvem sem perdas!');
+    showToast(`✅ Save trocado para o código "${code}"!`);
   } catch (err) { showToast(`Não encontrado: ${err.message}`, true); }
 }
 

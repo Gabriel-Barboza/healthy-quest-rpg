@@ -5,76 +5,53 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@drawable/widget_bg"
-    android:padding="8dp">
+    android:padding="10dp">
 
-    <!-- Topo: Título + Treino selecionado à esquerda, Herói animado 4 frames no canto direito! -->
+    <!-- Topo compacto: Título + Treino selecionado (sem herói) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="112"
+        android:layout_weight="58"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
-        <LinearLayout
+        <ImageView
+            android:id="@+id/w_wrk_title"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="74"
-            android:orientation="vertical"
-            android:gravity="center_vertical">
+            android:layout_weight="40"
+            android:scaleType="fitStart"
+            android:contentDescription="Treino Híbrido" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="60"
+            android:layout_marginStart="6dp">
 
             <ImageView
-                android:id="@+id/w_wrk_title"
+                android:id="@+id/w_wrk_type_box"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="44"
-                android:scaleType="fitStart"
-                android:contentDescription="Treino Híbrido" />
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:contentDescription="Tipo selecionado" />
 
-            <FrameLayout
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="64"
-                android:layout_marginTop="3dp">
+                android:layout_height="match_parent"
+                android:orientation="horizontal">
 
-                <ImageView
-                    android:id="@+id/w_wrk_type_box"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="fitCenter"
-                    android:contentDescription="Tipo selecionado" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:orientation="horizontal">
-
-                    <ImageView android:id="@+id/w_wrk_type_prev" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="32" android:contentDescription="Treino anterior" />
-                    <ImageView android:id="@+id/w_wrk_type_next" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="68" android:contentDescription="Próximo treino" />
-                </LinearLayout>
-            </FrameLayout>
-        </LinearLayout>
-
-        <ViewFlipper
-            android:id="@+id/w_wrk_hero_flipper"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="26"
-            android:layout_marginStart="6dp"
-            android:autoStart="true"
-            android:flipInterval="450">
-
-            <ImageView android:id="@+id/w_wrk_hero_f0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Herói quadro 1" />
-            <ImageView android:id="@+id/w_wrk_hero_f1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Herói quadro 2" />
-            <ImageView android:id="@+id/w_wrk_hero_f2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Herói quadro 3" />
-            <ImageView android:id="@+id/w_wrk_hero_f3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="Herói quadro 4" />
-        </ViewFlipper>
+                <ImageView android:id="@+id/w_wrk_type_prev" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="32" android:contentDescription="Treino anterior" />
+                <ImageView android:id="@+id/w_wrk_type_next" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="68" android:contentDescription="Próximo treino" />
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 
     <!-- Duração + Slider -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="46"
+        android:layout_weight="44"
         android:layout_marginTop="4dp">
 
         <ImageView
