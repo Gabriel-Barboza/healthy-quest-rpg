@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v35-dragon-12frames';
+const CACHE_NAME = 'healthyquest-v36-dragon-wings';
 const ASSETS = [
   './',
   './index.html',

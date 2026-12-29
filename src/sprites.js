@@ -621,42 +621,87 @@ export function drawMobSprite(canvas, spriteType = 'slime', variantColor = '#4ad
     px(ctx, 52 + tailWave, 43 + bodyBob, 4, 4, horn, s);
     px(ctx, 54 + tailWave, 42 + bodyBob, 2, 2, hornHi, s);
 
-    // === 2. ASAS GIGANTES (BEM SEPARADAS DAS CABEÇAS — MEMBRANA ROXO-OBSIDIANA + OSSOS CLAROS) ===
-    const wy = 18 + wingLift + bodyBob;
-    const lx = Math.max(0, 2 - wingSpread);
-    const rx = Math.min(44, 42 + wingSpread);
+    // === 2. ASAS PONTUDAS DE DRAGÃO (SILHUETA EM LEQUE + PONTAS DE MORCEGO + OSSOS EM DIAGONAL) ===
+    const drawPointedWing = (isLeft) => {
+      const dir = isLeft ? -1 : 1;
+      const baseX = isLeft ? 22 : 41;
+      const baseY = 33 + bodyBob;
+      const span = 20 + wingSpread; // 18..23px de envergadura por asa
+      const tipLift = -19 + wingLift; // Ponta superior sobe alto acima das cabeças laterais!
 
-    // Asa Esquerda
-    px(ctx, lx, wy, 20, 24, o, s);
-    px(ctx, lx + 1, wy + 1, 18, 21, wingMemDark, s);
-    px(ctx, lx + 2, wy + 3, 16, 17, wingMem, s);
-    px(ctx, lx + 3, wy + 5, 13, 8, wingMemHi, s);
-    // Recortes (pontas de morcego na base da asa)
-    px(ctx, lx + 3, wy + 20, 4, 4, '#00000000', s);
-    ctx.clearRect(Math.floor((lx + 3) * s), Math.floor((wy + 20) * s), Math.ceil(4 * s), Math.ceil(4 * s));
-    ctx.clearRect(Math.floor((lx + 10) * s), Math.floor((wy + 21) * s), Math.ceil(4 * s), Math.ceil(3 * s));
-    // Osso superior + falanges da asa esquerda (destaca contorno!)
-    px(ctx, lx + 1, wy + 1, 18, 3, wingBone, s);
-    px(ctx, lx + 1, wy + 3, 18, 1, wingBoneShade, s);
-    px(ctx, lx + 1, wy - 2, 3, 4, horn, s); // Garra da ponta
-    px(ctx, lx + 2, wy - 2, 1, 2, hornHi, s);
-    px(ctx, lx + 6, wy + 4, 2, 15, wingBoneShade, s);
-    px(ctx, lx + 12, wy + 4, 2, 16, wingBoneShade, s);
+      // Desenha coluna por coluna para criar curva diagonal pontuda (zero formato quadrado!)
+      for (let i = 0; i <= span; i++) {
+        const t = i / span; // 0 = ombro, 1 = ponta extrema da asa
+        const colX = baseX + dir * i;
+        if (colX < 0 || colX > 63) continue;
 
-    // Asa Direita
-    px(ctx, rx, wy, 20, 24, o, s);
-    px(ctx, rx + 1, wy + 1, 18, 21, wingMemDark, s);
-    px(ctx, rx + 2, wy + 3, 16, 17, wingMem, s);
-    px(ctx, rx + 4, wy + 5, 13, 8, wingMemHi, s);
-    ctx.clearRect(Math.floor((rx + 6) * s), Math.floor((wy + 21) * s), Math.ceil(4 * s), Math.ceil(3 * s));
-    ctx.clearRect(Math.floor((rx + 13) * s), Math.floor((wy + 20) * s), Math.ceil(4 * s), Math.ceil(4 * s));
-    // Osso superior + falanges da asa direita
-    px(ctx, rx + 1, wy + 1, 18, 3, wingBone, s);
-    px(ctx, rx + 1, wy + 3, 18, 1, wingBoneShade, s);
-    px(ctx, rx + 16, wy - 2, 3, 4, horn, s); // Garra da ponta
-    px(ctx, rx + 17, wy - 2, 1, 2, hornHi, s);
-    px(ctx, rx + 6, wy + 4, 2, 16, wingBoneShade, s);
-    px(ctx, rx + 12, wy + 4, 2, 15, wingBoneShade, s);
+        // Borda superior: sobe em arco afiado até o cotovelo (t=0.55) e estica em ponta fina até t=1
+        let topOff;
+        if (t <= 0.55) {
+          topOff = Math.round(tipLift * (t / 0.55) * 0.85);
+        } else {
+          const u = (t - 0.55) / 0.45;
+          topOff = Math.round(tipLift * (0.85 + 0.15 * u) + u * u * 3);
+        }
+        const topY = Math.max(1, baseY + topOff);
+
+        // Borda inferior: 3 pontas agudas de asa de morcego/dragão com recortes côncavos entre elas
+        let botOff;
+        if (t < 0.34) {
+          // 1º arco côncavo (ombro -> 1ª ponta interna)
+          const u = t / 0.34;
+          botOff = Math.round(7 - Math.sin(u * Math.PI) * 5 + u * 5);
+        } else if (t < 0.68) {
+          // 2º arco côncavo (1ª ponta -> 2ª ponta média)
+          const u = (t - 0.34) / 0.34;
+          botOff = Math.round(12 - Math.sin(u * Math.PI) * 7 - u * 3);
+        } else {
+          // 3º arco côncavo afunilando até a ponta agulha externa (t = 1)
+          const u = (t - 0.68) / 0.32;
+          const targetEnd = topOff + 2;
+          botOff = Math.round(9 * (1 - u) + targetEnd * u - Math.sin(u * Math.PI) * 5);
+        }
+        const botY = Math.max(topY + 1, Math.min(54, baseY + botOff));
+        const h = botY - topY + 1;
+
+        // Contorno externo + membrana roxo-obsidiana com degradê
+        px(ctx, colX, topY - 1, 1, h + 2, o, s);
+        if (h >= 2) {
+          px(ctx, colX, topY, 1, h, wingMemDark, s);
+          if (h >= 4) px(ctx, colX, topY + 2, 1, Math.max(1, h - 3), wingMem, s);
+          if (h >= 7 && t > 0.15 && t < 0.88) {
+            px(ctx, colX, topY + 3, 1, Math.max(1, Math.floor((h - 4) * 0.45)), wingMemHi, s);
+          }
+        }
+
+        // Osso estrutural superior (claro, destaca bem a silhueta da asa!)
+        px(ctx, colX, topY, 1, 2, wingBone, s);
+        if (h >= 3) px(ctx, colX, topY + 2, 1, 1, wingBoneShade, s);
+
+        // Falanges/nervuras diagonais saindo do cotovelo até as 2 pontas inferiores
+        if (Math.abs(t - 0.34) < 0.05 || Math.abs(t - 0.68) < 0.05) {
+          px(ctx, colX, topY + 2, 1, Math.max(1, h - 2), wingBoneShade, s);
+          px(ctx, colX, botY, 1, 1, wingBone, s); // Pontinha afiada na garra inferior
+        }
+      }
+
+      // Garra dourada no cotovelo da asa (esporão pontudo para cima!)
+      const elbowI = Math.round(span * 0.55);
+      const elbowX = baseX + dir * elbowI;
+      const elbowY = Math.max(2, baseY + Math.round(tipLift * 0.85));
+      px(ctx, elbowX - (isLeft ? 1 : 0), elbowY - 4, 2, 4, o, s);
+      px(ctx, elbowX, elbowY - 3, 1, 3, horn, s);
+      px(ctx, elbowX, elbowY - 4, 1, 1, hornHi, s);
+
+      // Ponta externa agulha (espigão afiado na extremidade da asa)
+      const tipX = Math.max(0, Math.min(63, baseX + dir * span));
+      const tipY = Math.max(1, baseY + tipLift + 3);
+      px(ctx, tipX, tipY - 1, 1, 3, horn, s);
+      px(ctx, tipX, tipY - 1, 1, 1, hornHi, s);
+    };
+
+    drawPointedWing(true);
+    drawPointedWing(false);
 
     // === 3. TRONCO BLINDADO + PLACAS PEITORAIS DOURADAS + PATAS ===
     const ty = 30 + bodyBob;
