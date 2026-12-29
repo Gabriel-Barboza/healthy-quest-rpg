@@ -1,10 +1,10 @@
 export const WORKOUT_TYPES = [
-  { id: 'musculacao', name: 'Musculação', icon: '🏋️', xpPerMin: 1.8, primaryStat: 'str', secondaryStat: 'vit', desc: 'FOR • VIT' },
-  { id: 'cardio', name: 'Cardio / Corrida', icon: '🏃', xpPerMin: 1.7, primaryStat: 'end', secondaryStat: 'agi', desc: 'RES • AGI' },
-  { id: 'casa', name: 'Treino em Casa', icon: '🏠', xpPerMin: 1.5, primaryStat: 'vit', secondaryStat: 'str', desc: 'VIT • FOR' },
-  { id: 'hiit', name: 'HIIT / Intenso', icon: '🔥', xpPerMin: 2.0, primaryStat: 'agi', secondaryStat: 'end', desc: 'AGI • RES' },
-  { id: 'caminhada', name: 'Caminhada', icon: '🚶', xpPerMin: 1.1, primaryStat: 'end', secondaryStat: 'vit', desc: 'RES • VIT' },
-  { id: 'alongamento', name: 'Alongamento / Yoga', icon: '🧘', xpPerMin: 1.0, primaryStat: 'vit', secondaryStat: 'agi', desc: 'VIT • AGI' }
+  { id: 'musculacao', name: 'Musculação', icon: 'workouts', xpPerMin: 1.8, primaryStat: 'str', secondaryStat: 'vit', desc: 'FOR • VIT' },
+  { id: 'cardio', name: 'Cardio / Corrida', icon: 'run', xpPerMin: 1.7, primaryStat: 'end', secondaryStat: 'agi', desc: 'RES • AGI' },
+  { id: 'casa', name: 'Treino em Casa', icon: 'home', xpPerMin: 1.5, primaryStat: 'vit', secondaryStat: 'str', desc: 'VIT • FOR' },
+  { id: 'hiit', name: 'HIIT / Intenso', icon: 'streak', xpPerMin: 2.0, primaryStat: 'agi', secondaryStat: 'end', desc: 'AGI • RES' },
+  { id: 'caminhada', name: 'Caminhada', icon: 'walk', xpPerMin: 1.1, primaryStat: 'end', secondaryStat: 'vit', desc: 'RES • VIT' },
+  { id: 'alongamento', name: 'Alongamento / Yoga', icon: 'stretch', xpPerMin: 1.0, primaryStat: 'vit', secondaryStat: 'agi', desc: 'VIT • AGI' }
 ];
 
 export const STAT_LABELS = { str: 'FOR', end: 'RES', vit: 'VIT', agi: 'AGI' };
@@ -139,29 +139,29 @@ export const WATER_MILESTONES = [
 
 // 9 Rich Pixel-Art Terrains (rendered on canvas by drawTerrainScene)
 export const HERO_TERRAINS = [
-  { id: 'academia', label: 'Academia', icon: '🏋️', unlockAch: null, desc: 'Sua academia noturna clássica' },
-  { id: 'floresta', label: 'Floresta', icon: '🌲', unlockAch: 'ach_workout_1', desc: 'Mata viva com cogumelos e vaga-lumes' },
-  { id: 'lago', label: 'Lago Azul', icon: '🌊', unlockAch: 'ach_water_7', desc: 'Cachoeira cristalina e águas serenas' },
-  { id: 'cozinha_br', label: 'Cozinha BR', icon: '🍲', unlockAch: 'ach_recipes_10', desc: 'Bancada tropical com frutas e panelas' },
-  { id: 'vulcao', label: 'Vulcão', icon: '🌋', unlockAch: 'ach_workouts_10', desc: 'Rios de lava, obsidiana e brasas' },
-  { id: 'arena_ferro', label: 'Arena Ferro', icon: '🏛️', unlockAch: 'ach_workouts_25', desc: 'Coliseu de ferro com tochas e anilhas' },
-  { id: 'palacio', label: 'Palácio Royal', icon: '👑', unlockAch: 'ach_boss_1', desc: 'Salão real com tapete vermelho e vitral' },
-  { id: 'galaxia', label: 'Galáxia ∞', icon: '🌌', unlockAch: 'ach_days_30', desc: 'Nebulosa profunda, anéis e cometa' },
-  { id: 'templo_66', label: 'Templo 66 Dias', icon: '☀️', unlockAch: 'ach_days_66', desc: 'Santuário dourado da rotina inabalável' }
+  { id: 'academia', label: 'Academia', icon: 'workouts', unlockAch: null, desc: 'Sua academia noturna clássica' },
+  { id: 'floresta', label: 'Floresta', icon: 'terrain', unlockAch: 'ach_workout_1', desc: 'Mata viva com cogumelos e vaga-lumes' },
+  { id: 'lago', label: 'Lago Azul', icon: 'health', unlockAch: 'ach_water_7', desc: 'Cachoeira cristalina e águas serenas' },
+  { id: 'cozinha_br', label: 'Cozinha BR', icon: 'plate', unlockAch: 'ach_recipes_10', desc: 'Bancada tropical com frutas e panelas' },
+  { id: 'vulcao', label: 'Vulcão', icon: 'forge', unlockAch: 'ach_workouts_10', desc: 'Rios de lava, obsidiana e brasas' },
+  { id: 'arena_ferro', label: 'Arena Ferro', icon: 'sword', unlockAch: 'ach_workouts_25', desc: 'Coliseu de ferro com tochas e anilhas' },
+  { id: 'palacio', label: 'Palácio Royal', icon: 'royal', unlockAch: 'ach_boss_1', desc: 'Salão real com tapete vermelho e vitral' },
+  { id: 'galaxia', label: 'Galáxia ∞', icon: 'tower', unlockAch: 'ach_days_30', desc: 'Nebulosa profunda, anéis e cometa' },
+  { id: 'templo_66', label: 'Templo 66 Dias', icon: 'sun', unlockAch: 'ach_days_66', desc: 'Santuário dourado da rotina inabalável' }
 ];
 
 // 10 Ornate Achievement Frames (CSS class + corner emblem + tooltip)
 export const HERO_FRAMES = [
-  { id: 'padrao', label: 'Clássica', emblem: '🛡️', unlockAch: null, desc: 'Moldura padrão do aventureiro' },
-  { id: 'bronze_gota', label: 'Bronze Gota', emblem: '💧', unlockAch: 'ach_water_1', desc: 'Bronze escovado com gotas d’água' },
-  { id: 'esmeralda_folha', label: 'Esmeralda', emblem: '🌿', unlockAch: 'ach_days_5', desc: 'Dupla verde com folhas brilhantes' },
-  { id: 'rubi_chama', label: 'Rubi Chama', emblem: '🔥', unlockAch: 'ach_combo_1', desc: 'Rubi ardente pulsante para combos' },
-  { id: 'ferro_forjado', label: 'Ferro Forjado', emblem: '⚔️', unlockAch: 'ach_workouts_10', desc: 'Aço rebitado dos campeões' },
-  { id: 'chef_br', label: 'Chef Brasil', emblem: '🇧🇷', unlockAch: 'ach_recipes_10', desc: 'Verde-ouro artesanal do Brasil' },
-  { id: 'safira_onda', label: 'Safira Onda', emblem: '🌊', unlockAch: 'ach_water_streak_7', desc: 'Cristal azul com brilho de maré' },
-  { id: 'ouro_royal', label: 'Ouro Royal', emblem: '👑', unlockAch: 'ach_boss_royal', desc: 'Coroa dourada do Palácio Royal' },
-  { id: 'cosmica_neon', label: 'Cósmica ∞', emblem: '✨', unlockAch: 'ach_dungeons_5', desc: 'Neon cósmico animado em órbita' },
-  { id: 'suprema_66', label: 'Suprema 66', emblem: '🏆', unlockAch: 'ach_days_66', desc: 'Aura lendária de ouro & prisma' }
+  { id: 'padrao', label: 'Clássica', emblem: 'hero', unlockAch: null, desc: 'Moldura padrão do aventureiro' },
+  { id: 'bronze_gota', label: 'Bronze Gota', emblem: 'health', unlockAch: 'ach_water_1', desc: 'Bronze escovado com gotas d’água' },
+  { id: 'esmeralda_folha', label: 'Esmeralda', emblem: 'terrain', unlockAch: 'ach_days_5', desc: 'Dupla verde com folhas brilhantes' },
+  { id: 'rubi_chama', label: 'Rubi Chama', emblem: 'streak', unlockAch: 'ach_combo_1', desc: 'Rubi ardente pulsante para combos' },
+  { id: 'ferro_forjado', label: 'Ferro Forjado', emblem: 'sword', unlockAch: 'ach_workouts_10', desc: 'Aço rebitado dos campeões' },
+  { id: 'chef_br', label: 'Chef Brasil', emblem: 'plate', unlockAch: 'ach_recipes_10', desc: 'Verde-ouro artesanal do Brasil' },
+  { id: 'safira_onda', label: 'Safira Onda', emblem: 'health', unlockAch: 'ach_water_streak_7', desc: 'Cristal azul com brilho de maré' },
+  { id: 'ouro_royal', label: 'Ouro Royal', emblem: 'royal', unlockAch: 'ach_boss_royal', desc: 'Coroa dourada do Palácio Royal' },
+  { id: 'cosmica_neon', label: 'Cósmica ∞', emblem: 'tower', unlockAch: 'ach_dungeons_5', desc: 'Neon cósmico animado em órbita' },
+  { id: 'suprema_66', label: 'Suprema 66', emblem: 'trophy', unlockAch: 'ach_days_66', desc: 'Aura lendária de ouro & prisma' }
 ];
 
 function getCompletedDungeonsCount(s) {
@@ -170,26 +170,26 @@ function getCompletedDungeonsCount(s) {
 
 // 20 Rich Achievements (driving 66-day habit building + cosmetics!)
 export const ACHIEVEMENTS = [
-  { id: 'ach_workout_1', icon: '🏋️', title: 'Primeiro Passo', desc: 'Complete 1 sessão de treino', target: 1, reward: 'Terreno Floresta 🌲', getVal: (s) => (s.workouts || []).length },
-  { id: 'ach_water_1', icon: '💧', title: 'Hidratação Inicial', desc: 'Bata a meta de água em 1 dia', target: 1, reward: 'Moldura Bronze Gota 💧', getVal: (s) => (s.waterGoalDays || []).length },
-  { id: 'ach_combo_1', icon: '🔥', title: 'Mestre do Combo', desc: 'Complete 1 sessão combinando 2+ treinos', target: 1, reward: 'Moldura Rubi Chama 🔥', getVal: (s) => s.combosCompleted || 0 },
-  { id: 'ach_days_5', icon: '📅', title: 'Primeira Semana', desc: 'Treine em 5 dias diferentes', target: 5, reward: 'Moldura Esmeralda 🌿', getVal: (s) => new Set((s.workouts || []).map((w) => w.date)).size },
-  { id: 'ach_water_7', icon: '🌊', title: 'Fonte Cristalina', desc: 'Bata a meta de água em 7 dias', target: 7, reward: 'Terreno Lago Azul 🌊', getVal: (s) => (s.waterGoalDays || []).length },
-  { id: 'ach_water_streak_7', icon: '💦', title: 'Hidratação 7 Dias', desc: '7 dias seguidos batendo a meta de água', target: 7, reward: 'Moldura Safira Onda 🌊', getVal: (s) => getWaterStreak(s.waterGoalDays) },
-  { id: 'ach_workouts_10', icon: '⚔️', title: 'Guerreiro do Ferro', desc: 'Complete 10 sessões de treino', target: 10, reward: 'Terreno Vulcão + Moldura Ferro 🌋', getVal: (s) => (s.workouts || []).length },
-  { id: 'ach_recipes_10', icon: '🍲', title: 'Chef Fit Brasileiro', desc: 'Registre 10 receitas brasileiras fit', target: 10, reward: 'Terreno Cozinha BR + Moldura Chef 🇧🇷', getVal: (s) => s.recipesTotalCount || 0 },
-  { id: 'ach_boss_1', icon: '⚔️', title: 'Caçador de Chefes', desc: 'Derrote 1 Sub-Chefe ou Chefe', target: 1, reward: 'Terreno Palácio Royal 👑', getVal: (s) => s.bossesDefeated || 0 },
-  { id: 'ach_days_15', icon: '🌟', title: 'Disciplina Crescente', desc: 'Treine em 15 dias diferentes', target: 15, reward: '+150 🪙', getVal: (s) => new Set((s.workouts || []).map((w) => w.date)).size },
-  { id: 'ach_combo_10', icon: '💥', title: 'Fusão Implacável', desc: 'Complete 10 sessões em Combo', target: 10, reward: 'Selo Combo Supremo 🔥', getVal: (s) => s.combosCompleted || 0 },
-  { id: 'ach_water_streak_14', icon: '🧊', title: 'Mestre das Águas', desc: '14 dias seguidos batendo a meta de água', target: 14, reward: 'Glória Hídrica 💧', getVal: (s) => getWaterStreak(s.waterGoalDays) },
-  { id: 'ach_workouts_25', icon: '🏛️', title: 'Veterano da Arena', desc: 'Complete 25 sessões de treino', target: 25, reward: 'Terreno Arena de Ferro 🏛️', getVal: (s) => (s.workouts || []).length },
-  { id: 'ach_water_30', icon: '🐬', title: 'Mês Hidratado', desc: 'Bata a meta de água em 30 dias', target: 30, reward: 'Bônus Vitalidade 🌊', getVal: (s) => (s.waterGoalDays || []).length },
-  { id: 'ach_days_30', icon: '🌌', title: 'Hábito de 30 Dias', desc: 'Treine em 30 dias diferentes', target: 30, reward: 'Terreno Galáxia ∞ 🌌', getVal: (s) => new Set((s.workouts || []).map((w) => w.date)).size },
-  { id: 'ach_dungeons_5', icon: '🗺️', title: 'Conquistador das Ilhas', desc: 'Vença 5 masmorras completas (100 fases)', target: 5, reward: 'Moldura Cósmica ∞ ✨', getVal: (s) => getCompletedDungeonsCount(s) },
-  { id: 'ach_workouts_50', icon: '⚡', title: 'Lenda da Academia', desc: 'Complete 50 sessões de treino', target: 50, reward: 'Selo de Ferro Eterno ⚔️', getVal: (s) => (s.workouts || []).length },
-  { id: 'ach_boss_royal', icon: '👑', title: 'Soberano do Palácio', desc: 'Derrote o Dragão Tricéfalo Royal', target: 1, reward: 'Moldura Ouro Royal 👑', getVal: (s) => s.royalBossesDefeated || (s.persona?.bossDefeated ? 1 : 0) },
-  { id: 'ach_dungeons_7', icon: '🏆', title: 'Mestre do Arquipélago', desc: 'Vença todas as 7 masmorras (140 fases)', target: 7, reward: 'Coroa dos 7 Mares 👑', getVal: (s) => getCompletedDungeonsCount(s) },
-  { id: 'ach_days_66', icon: '☀️', title: 'Rotina Inabalável (66d)', desc: 'Treine em 66 dias diferentes!', target: 66, reward: 'Terreno Templo 66 + Moldura Suprema ☀️', getVal: (s) => new Set((s.workouts || []).map((w) => w.date)).size }
+  { id: 'ach_workout_1', icon: 'workouts', title: 'Primeiro Passo', desc: 'Complete 1 sessão de treino', target: 1, reward: 'Terreno Floresta', getVal: (s) => (s.workouts || []).length },
+  { id: 'ach_water_1', icon: 'health', title: 'Hidratação Inicial', desc: 'Bata a meta de água em 1 dia', target: 1, reward: 'Moldura Bronze Gota', getVal: (s) => (s.waterGoalDays || []).length },
+  { id: 'ach_combo_1', icon: 'streak', title: 'Mestre do Combo', desc: 'Complete 1 sessão combinando 2+ treinos', target: 1, reward: 'Moldura Rubi Chama', getVal: (s) => s.combosCompleted || 0 },
+  { id: 'ach_days_5', icon: 'calendar', title: 'Primeira Semana', desc: 'Treine em 5 dias diferentes', target: 5, reward: 'Moldura Esmeralda', getVal: (s) => new Set((s.workouts || []).map((w) => w.date)).size },
+  { id: 'ach_water_7', icon: 'health', title: 'Fonte Cristalina', desc: 'Bata a meta de água em 7 dias', target: 7, reward: 'Terreno Lago Azul', getVal: (s) => (s.waterGoalDays || []).length },
+  { id: 'ach_water_streak_7', icon: 'potion', title: 'Hidratação 7 Dias', desc: '7 dias seguidos batendo a meta de água', target: 7, reward: 'Moldura Safira Onda', getVal: (s) => getWaterStreak(s.waterGoalDays) },
+  { id: 'ach_workouts_10', icon: 'sword', title: 'Guerreiro do Ferro', desc: 'Complete 10 sessões de treino', target: 10, reward: 'Terreno Vulcão + Moldura Ferro', getVal: (s) => (s.workouts || []).length },
+  { id: 'ach_recipes_10', icon: 'plate', title: 'Chef Fit Brasileiro', desc: 'Registre 10 receitas brasileiras fit', target: 10, reward: 'Terreno Cozinha BR + Moldura Chef', getVal: (s) => s.recipesTotalCount || 0 },
+  { id: 'ach_boss_1', icon: 'skull', title: 'Caçador de Chefes', desc: 'Derrote 1 Sub-Chefe ou Chefe', target: 1, reward: 'Terreno Palácio Royal', getVal: (s) => s.bossesDefeated || 0 },
+  { id: 'ach_days_15', icon: 'xp', title: 'Disciplina Crescente', desc: 'Treine em 15 dias diferentes', target: 15, reward: '+150 Ouro', getVal: (s) => new Set((s.workouts || []).map((w) => w.date)).size },
+  { id: 'ach_combo_10', icon: 'special', title: 'Fusão Implacável', desc: 'Complete 10 sessões em Combo', target: 10, reward: 'Selo Combo Supremo', getVal: (s) => s.combosCompleted || 0 },
+  { id: 'ach_water_streak_14', icon: 'amulet', title: 'Mestre das Águas', desc: '14 dias seguidos batendo a meta de água', target: 14, reward: 'Glória Hídrica', getVal: (s) => getWaterStreak(s.waterGoalDays) },
+  { id: 'ach_workouts_25', icon: 'hero', title: 'Veterano da Arena', desc: 'Complete 25 sessões de treino', target: 25, reward: 'Terreno Arena de Ferro', getVal: (s) => (s.workouts || []).length },
+  { id: 'ach_water_30', icon: 'health', title: 'Mês Hidratado', desc: 'Bata a meta de água em 30 dias', target: 30, reward: 'Bônus Vitalidade', getVal: (s) => (s.waterGoalDays || []).length },
+  { id: 'ach_days_30', icon: 'tower', title: 'Hábito de 30 Dias', desc: 'Treine em 30 dias diferentes', target: 30, reward: 'Terreno Galáxia ∞', getVal: (s) => new Set((s.workouts || []).map((w) => w.date)).size },
+  { id: 'ach_dungeons_5', icon: 'battle', title: 'Conquistador das Ilhas', desc: 'Vença 5 masmorras completas (100 fases)', target: 5, reward: 'Moldura Cósmica ∞', getVal: (s) => getCompletedDungeonsCount(s) },
+  { id: 'ach_workouts_50', icon: 'energy', title: 'Lenda da Academia', desc: 'Complete 50 sessões de treino', target: 50, reward: 'Selo de Ferro Eterno', getVal: (s) => (s.workouts || []).length },
+  { id: 'ach_boss_royal', icon: 'royal', title: 'Soberano do Palácio', desc: 'Derrote o Dragão do Sedentarismo', target: 1, reward: 'Moldura Ouro Royal', getVal: (s) => s.royalBossesDefeated || (s.persona?.bossDefeated ? 1 : 0) },
+  { id: 'ach_dungeons_7', icon: 'trophy', title: 'Mestre do Arquipélago', desc: 'Vença todas as 7 masmorras (140 fases)', target: 7, reward: 'Coroa dos 7 Mares', getVal: (s) => getCompletedDungeonsCount(s) },
+  { id: 'ach_days_66', icon: 'sun', title: 'Rotina Inabalável (66d)', desc: 'Treine em 66 dias diferentes!', target: 66, reward: 'Terreno Templo 66 + Moldura Suprema', getVal: (s) => new Set((s.workouts || []).map((w) => w.date)).size }
 ];
 
 export function isAchievementUnlocked(state, achId) {
@@ -234,7 +234,7 @@ export const DUNGEONS = [
   {
     id: 'floresta',
     name: 'Pântano da Preguiça',
-    icon: '🐊',
+    icon: 'terrain',
     mapX: 19, mapY: 22,
     themeBg: 'linear-gradient(180deg, #132a24 0%, #1d3c2e 65%, #3a2d21 65%, #241b14 100%)',
     accent: '#4ade80',
@@ -252,7 +252,7 @@ export const DUNGEONS = [
   {
     id: 'caverna',
     name: 'Deserto do Fast-Food',
-    icon: '🐍',
+    icon: 'warning',
     mapX: 19, mapY: 54,
     themeBg: 'linear-gradient(180deg, #3b2314 0%, #5c3217 65%, #784821 65%, #42250e 100%)',
     accent: '#fb923c',
@@ -270,7 +270,7 @@ export const DUNGEONS = [
   {
     id: 'cripta',
     name: 'Savana do Sedentarismo',
-    icon: '🦁',
+    icon: 'skull',
     mapX: 19, mapY: 85,
     themeBg: 'linear-gradient(180deg, #2b1f38 0%, #4a2d3a 65%, #5c4028 65%, #2e1e12 100%)',
     accent: '#facc15',
@@ -288,7 +288,7 @@ export const DUNGEONS = [
   {
     id: 'vulcao',
     name: 'Vulcão da Procrastinação',
-    icon: '🌋',
+    icon: 'forge',
     mapX: 50, mapY: 78,
     themeBg: 'linear-gradient(180deg, #2e1116 0%, #571919 65%, #3b1c17 65%, #1f0e0c 100%)',
     accent: '#f87171',
@@ -306,7 +306,7 @@ export const DUNGEONS = [
   {
     id: 'cidadela',
     name: 'Cidadela das Feras',
-    icon: '🐯',
+    icon: 'sword',
     mapX: 81, mapY: 85,
     themeBg: 'linear-gradient(180deg, #102033 0%, #1d3557 65%, #2b3240 65%, #141821 100%)',
     accent: '#38bdf8',
@@ -324,7 +324,7 @@ export const DUNGEONS = [
   {
     id: 'abismo',
     name: 'Abismo da Estagnação',
-    icon: '🦈',
+    icon: 'health',
     mapX: 81, mapY: 54,
     themeBg: 'linear-gradient(180deg, #0b1930 0%, #0e3a5c 65%, #16243d 65%, #091021 100%)',
     accent: '#22d3ee',
@@ -342,7 +342,7 @@ export const DUNGEONS = [
   {
     id: 'olimpo',
     name: 'Pico do Olimpo Fit',
-    icon: '🦅',
+    icon: 'sun',
     mapX: 81, mapY: 22,
     themeBg: 'linear-gradient(180deg, #1d143d 0%, #4c1d95 65%, #713f12 65%, #2e1909 100%)',
     accent: '#fde047',
@@ -488,13 +488,13 @@ export function calcPersonaPlan(persona) {
   const avgWeeklyLoss = persona.goalLossKg / totalWeeks;
   const pctPerWeek = (avgWeeklyLoss / Math.max(40, persona.startWeight)) * 100;
   const recommendedWeeks = Math.max(2, Math.ceil(persona.goalLossKg / Math.max(0.4, persona.startWeight * 0.0075)));
-  let healthStatus = '✅ Ritmo saudável e sustentável para iniciantes (0,5% a 1% do peso/sem)!';
+  let healthStatus = 'Ritmo saudável e sustentável para iniciantes (0,5% a 1% do peso/sem)!';
   let healthWarn = false;
   if (pctPerWeek > 1.15) {
-    healthStatus = `⚠️ Prazo puxado (${avgWeeklyLoss.toFixed(2)} kg/sem). Para sedentários, a OMS/CDC recomenda 0,5%–1%/sem (~${recommendedWeeks} semanas).`;
+    healthStatus = `Prazo puxado (${avgWeeklyLoss.toFixed(2)} kg/sem). Para sedentários, a OMS/CDC recomenda 0,5%–1%/sem (~${recommendedWeeks} semanas).`;
     healthWarn = true;
   } else if (pctPerWeek < 0.35) {
-    healthStatus = `🌱 Ritmo super tranquilo (${avgWeeklyLoss.toFixed(2)} kg/sem) — ótimo para criar hábito sem pressão!`;
+    healthStatus = `Ritmo super tranquilo (${avgWeeklyLoss.toFixed(2)} kg/sem) — ótimo para criar hábito sem pressão!`;
   }
   const barrierReduction = Math.min(100, Math.round(progressPct * 0.85 + Math.min(15, (persona.destinyPoints || 0) * 3)));
   const bossBarrierPct = Math.max(0, 100 - barrierReduction);
@@ -599,30 +599,33 @@ export function getHeroMoodState(state) {
   if (trainedToday && waterRatio >= 1) {
     return {
       id: 'supercharged',
-      label: '⚡ Imparável',
-      shortLabel: '⚡ Modo Pico',
+      iconKey: 'moodSuper',
+      label: 'Imparável',
+      shortLabel: 'Modo Pico',
       css: 'mood-supercharged',
-      tapMsg: '⚡ Energia no máximo! Nada para esse herói hoje!'
+      tapMsg: 'Energia no máximo! Nada para esse herói hoje!'
     };
   }
   // 2. Desidratado / Acabado: menos de 25% da meta de água (sem ter treinado, ou zerado)
   if (waterRatio < 0.25) {
     return {
       id: 'dehydrated',
-      label: '🥵 Com sede',
-      shortLabel: '🥵 Sem água',
+      iconKey: 'moodDehydrated',
+      label: 'Com sede',
+      shortLabel: 'Sem água',
       css: 'mood-dehydrated',
-      tapMsg: '🥵 Estou seco... bebe uma água pra eu recuperar as forças!'
+      tapMsg: 'Estou seco... bebe uma água pra eu recuperar as forças!'
     };
   }
   // 3. Aquecido / Em forma: treinou hoje OU está bem hidratado (>=75%) e treinou recentemente
   if (trainedToday || (waterRatio >= 0.75 && daysSinceWorkout <= 2)) {
     return {
       id: 'pumped',
-      label: trainedToday ? '🔥 Em forma' : '💧 Bem hidratado',
-      shortLabel: trainedToday ? '🔥 Ativo' : '💧 Disposto',
+      iconKey: 'moodPumped',
+      label: trainedToday ? 'Em forma' : 'Bem hidratado',
+      shortLabel: trainedToday ? 'Ativo' : 'Disposto',
       css: 'mood-pumped',
-      tapMsg: trainedToday ? '🔥 Treino pago! Pronto pras masmorras!' : '💧 Hidratado e disposto!'
+      tapMsg: trainedToday ? 'Treino pago! Pronto pras masmorras!' : 'Hidratado e disposto!'
     };
   }
   // 4. Enferrujado / Pouco ativo: 3+ dias sem treinar (ou nenhum treino registrado)
@@ -630,17 +633,19 @@ export function getHeroMoodState(state) {
     const suffix = daysSinceWorkout < 90 ? ` (${daysSinceWorkout}d)` : '';
     return {
       id: 'sluggish',
-      label: `💤 Enferrujado${suffix}`,
-      shortLabel: '💤 Pouco ativo',
+      iconKey: 'moodSluggish',
+      label: `Enferrujado${suffix}`,
+      shortLabel: 'Pouco ativo',
       css: 'mood-sluggish',
-      tapMsg: '💤 Estou meio enferrujado... bora fazer um treino hoje?'
+      tapMsg: 'Estou meio enferrujado... bora fazer um treino hoje?'
     };
   }
   // 5. Normal / Pronto
   return {
     id: 'normal',
-    label: '🛡️ Pronto',
-    shortLabel: '🛡️ Pronto',
+    iconKey: 'moodNormal',
+    label: 'Pronto',
+    shortLabel: 'Pronto',
     css: 'mood-normal',
     tapMsg: ''
   };

@@ -75,7 +75,7 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Row 3: "⏱️ Duração:" + "30 min" -->
+    <!-- Row 3: "Duração:" + "30 min" -->
     <ImageView
         android:id="@+id/w_wrk_dur_hdr"
         android:layout_width="match_parent"
@@ -115,7 +115,7 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- Row 5: Botão largo âmbar "➕ ADICIONAR AO COMBO" -->
+    <!-- Row 5: Botão largo âmbar "+ ADICIONAR AO COMBO" -->
     <ImageView
         android:id="@+id/w_wrk_add_combo"
         android:layout_width="match_parent"
@@ -145,7 +145,7 @@
         android:scaleType="fitCenter"
         android:contentDescription="Ganho previsto" />
 
-    <!-- Row 8: Botão verde "⚔️ REGISTRAR SESSÃO DE HOJE!" -->
+    <!-- Row 8: Botão verde "REGISTRAR SESSÃO DE HOJE!" -->
     <ImageView
         android:id="@+id/w_wrk_submit"
         android:layout_width="match_parent"

@@ -154,7 +154,7 @@ class MainActivity : AppCompatActivity() {
                     openNotificationSettings()
                 } else {
                     Reminders.showTest(applicationContext)
-                    jsStatus("Notificação de teste enviada ✅ (olhe a barra de status).")
+                    jsStatus("Notificação de teste enviada (olhe a barra de status).")
                 }
             }
         }

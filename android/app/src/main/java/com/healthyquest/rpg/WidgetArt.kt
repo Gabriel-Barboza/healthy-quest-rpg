@@ -68,41 +68,174 @@ object WidgetArt {
         c.drawRect(cx - thick, cy - arm, cx + thick, cy + arm, p)
     }
 
+    private fun drawPixelIcon32(c: Canvas, rawKey: String, ox: Float, oy: Float, sizePx: Float) {
+        val s = sizePx / 16f
+        val p = Paint().apply { isAntiAlias = false; style = Paint.Style.FILL }
+        val O = "#120C1C"
+        fun r(x: Int, y: Int, w: Int, h: Int, hex: String) {
+            p.color = col(hex)
+            c.drawRect(ox + floor(x * s), oy + floor(y * s), ox + ceil((x + w) * s), oy + ceil((y + h) * s), p)
+        }
+        fun orb(rimD: String, rimM: String, inD: String, inM: String, inH: String) {
+            r(5, 1, 6, 14, O); r(3, 2, 10, 12, O); r(2, 3, 12, 10, O); r(1, 5, 14, 6, O)
+            r(5, 2, 6, 12, rimD); r(3, 3, 10, 10, rimD); r(2, 5, 12, 6, rimD)
+            r(5, 3, 6, 10, rimM); r(3, 5, 10, 6, rimM); r(4, 4, 8, 8, inD)
+            r(5, 4, 6, 8, inM); r(4, 5, 8, 6, inM)
+            r(5, 4, 4, 2, inH); r(4, 5, 2, 2, "#FFFFFF")
+        }
+        when (rawKey) {
+            "hero" -> {
+                r(3, 1, 10, 10, O); r(4, 11, 8, 2, O); r(6, 13, 4, 2, O)
+                r(4, 2, 8, 9, "#B45309"); r(5, 11, 6, 2, "#B45309"); r(7, 13, 2, 1, "#B45309")
+                r(4, 2, 8, 8, "#FACC15"); r(5, 3, 6, 7, "#0284C7"); r(5, 3, 3, 7, "#38BDF8")
+                r(7, 4, 2, 6, "#FEF08A"); r(6, 6, 4, 2, "#FEF08A"); r(5, 3, 1, 2, "#E0F2FE")
+            }
+            "royal" -> {
+                r(1, 5, 14, 8, O); r(4, 3, 3, 4, O); r(9, 3, 3, 4, O)
+                r(2, 6, 12, 6, "#CA8A04"); r(5, 4, 1, 4, "#FACC15"); r(10, 4, 1, 4, "#FACC15")
+                r(2, 6, 12, 4, "#FACC15"); r(2, 10, 12, 2, "#A16207"); r(2, 11, 12, 1, "#FEF08A")
+                r(7, 10, 2, 2, "#DC2626"); r(4, 10, 2, 1, "#38BDF8"); r(10, 10, 2, 1, "#38BDF8")
+            }
+            "workouts" -> {
+                r(1, 5, 3, 6, O); r(3, 4, 3, 8, O); r(10, 4, 3, 8, O); r(12, 5, 3, 6, O); r(5, 6, 6, 4, O)
+                r(2, 6, 2, 4, "#475569"); r(4, 5, 1, 6, "#CBD5E1"); r(11, 5, 1, 6, "#CBD5E1"); r(12, 6, 2, 4, "#475569")
+                r(5, 7, 6, 2, "#94A3B8"); r(5, 7, 6, 1, "#F1F5F9"); r(4, 5, 1, 2, "#FFFFFF"); r(11, 5, 1, 2, "#FFFFFF")
+            }
+            "battle" -> {
+                r(1, 3, 14, 10, O)
+                r(2, 4, 4, 8, "#D97706"); r(6, 4, 4, 8, "#F59E0B"); r(10, 4, 4, 8, "#FDE68A")
+                r(3, 5, 2, 3, "#22C55E"); r(8, 6, 3, 3, "#38BDF8"); r(6, 8, 2, 2, "#DC2626"); r(11, 5, 2, 2, "#4ADE80")
+            }
+            "health" -> {
+                r(6, 1, 4, 3, O); r(5, 4, 6, 3, O); r(3, 7, 10, 6, O); r(5, 13, 6, 2, O)
+                r(7, 2, 2, 3, "#0284C7"); r(6, 5, 4, 3, "#38BDF8"); r(4, 7, 8, 5, "#38BDF8"); r(6, 12, 4, 2, "#0284C7")
+                r(5, 7, 2, 3, "#BAE6FD"); r(6, 6, 1, 2, "#FFFFFF")
+            }
+            "config" -> {
+                r(6, 1, 4, 14, O); r(1, 6, 14, 4, O); r(3, 3, 10, 10, O)
+                r(7, 2, 2, 12, "#64748B"); r(2, 7, 12, 2, "#64748B"); r(4, 4, 8, 8, "#CBD5E1")
+                r(7, 2, 2, 2, "#F8FAFC"); r(6, 6, 4, 4, O); r(7, 7, 2, 2, "#1E293B")
+            }
+            "scroll" -> {
+                r(2, 2, 12, 12, O)
+                r(3, 3, 10, 2, "#D97706"); r(3, 3, 10, 1, "#FEF08A")
+                r(4, 5, 8, 6, "#FEF3C7"); r(5, 6, 6, 1, "#92400E"); r(5, 8, 5, 1, "#92400E")
+                r(3, 11, 10, 2, "#D97706"); r(3, 12, 10, 1, "#92400E")
+            }
+            "sword" -> {
+                r(10, 1, 5, 5, O); r(8, 3, 5, 5, O); r(6, 5, 5, 5, O); r(4, 7, 5, 5, O); r(2, 10, 5, 5, O)
+                r(11, 2, 3, 3, "#CBD5E1"); r(9, 4, 3, 3, "#E2E8F0"); r(7, 6, 3, 3, "#CBD5E1"); r(6, 7, 2, 2, "#94A3B8")
+                r(11, 2, 2, 1, "#FFFFFF"); r(9, 4, 1, 1, "#FFFFFF")
+                r(4, 8, 4, 2, "#FACC15"); r(3, 11, 2, 2, "#92400E"); r(2, 13, 2, 1, "#FACC15")
+            }
+            "energy" -> {
+                r(7, 1, 6, 5, O); r(5, 5, 8, 5, O); r(6, 9, 5, 6, O)
+                r(8, 2, 4, 4, "#EA580C"); r(7, 6, 5, 3, "#FACC15"); r(7, 9, 3, 4, "#FACC15")
+                r(8, 3, 2, 3, "#FEF9C3"); r(8, 6, 2, 2, "#FFFFFF")
+            }
+            "streak" -> {
+                r(6, 1, 4, 4, O); r(4, 4, 8, 5, O); r(3, 7, 10, 6, O); r(5, 13, 6, 2, O)
+                r(7, 2, 2, 4, "#DC2626"); r(5, 5, 6, 5, "#F97316"); r(4, 8, 8, 4, "#F97316"); r(6, 12, 4, 2, "#EA580C")
+                r(6, 8, 4, 4, "#FACC15"); r(7, 9, 2, 3, "#FEF9C3")
+            }
+            "gold" -> {
+                r(4, 2, 8, 12, O); r(2, 4, 12, 8, O)
+                r(5, 3, 6, 10, "#B45309"); r(3, 5, 10, 6, "#FACC15"); r(5, 4, 6, 8, "#EAB308")
+                r(7, 5, 2, 6, "#FEF08A"); r(5, 4, 2, 2, "#FFFFFF")
+            }
+            "check" -> {
+                r(1, 7, 5, 5, O); r(4, 9, 5, 5, O); r(7, 6, 5, 5, O); r(10, 3, 5, 5, O)
+                r(2, 8, 3, 3, "#22C55E"); r(5, 10, 3, 3, "#16A34A"); r(8, 7, 3, 3, "#4ADE80"); r(11, 4, 3, 3, "#86EFAC")
+                r(12, 4, 1, 1, "#FFFFFF")
+            }
+            "cross" -> {
+                r(2, 2, 4, 4, O); r(10, 2, 4, 4, O); r(5, 5, 6, 6, O); r(2, 10, 4, 4, O); r(10, 10, 4, 4, O)
+                r(3, 3, 2, 2, "#EF4444"); r(11, 3, 2, 2, "#EF4444"); r(6, 6, 4, 4, "#DC2626")
+                r(3, 11, 2, 2, "#B91C1C"); r(11, 11, 2, 2, "#B91C1C"); r(3, 3, 1, 1, "#FCA5A5")
+            }
+            "plus" -> {
+                r(6, 2, 4, 12, O); r(2, 6, 12, 4, O)
+                r(7, 3, 2, 10, "#22C55E"); r(3, 7, 10, 2, "#22C55E"); r(7, 3, 2, 3, "#86EFAC"); r(3, 7, 3, 1, "#BBF7D0")
+            }
+            "clock" -> {
+                r(4, 1, 8, 14, O); r(2, 3, 12, 10, O)
+                r(5, 2, 6, 12, "#B45309"); r(3, 4, 10, 8, "#FACC15"); r(4, 4, 8, 8, "#F8FAFC")
+                r(7, 5, 2, 4, "#1E293B"); r(7, 8, 4, 1, "#DC2626"); r(5, 4, 2, 1, "#FFFFFF")
+            }
+            "scale" -> {
+                r(7, 2, 2, 11, O); r(2, 4, 12, 3, O); r(4, 12, 8, 3, O)
+                r(7, 3, 2, 10, "#FACC15"); r(3, 5, 10, 1, "#FEF08A"); r(5, 13, 6, 1, "#B45309")
+                r(2, 7, 4, 3, "#38BDF8"); r(10, 7, 4, 3, "#38BDF8")
+            }
+            "run" -> {
+                r(2, 8, 12, 6, O); r(4, 5, 7, 5, O)
+                r(3, 9, 10, 4, "#EF4444"); r(5, 6, 5, 3, "#F87171"); r(3, 12, 10, 1, "#F8FAFC"); r(7, 8, 3, 2, "#FACC15")
+            }
+            "home" -> {
+                r(7, 1, 2, 3, O); r(4, 3, 8, 4, O); r(2, 6, 12, 8, O)
+                r(5, 4, 6, 3, "#DC2626"); r(3, 7, 10, 6, "#FEF3C7"); r(6, 9, 4, 4, "#92400E"); r(9, 7, 2, 2, "#38BDF8")
+            }
+            "walk" -> {
+                r(3, 2, 5, 8, O); r(8, 6, 5, 8, O)
+                r(4, 3, 3, 6, "#4ADE80"); r(9, 7, 3, 6, "#22C55E"); r(4, 3, 1, 2, "#BBF7D0")
+            }
+            "stretch" -> {
+                r(6, 2, 4, 4, O); r(3, 6, 10, 4, O); r(5, 9, 6, 5, O)
+                r(7, 3, 2, 2, "#FBD3B6"); r(4, 7, 8, 2, "#A855F7"); r(6, 10, 4, 3, "#7C3AED")
+            }
+            "moodSuper" -> {
+                orb("#CA8A04", "#FACC15", "#EA580C", "#FACC15", "#FEF08A")
+                r(7, 4, 3, 3, "#FFFFFF"); r(6, 7, 4, 2, "#FEF9C3"); r(7, 9, 2, 3, "#FFFFFF")
+            }
+            "moodPumped" -> {
+                orb("#B91C1C", "#EF4444", "#991B1B", "#F97316", "#FDBA74")
+                r(7, 5, 2, 5, "#FEF08A"); r(6, 7, 4, 3, "#FACC15")
+            }
+            "moodNormal" -> {
+                orb("#0369A1", "#38BDF8", "#1E3A8A", "#0284C7", "#7DD3FC")
+                r(6, 5, 4, 6, "#FEF08A"); r(7, 6, 2, 4, "#FFFFFF")
+            }
+            "moodDehydrated" -> {
+                orb("#0284C7", "#38BDF8", "#1E293B", "#475569", "#94A3B8")
+                r(7, 5, 2, 5, "#38BDF8"); r(6, 8, 4, 3, "#7DD3FC"); r(7, 6, 1, 2, "#FFFFFF")
+            }
+            "moodSluggish" -> {
+                orb("#4C1D95", "#8B5CF6", "#1E1B4B", "#312E81", "#6366F1")
+                r(5, 5, 6, 1, "#E2E8F0"); r(8, 6, 2, 2, "#CBD5E1"); r(6, 8, 2, 2, "#CBD5E1"); r(5, 10, 6, 1, "#E2E8F0")
+            }
+            else -> {
+                r(4, 4, 8, 8, O); r(5, 5, 6, 6, "#FACC15")
+            }
+        }
+    }
+
     private fun drawIconAndTextCentered(
         c: Canvas,
-        emoji: String,
+        iconKey: String,
         text: String,
         cx: Float,
         cy: Float,
-        emojiSizePx: Float,
+        iconSizePx: Float,
         textSizePx: Float,
         textFont: Typeface,
         textColor: Int,
         gap: Float = 10f
     ) {
-        val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.DEFAULT
-            textSize = emojiSizePx
-            color = Color.WHITE
-            textAlign = Paint.Align.LEFT
-        }
         val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = textFont
             textSize = textSizePx
             color = textColor
             textAlign = Paint.Align.LEFT
         }
-        val ew = if (emoji == "➕") 22f else if (emoji.isNotEmpty()) ep.measureText(emoji) else 0f
+        val hasIcon = iconKey.isNotEmpty()
+        val ew = if (hasIcon) iconSizePx else 0f
         val tw = if (text.isNotEmpty()) tp.measureText(text) else 0f
-        val totalW = ew + (if (emoji.isNotEmpty() && text.isNotEmpty()) gap else 0f) + tw
+        val totalW = ew + (if (hasIcon && text.isNotEmpty()) gap else 0f) + tw
         var x = cx - totalW / 2f
         val tBase = cy - (tp.descent() + tp.ascent()) / 2f
-        val eBase = cy - (ep.descent() + ep.ascent()) / 2f
-        if (emoji == "➕") {
-            drawPixelPlus(c, x + 11f, cy, 9f, 3f)
-            x += ew + gap
-        } else if (emoji.isNotEmpty()) {
-            c.drawText(emoji, x, eBase, ep)
+        if (hasIcon) {
+            val k = if (iconKey == "+") "plus" else iconKey
+            drawPixelIcon32(c, k, x, cy - iconSizePx / 2f, iconSizePx)
             x += ew + gap
         }
         if (text.isNotEmpty()) {
@@ -114,7 +247,7 @@ object WidgetArt {
 
     fun headerBitmap(
         context: Context,
-        emoji: String,
+        iconKey: String,
         title: String,
         titleColorHex: String = "#FACC15",
         w: Int = 580,
@@ -122,12 +255,6 @@ object WidgetArt {
     ): Bitmap {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.DEFAULT
-            textSize = 26f
-            color = Color.WHITE
-            textAlign = Paint.Align.LEFT
-        }
         val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = pixelFont(context)
             textSize = 21f
@@ -135,9 +262,12 @@ object WidgetArt {
             textAlign = Paint.Align.LEFT
         }
         val cy = h / 2f
+        val iconSz = 36f
         var x = 2f
-        c.drawText(emoji, x, cy - (ep.descent() + ep.ascent()) / 2f, ep)
-        x += ep.measureText(emoji) + 12f
+        if (iconKey.isNotEmpty()) {
+            drawPixelIcon32(c, iconKey, x, cy - iconSz / 2f, iconSz)
+            x += iconSz + 10f
+        }
         drawShadowText(c, title, x, cy - (tp.descent() + tp.ascent()) / 2f, tp, 3f, 3f)
         return bmp
     }
@@ -202,54 +332,13 @@ object WidgetArt {
             c, emoji, label,
             cx = w / 2f,
             cy = h / 2f - 1f,
-            emojiSizePx = fontSizePx + 3f,
+            iconSizePx = fontSizePx + 10f,
             textSizePx = fontSizePx,
             textFont = pixelFont(context),
             textColor = Color.WHITE,
             gap = 10f
         )
         return bmp
-    }
-
-    private fun drawPixelNavIcon16(c: Canvas, kind: String, ox: Float, oy: Float, sizePx: Float) {
-        val s = sizePx / 16f
-        val p = Paint().apply { isAntiAlias = false; style = Paint.Style.FILL }
-        fun r(x: Int, y: Int, w: Int, h: Int, hex: String) {
-            p.color = col(hex)
-            c.drawRect(ox + floor(x * s), oy + floor(y * s), ox + ceil((x + w) * s), oy + ceil((y + h) * s), p)
-        }
-        when (kind) {
-            "hero" -> {
-                r(3, 2, 10, 9, "#090710"); r(5, 11, 6, 3, "#090710")
-                r(4, 3, 8, 7, "#38BDF8"); r(6, 10, 4, 3, "#38BDF8")
-                r(4, 3, 4, 7, "#7DD3FC"); r(7, 4, 2, 7, "#E0F2FE"); r(5, 6, 6, 2, "#E0F2FE")
-            }
-            "royal" -> {
-                r(1, 5, 14, 7, "#090710"); r(5, 4, 2, 3, "#090710"); r(9, 4, 2, 3, "#090710")
-                r(2, 6, 12, 5, "#FACC15"); r(5, 5, 2, 3, "#FACC15"); r(9, 5, 2, 3, "#FACC15")
-                r(2, 9, 12, 2, "#CA8A04"); r(7, 9, 2, 1, "#EF4444"); r(4, 9, 1, 1, "#38BDF8"); r(11, 9, 1, 1, "#38BDF8")
-            }
-            "workouts" -> {
-                r(1, 5, 3, 6, "#090710"); r(12, 5, 3, 6, "#090710"); r(4, 6, 8, 4, "#090710")
-                r(2, 6, 2, 4, "#94A3B8"); r(12, 6, 2, 4, "#94A3B8"); r(4, 7, 8, 2, "#E2E8F0")
-                r(2, 6, 1, 2, "#F8FAFC"); r(13, 6, 1, 2, "#F8FAFC")
-            }
-            "battle" -> {
-                r(1, 3, 14, 10, "#090710")
-                r(2, 4, 3, 8, "#4ADE80"); r(5, 4, 4, 8, "#22C55E"); r(9, 4, 5, 8, "#38BDF8")
-                r(7, 7, 2, 2, "#FACC15"); r(3, 6, 1, 2, "#15803D"); r(11, 8, 2, 2, "#0284C7")
-            }
-            "health" -> {
-                r(6, 2, 4, 3, "#090710"); r(5, 5, 6, 3, "#090710"); r(4, 8, 8, 5, "#090710"); r(6, 13, 4, 1, "#090710")
-                r(7, 3, 2, 3, "#38BDF8"); r(6, 6, 4, 2, "#38BDF8"); r(5, 8, 6, 4, "#38BDF8"); r(6, 12, 4, 1, "#38BDF8")
-                r(6, 7, 2, 3, "#E0F2FE"); r(7, 5, 1, 2, "#BAE6FD")
-            }
-            else -> {
-                r(6, 2, 4, 12, "#090710"); r(2, 6, 12, 4, "#090710"); r(4, 4, 8, 8, "#090710")
-                r(7, 3, 2, 10, "#94A3B8"); r(3, 7, 10, 2, "#94A3B8"); r(5, 5, 6, 6, "#94A3B8")
-                r(6, 6, 4, 4, "#090710"); r(7, 7, 2, 2, "#334155"); r(7, 3, 2, 1, "#E2E8F0")
-            }
-        }
     }
 
     fun navTileBitmap(context: Context, iconKey: String, label: String, w: Int = 124, h: Int = 92): Bitmap {
@@ -264,15 +353,7 @@ object WidgetArt {
         p.strokeWidth = 4f
         c.drawRect(2f, 2f, w - 2f, h - 2f, p)
 
-        val key = when (iconKey) {
-            "🛡️", "hero" -> "hero"
-            "👑", "royal" -> "royal"
-            "🏋️", "workouts" -> "workouts"
-            "🗺️", "battle" -> "battle"
-            "💧", "health" -> "health"
-            else -> "config"
-        }
-        drawPixelNavIcon16(c, key, (w - 38f) / 2f, 10f, 38f)
+        drawPixelIcon32(c, iconKey, (w - 40f) / 2f, 9f, 40f)
 
         val lp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = retroFont(context); textSize = 27f; textAlign = Paint.Align.CENTER; color = col("#F4F1FF")
@@ -318,9 +399,9 @@ object WidgetArt {
 
         val plural = if (streak == 1) "dia seguido" else "dias seguidos"
         drawIconAndTextCentered(
-            c, "🔥", "Streak de Água: $streak $plural",
+            c, "streak", "Streak de Água: $streak $plural",
             cx = w / 2f, cy = h / 2f,
-            emojiSizePx = 27f, textSizePx = 33f,
+            iconSizePx = 32f, textSizePx = 33f,
             textFont = retroFont(context),
             textColor = col("#BAE6FD"),
             gap = 10f
@@ -562,9 +643,8 @@ object WidgetArt {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
 
-        val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT; textSize = 26f; color = Color.WHITE }
-        c.drawText("⚖️", 4f, 31f, ep)
-        val ew = ep.measureText("⚖️") + 8f
+        drawPixelIcon32(c, "scale", 4f, 5f, 30f)
+        val ew = 38f
 
         val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = retroFont(context); textSize = 33f; color = col("#F4F1FF"); textAlign = Paint.Align.LEFT
@@ -761,7 +841,7 @@ object WidgetArt {
         }
     }
 
-    data class HeroMoodInfo(val id: String, val label: String)
+    data class HeroMoodInfo(val id: String, val iconKey: String, val label: String)
 
     fun computeHeroMood(state: JSONObject?): HeroMoodInfo {
         val waterGoal = max(500, state?.optInt("waterGoalMl", 2000) ?: 2000)
@@ -772,11 +852,11 @@ object WidgetArt {
         val lastWorkoutTs = state?.optLong("lastWorkoutTs", 0L) ?: 0L
         val daysSinceWorkout = if (lastWorkoutTs > 0L) (System.currentTimeMillis() - lastWorkoutTs) / 86_400_000L else 0L
 
-        if (trainedToday && waterRatio >= 1.0) return HeroMoodInfo("supercharged", "⚡ Imparável")
-        if (trainedToday || waterRatio >= 0.75) return HeroMoodInfo("pumped", "🔥 Energizado")
-        if ((hour >= 11 && waterRatio < 0.25) || (hour >= 15 && waterRatio < 0.45)) return HeroMoodInfo("dehydrated", "🥵 Com Sede")
-        if (lastWorkoutTs > 0L && daysSinceWorkout >= 2L) return HeroMoodInfo("sluggish", "💤 Enferrujado")
-        return HeroMoodInfo("normal", "🛡️ Pronto")
+        if (trainedToday && waterRatio >= 1.0) return HeroMoodInfo("supercharged", "moodSuper", "Imparável")
+        if (trainedToday || waterRatio >= 0.75) return HeroMoodInfo("pumped", "moodPumped", "Energizado")
+        if ((hour >= 11 && waterRatio < 0.25) || (hour >= 15 && waterRatio < 0.45)) return HeroMoodInfo("dehydrated", "moodDehydrated", "Com Sede")
+        if (lastWorkoutTs > 0L && daysSinceWorkout >= 2L) return HeroMoodInfo("sluggish", "moodSluggish", "Enferrujado")
+        return HeroMoodInfo("normal", "moodNormal", "Pronto")
     }
 
     /**
@@ -1118,7 +1198,7 @@ object WidgetArt {
      * - Nv • Energia • Streak em lavanda VT323
      * - Dragão do Sedentarismo em amarelo claro VT323 (com quebra automática em 2 linhas!)
      */
-    fun heroInfoBitmap(context: Context, nameRank: String, meta: String, royalLine: String, w: Int = 560, h: Int = 160): Bitmap {
+    fun heroInfoBitmap(context: Context, nameRank: String, lv: Int, energy: Int, mood: HeroMoodInfo, royalLine: String, w: Int = 560, h: Int = 160): Bitmap {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
 
@@ -1127,24 +1207,26 @@ object WidgetArt {
         }
         drawShadowText(c, nameRank, 4f, 32f, np, 3f, 3f)
 
-        // Meta com emojis coloridos separados
         val mp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = retroFont(context); textSize = 33f; color = col("#A69EC9"); textAlign = Paint.Align.LEFT
         }
-        val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.DEFAULT; textSize = 26f; color = Color.WHITE; textAlign = Paint.Align.LEFT
-        }
-        // meta vem no formato "Nv 1 • ⚡ 0/4 • 🔥 0s"
-        drawRichInlineLine(c, meta, 4f, 72f, mp, ep)
+        var mx = 4f
+        val p1 = "Nv $lv • "
+        drawShadowText(c, p1, mx, 72f, mp, 2f, 2f); mx += mp.measureText(p1)
+        drawPixelIcon32(c, "energy", mx, 48f, 28f); mx += 32f
+        val p2 = "$energy/4 • "
+        drawShadowText(c, p2, mx, 72f, mp, 2f, 2f); mx += mp.measureText(p2)
+        drawPixelIcon32(c, mood.iconKey, mx, 48f, 28f); mx += 32f
+        drawShadowText(c, mood.label, mx, 72f, mp, 2f, 2f)
 
         val rp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = retroFont(context); textSize = 31f; color = col("#FEF08A"); textAlign = Paint.Align.LEFT
         }
         var rx = 4f
-        c.drawText("👑", rx, 110f, ep)
-        rx += ep.measureText("👑") + 8f
+        drawPixelIcon32(c, "royal", rx, 86f, 28f)
+        rx += 34f
 
-        val cleanRoyal = royalLine.removePrefix("👑").trim()
+        val cleanRoyal = royalLine.trim()
         val maxLineW = w - rx - 6f
         if (rp.measureText(cleanRoyal) <= maxLineW) {
             drawShadowText(c, cleanRoyal, rx, 112f, rp, 2f, 2f)
@@ -1166,24 +1248,9 @@ object WidgetArt {
         return bmp
     }
 
-    private fun drawRichInlineLine(c: Canvas, raw: String, startX: Float, baseY: Float, tp: Paint, ep: Paint) {
-        var x = startX
-        val tokens = raw.split(" ")
-        for (tok in tokens) {
-            val isEmoji = tok == "⚡" || tok == "🔥" || tok == "👑"
-            if (isEmoji) {
-                c.drawText(tok, x, baseY - 2f, ep)
-                x += ep.measureText(tok) + 7f
-            } else {
-                drawShadowText(c, tok, x, baseY, tp, 2f, 2f)
-                x += tp.measureText(tok) + 8f
-            }
-        }
-    }
-
     /**
      * Card de missão 1:1 com .quest-item / .quest-item.done de styles.css (Image 4):
-     * Checkbox quadrado real (#151126 + borda #5c548a, ou #4ade80 + borda #000 + ✓ preto),
+     * Checkbox quadrado real (#151126 + borda #5c548a, ou #4ade80 + borda #000 + check preto),
      * título branco VT323, e recompensa dourada (+20 XP / FEITO!) à direita.
      */
     fun questItemBitmap(
@@ -1257,7 +1324,7 @@ object WidgetArt {
         return bmp
     }
 
-    fun workoutSelectBoxBitmap(context: Context, emoji: String, name: String, w: Int = 540, h: Int = 68): Bitmap {
+    fun workoutSelectBoxBitmap(context: Context, iconKey: String, name: String, w: Int = 540, h: Int = 68): Bitmap {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val p = Paint().apply { isAntiAlias = false; style = Paint.Style.FILL }
@@ -1266,14 +1333,14 @@ object WidgetArt {
         p.color = col("#130F22")
         c.drawRect(4f, 4f, w - 4f, h - 4f, p)
 
-        val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT; textSize = 30f; color = Color.WHITE }
         val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = retroFont(context); textSize = 36f; color = col("#F4F1FF") }
         val cy = h / 2f
-        c.drawText(emoji, 20f, cy - (ep.descent() + ep.ascent()) / 2f, ep)
-        val tx = 20f + ep.measureText(emoji) + 14f
+        val iconSz = 36f
+        drawPixelIcon32(c, iconKey, 18f, cy - iconSz / 2f, iconSz)
+        val tx = 18f + iconSz + 12f
         drawShadowText(c, name, tx, cy - (tp.descent() + tp.ascent()) / 2f, tp, 2f, 2f)
 
-        // Chevron "⌄" à direita igual ao <select>
+        // Chevron à direita igual ao <select>
         val chev = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = col("#F4F1FF"); style = Paint.Style.STROKE; strokeWidth = 4f; strokeCap = Paint.Cap.ROUND
         }
@@ -1289,13 +1356,13 @@ object WidgetArt {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val cy = h / 2f
-        val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT; textSize = 24f; color = Color.WHITE }
-        c.drawText("⏱️", 4f, cy - (ep.descent() + ep.ascent()) / 2f, ep)
+        val iconSz = 30f
+        drawPixelIcon32(c, "clock", 4f, cy - iconSz / 2f, iconSz)
 
         val lp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = pixelFont(context); textSize = 19f; color = col("#F4F1FF"); textAlign = Paint.Align.LEFT
         }
-        drawShadowText(c, "Duração:", 4f + ep.measureText("⏱️") + 10f, cy - (lp.descent() + lp.ascent()) / 2f, lp, 2.5f, 2.5f)
+        drawShadowText(c, "Duração:", 4f + iconSz + 10f, cy - (lp.descent() + lp.ascent()) / 2f, lp, 2.5f, 2.5f)
 
         val rp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = pixelFont(context); textSize = 22f; color = col("#FACC15"); textAlign = Paint.Align.RIGHT
@@ -1373,30 +1440,11 @@ object WidgetArt {
             val base = h / 2f - (tp.descent() + tp.ascent()) / 2f
             drawShadowText(c, summary, 16f, base, tp, 2f, 2f)
 
-            val xp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                typeface = pixelFont(context); textSize = 20f; color = col("#FCA5A5"); textAlign = Paint.Align.RIGHT
-            }
-            drawShadowText(c, "✖", w - 18f, h / 2f - (xp.descent() + xp.ascent()) / 2f, xp, 2f, 2f)
+            drawPixelIcon32(c, "cross", w - 42f, (h - 28f) / 2f, 28f)
         }
         return bmp
     }
 
-    private fun drawPixelGoldCoin(c: Canvas, cx: Float, cy: Float, r: Float = 13f) {
-        c.drawCircle(cx + 1.5f, cy + 2f, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; style = Paint.Style.FILL })
-        c.drawCircle(cx, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col("#D97706"); style = Paint.Style.FILL })
-        c.drawCircle(cx, cy, r - 2.5f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col("#FACC15"); style = Paint.Style.FILL })
-        c.drawCircle(cx, cy, r - 5.5f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = col("#CA8A04"); style = Paint.Style.STROKE; strokeWidth = 2f
-        })
-        val bar = Paint().apply { isAntiAlias = false; color = col("#FEF08A"); style = Paint.Style.FILL }
-        c.drawRect(cx - 2f, cy - 5f, cx + 2f, cy + 5f, bar)
-    }
-
-    /**
-     * Caixa verde .xp-preview-box 1:1 com Image 3:
-     * background: #15251f; border: 2px solid #4ade80;
-     * "Ganho: " (branco) + "+54 XP" (dourado) + " • +21 [moeda dourada] • +1 ⚡"
-     */
     fun xpPreviewBoxBitmap(context: Context, locked: Boolean, prev: SessionPreview, w: Int = 780, h: Int = 74): Bitmap {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -1413,16 +1461,12 @@ object WidgetArt {
         val gp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = retroFont(context); textSize = 36f; color = col("#FACC15"); textAlign = Paint.Align.LEFT
         }
-        val ep = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Typeface.DEFAULT; textSize = 28f; color = Color.WHITE; textAlign = Paint.Align.LEFT
-        }
         val tBase = cy - (tp.descent() + tp.ascent()) / 2f
-        val eBase = cy - (ep.descent() + ep.ascent()) / 2f
 
         if (locked) {
-            c.drawText("✅", 18f, eBase, ep)
+            drawPixelIcon32(c, "check", 16f, cy - 15f, 30f)
             gp.color = col("#4ADE80")
-            drawShadowText(c, "Sessão de hoje já registrada! Volta amanhã.", 18f + ep.measureText("✅") + 12f, tBase, gp, 2f, 2f)
+            drawShadowText(c, "Sessão de hoje já registrada! Volta amanhã.", 54f, tBase, gp, 2f, 2f)
             return bmp
         }
 
@@ -1439,18 +1483,18 @@ object WidgetArt {
         drawShadowText(c, goldTxt, x, tBase, tp, 2f, 2f)
         x += tp.measureText(goldTxt)
 
-        drawPixelGoldCoin(c, x + 13f, cy, 13f)
-        x += 28f
+        drawPixelIcon32(c, "gold", x, cy - 14f, 28f)
+        x += 30f
 
         val enTxt = "  •  +${prev.energy} "
         drawShadowText(c, enTxt, x, tBase, tp, 2f, 2f)
         x += tp.measureText(enTxt)
 
-        c.drawText("⚡", x, eBase, ep)
+        drawPixelIcon32(c, "energy", x, cy - 14f, 28f)
         val statLabels = mapOf("str" to "FOR", "end" to "RES", "vit" to "VIT", "agi" to "AGI")
         val statSummary = prev.stats.entries.take(2).joinToString(" ") { (k, v) -> "+$v ${statLabels[k] ?: k.uppercase()}" }
         if (statSummary.isNotBlank()) {
-            x += ep.measureText("⚡") + 10f
+            x += 34f
             drawShadowText(c, "• $statSummary", x, tBase, tp, 2f, 2f)
         }
         return bmp

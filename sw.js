@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v30-saves-royal-fix';
+const CACHE_NAME = 'healthyquest-v31-32bit-icons';
 const ASSETS = [
   './',
   './index.html',

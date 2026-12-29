@@ -128,7 +128,7 @@ class WaterWidgetProvider : AppWidgetProvider() {
 
             val layoutId = if (compact) R.layout.widget_water_compact else R.layout.widget_water
             val rv = RemoteViews(context.packageName, layoutId)
-            rv.setImageViewBitmap(R.id.w_water_title, WidgetArt.headerBitmap(context, "💧", "ÁGUA DIÁRIA", "#FACC15", 520, 56))
+            rv.setImageViewBitmap(R.id.w_water_title, WidgetArt.headerBitmap(context, "health", "ÁGUA DIÁRIA", "#FACC15", 520, 56))
             rv.setImageViewBitmap(R.id.w_water_streak, WidgetArt.streakBadgeBitmap(context, streak, 560, 60))
             rv.setImageViewBitmap(R.id.w_water_glass_f0, WidgetArt.drawWaterGlass(context, pct, ml, 0))
             rv.setImageViewBitmap(R.id.w_water_glass_f1, WidgetArt.drawWaterGlass(context, pct, ml, 1))
@@ -136,7 +136,7 @@ class WaterWidgetProvider : AppWidgetProvider() {
             rv.setImageViewBitmap(R.id.w_btn_400, WidgetArt.pixelButtonBitmap(context, "", "+400 ml", "#16A34A", 252, 78, 21f))
             rv.setImageViewBitmap(R.id.w_btn_500, WidgetArt.pixelButtonBitmap(context, "", "+500 ml", "#16A34A", 252, 78, 21f))
 
-            val msgText = if (ml >= goal) "✅ Meta batida! ($ml/$goal ml)" else "Faltam ${goal - ml} ml para a meta ($goal ml)"
+            val msgText = if (ml >= goal) "Meta batida! ($ml/$goal ml)" else "Faltam ${goal - ml} ml para a meta ($goal ml)"
             rv.setImageViewBitmap(
                 R.id.w_water_msg,
                 WidgetArt.helperCenteredBitmap(context, msgText, if (ml >= goal) "#4ADE80" else "#A69EC9", 780, 46, 32f)
@@ -207,7 +207,7 @@ class RoyalWidgetProvider : AppWidgetProvider() {
             val rv = RemoteViews(context.packageName, layoutId)
 
             if (!compact) {
-                rv.setImageViewBitmap(R.id.w_royal_title, WidgetArt.headerBitmap(context, "👑", "MODO ROYAL", "#F87171", 570, 56))
+                rv.setImageViewBitmap(R.id.w_royal_title, WidgetArt.headerBitmap(context, "royal", "MODO ROYAL", "#F87171", 570, 56))
             }
 
             val bannerBmp = if (royal == null) {
@@ -308,7 +308,7 @@ class MissionsWidgetProvider : AppWidgetProvider() {
             val rv = RemoteViews(context.packageName, layoutId)
 
             if (!compact) {
-                rv.setImageViewBitmap(R.id.w_mis_title, WidgetArt.headerBitmap(context, "📜", "MISSÕES DIÁRIAS", "#FACC15", 580, 56))
+                rv.setImageViewBitmap(R.id.w_mis_title, WidgetArt.headerBitmap(context, "scroll", "MISSÕES DIÁRIAS", "#FACC15", 580, 56))
             }
 
             bindHero4Frames(rv, state, jumping, R.id.w_mis_hero_f0, R.id.w_mis_hero_f1, R.id.w_mis_hero_f2, R.id.w_mis_hero_f3)
@@ -318,8 +318,10 @@ class MissionsWidgetProvider : AppWidgetProvider() {
                 WidgetArt.heroInfoBitmap(
                     context,
                     "$name (${tier.rank})",
-                    "Nv $lv • ⚡ $energy/4 • ${mood.label}",
-                    if (royal != null) "👑 Dragão do Sedentarismo em ${royal.daysLeft} dias (${royal.progressPct}%)" else "👑 Modo Royal inativo"
+                    lv,
+                    energy,
+                    mood,
+                    if (royal != null) "Dragão do Sedentarismo em ${royal.daysLeft} dias (${royal.progressPct}%)" else "Modo Royal inativo"
                 )
             )
 
@@ -399,7 +401,7 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
 
             rv.setImageViewBitmap(
                 R.id.w_wrk_title,
-                WidgetArt.headerBitmap(context, "🏋️", if (compact) "TREINO (${mins}m)" else "TREINO HÍBRIDO", "#FACC15", if (compact) 360 else 580, 56)
+                WidgetArt.headerBitmap(context, "workouts", if (compact) "TREINO (${mins}m)" else "TREINO HÍBRIDO", "#FACC15", if (compact) 360 else 580, 56)
             )
 
             rv.setImageViewBitmap(R.id.w_wrk_type_box, WidgetArt.workoutSelectBoxBitmap(context, opt.icon, opt.name, 540, 68))
@@ -409,7 +411,7 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
                 R.id.w_wrk_add_combo,
                 WidgetArt.pixelButtonBitmap(
                     context,
-                    "+",
+                    "plus",
                     if (compact) "HÍBRIDO (${combo.size})" else "ADICIONAR (HÍBRIDO)",
                     if (locked) "#473F70" else "#D97706",
                     if (compact) 320 else 780,
@@ -422,7 +424,7 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
                 R.id.w_wrk_submit,
                 WidgetArt.pixelButtonBitmap(
                     context,
-                    if (locked) "✅" else "⚔️",
+                    if (locked) "check" else "sword",
                     if (locked) (if (compact) "CONCLUÍDO" else "SESSÃO DE HOJE CONCLUÍDA") else (if (compact) "CONCLUIR (+${prev.xp} XP)" else "REGISTRAR SESSÃO DE HOJE!"),
                     if (locked) "#334155" else "#16A34A",
                     if (compact) 440 else 780,
@@ -438,7 +440,7 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
                 rv.setImageViewBitmap(R.id.w_wrk_preview, WidgetArt.xpPreviewBoxBitmap(context, locked, prev, 780, 74))
 
                 val helperMsg = if (locked) {
-                    "✅ Sessão de hoje salva na nuvem! Bom descanso."
+                    "Sessão de hoje salva na nuvem! Bom descanso."
                 } else {
                     "Registre 1 sessão (simples ou híbrida) direto da tela inicial!"
                 }

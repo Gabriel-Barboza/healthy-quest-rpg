@@ -104,7 +104,7 @@ object AppUpdater {
                     val remoteName = parseRemoteVersionName(body)
 
                     if (remoteCode > 0 && localCode > 0 && remoteCode <= localCode) {
-                        val upToDate = "✅ Você já está na versão mais recente (v$localName)."
+                        val upToDate = "Você já está na versão mais recente (v$localName)."
                         status(upToDate)
                         toast(activity, upToDate)
                         api.disconnect()

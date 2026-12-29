@@ -17,7 +17,7 @@
 <body>
   <div class="pixel-card persona-card widget-box">
     <div class="card-header">
-      <span class="pixel-subheading" style="color:#f87171;">👑 MODO ROYAL</span>
+      <span class="pixel-subheading" style="color:#f87171;"><span data-px-icon="royal"></span> MODO ROYAL</span>
     </div>
 
     <div id="wr-p5" class="p5-countdown" style="margin-bottom:10px;">
@@ -37,7 +37,7 @@
       <div class="royal-weight-card is-target"><span class="royal-w-label">META</span><strong id="wr-goal" class="royal-w-val">--</strong></div>
     </div>
 
-    <div class="bar-meta"><span>⚖️ Progresso</span><span id="wr-pct">0%</span></div>
+    <div class="bar-meta"><span><span data-px-icon="scale"></span> Progresso</span><span id="wr-pct">0%</span></div>
     <div class="pixel-bar xp-bar"><div id="wr-fill" class="pixel-bar-fill" style="width:0%"></div></div>
     <div id="wr-meta" class="history-sub" style="margin-top:8px; text-align:center;">Meta desta semana: -- kg</div>
     <nav class="widget-nav-bar" aria-label="Ir para o app">
@@ -54,7 +54,7 @@
     import { loadState } from './src/storage.js';
     import { syncWidgetFromCloud } from './src/widget-cloud.js';
     import { calcPersonaPlan } from './src/data.js';
-    import { hydratePixelIcons } from './src/icons.js';
+    import { pxIcon, hydratePixelIcons } from './src/icons.js';
 
     hydratePixelIcons(document);
     const $ = (id) => document.getElementById(id);
@@ -86,7 +86,7 @@
         $('wr-goal').textContent = `${plan.targetWeight}kg`;
         $('wr-pct').textContent = `${plan.progressPct}% (-${plan.actualLoss} kg)`;
         $('wr-fill').style.width = `${plan.progressPct}%`;
-        $('wr-meta').textContent = `⚖️ Meta da semana: -${plan.thisWeekTarget} kg • 🛡️ Barreira do Dragão: ${plan.bossBarrierPct}%`;
+        $('wr-meta').innerHTML = `${pxIcon('scale')} Meta da semana: -${plan.thisWeekTarget} kg • ${pxIcon('hero')} Barreira do Dragão: ${plan.bossBarrierPct}%`;
       }
     }
     render(loadState());

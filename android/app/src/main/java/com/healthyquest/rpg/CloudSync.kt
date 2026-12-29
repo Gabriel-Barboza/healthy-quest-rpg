@@ -77,12 +77,12 @@ object CloudSync {
 
     // 1:1 com WORKOUT_TYPES em src/data.js
     val WORKOUT_OPTIONS = listOf(
-        WorkoutOption("musculacao", "🏋️", "Musculação", "Musculação", 1.8, "str", "vit"),
-        WorkoutOption("cardio", "🏃", "Cardio / Corrida", "Cardio", 1.7, "end", "agi"),
-        WorkoutOption("casa", "🏠", "Treino em Casa", "Treino", 1.5, "vit", "str"),
-        WorkoutOption("hiit", "🔥", "HIIT / Intenso", "HIIT", 2.0, "agi", "end"),
-        WorkoutOption("caminhada", "🚶", "Caminhada", "Caminhada", 1.1, "end", "vit"),
-        WorkoutOption("alongamento", "🧘", "Alongamento / Yoga", "Alongamento", 1.0, "vit", "agi")
+        WorkoutOption("musculacao", "workouts", "Musculação", "Musculação", 1.8, "str", "vit"),
+        WorkoutOption("cardio", "run", "Cardio / Corrida", "Cardio", 1.7, "end", "agi"),
+        WorkoutOption("casa", "home", "Treino em Casa", "Treino", 1.5, "vit", "str"),
+        WorkoutOption("hiit", "streak", "HIIT / Intenso", "HIIT", 2.0, "agi", "end"),
+        WorkoutOption("caminhada", "walk", "Caminhada", "Caminhada", 1.1, "end", "vit"),
+        WorkoutOption("alongamento", "stretch", "Alongamento / Yoga", "Alongamento", 1.0, "vit", "agi")
     )
 
     // 1:1 com HERO_TIERS em src/data.js
@@ -513,7 +513,7 @@ object CloudSync {
         } else {
             firstOpt.name
         }
-        val icon = if (isCombo) "⚔️" else firstOpt.icon
+        val icon = if (isCombo) "sword" else firstOpt.icon
 
         var xp = state.optInt("xp", 0) + sess.xp
         var lv = max(1, state.optInt("level", 1))

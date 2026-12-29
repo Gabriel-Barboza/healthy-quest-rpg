@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./extras.css" />
   <style>
     html, body { overflow: auto; height: auto; }
     .atlas-shell { max-width: 860px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 16px; }
@@ -24,10 +25,10 @@
   <div class="atlas-shell">
     <div class="pixel-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
       <div>
-        <h1 class="pixel-heading">📖 BESTIÁRIO, MASMORRAS & ARSENAL</h1>
+        <h1 class="pixel-heading"><span data-px-icon="book"></span> BESTIÁRIO, MASMORRAS & ARSENAL</h1>
         <div class="history-sub">Healthy Quest RPG — Todos os Mobs, Chefes, Masmorras, Armaduras, Armas e Amuletos 32-Bit</div>
       </div>
-      <a href="./index.html" class="pixel-btn btn-primary" style="text-decoration:none;">⬅ VOLTAR AO JOGO</a>
+      <a href="./index.html" class="pixel-btn btn-primary" style="text-decoration:none;">&lt; VOLTAR AO JOGO</a>
     </div>
 
     <div id="atlas-container" style="display:flex; flex-direction:column; gap:16px;"></div>
@@ -35,7 +36,7 @@
     <!-- Arsenal / Items Visual Gallery -->
     <section class="pixel-card">
       <div class="card-header">
-        <h2 class="pixel-subheading">🛡️ ARSENAL COMPLETO (ARMADURAS, ARMAS & AMULETOS)</h2>
+        <h2 class="pixel-subheading"><span data-px-icon="hero"></span> ARSENAL COMPLETO (ARMADURAS, ARMAS & AMULETOS)</h2>
         <span id="items-count-tag" class="muted-tag">28 Itens 32-Bit</span>
       </div>
       <div id="items-gallery" class="mob-cards-grid"></div>
@@ -45,7 +46,9 @@
   <script type="module">
     import { DUNGEONS, getDungeonStageEnemy, SHOP_ITEMS } from './src/data.js';
     import { drawMobSprite, drawItemSprite } from './src/sprites.js';
+    import { pxIcon, hydratePixelIcons } from './src/icons.js';
 
+    hydratePixelIcons(document);
     const container = document.getElementById('atlas-container');
 
     function createMobCard(enemy, roleLabel, cleanName) {
@@ -67,9 +70,9 @@
       const info = document.createElement('div');
       info.innerHTML = `
         <strong>${cleanName}</strong>
-        <div class="history-sub">Nv ${enemy.level} • ❤️ ${enemy.hp}</div>
-        <div class="history-sub">⚔️ ${enemy.atk} • 🛡️ ${enemy.def}</div>
-        <div class="history-sub" style="color:#4ade80;">+${enemy.xp} XP • 🪙 ${enemy.gold}</div>
+        <div class="history-sub">Nv ${enemy.level} • ${pxIcon('hp')} ${enemy.hp}</div>
+        <div class="history-sub">${pxIcon('sword')} ${enemy.atk} • ${pxIcon('hero')} ${enemy.def}</div>
+        <div class="history-sub" style="color:#4ade80;">+${enemy.xp} XP • ${pxIcon('gold')} ${enemy.gold}</div>
       `;
       mCard.appendChild(info);
       return mCard;
@@ -84,7 +87,7 @@
       banner.style.background = d.themeBg;
       banner.innerHTML = `
         <div>
-          <h2 class="pixel-subheading" style="color:${d.accent}; font-size:11px;">${d.icon} ${d.name}</h2>
+          <h2 class="pixel-subheading" style="color:${d.accent}; font-size:11px;">${pxIcon(d.icon)} ${d.name}</h2>
           <div class="history-sub">20 Fases • Nível Base: ${d.baseLevel} • 4 tipos de Mobs + Sub-Chefe (10) + Chefe Final (20)</div>
         </div>
         <span class="muted-tag">20 FASES</span>
@@ -108,7 +111,7 @@
     infSection.innerHTML = `
       <div class="dungeon-banner" style="background:linear-gradient(180deg, #160d2e 0%, #2a1447 65%, #241933 65%, #120b1c 100%);">
         <div>
-          <h2 class="pixel-subheading" style="color:#c084fc; font-size:11px;">🌌 Torre Infinita ∞ (Endgame Sem Fim)</h2>
+          <h2 class="pixel-subheading" style="color:#c084fc; font-size:11px;">${pxIcon('tower')} Torre Infinita ∞ (Endgame Sem Fim)</h2>
           <div class="history-sub">Andares infinitos! Sub-chefe a cada 5 andares e Chefe Lendário a cada 10 andares!</div>
         </div>
         <span class="muted-tag">∞ ANDARES</span>
@@ -129,7 +132,7 @@
     royalSection.innerHTML = `
       <div class="dungeon-banner" style="background:linear-gradient(180deg, #2b0f1b 0%, #450a0a 65%, #241018 65%, #12070c 100%);">
         <div>
-          <h2 class="pixel-subheading" style="color:#f87171; font-size:11px;">👑 Modo Royal — Super Boss do Palácio</h2>
+          <h2 class="pixel-subheading" style="color:#f87171; font-size:11px;">${pxIcon('royal')} Modo Royal — Super Boss do Palácio</h2>
           <div class="history-sub">Enfrentado ao final do seu prazo de peso! Perca kg nas pesagens semanais para quebrar sua barreira.</div>
         </div>
         <span class="muted-tag">SUPER BOSS</span>
@@ -170,7 +173,7 @@
       info.innerHTML = `
         <strong>${item.name}</strong>
         <div class="history-sub">${item.desc}</div>
-        <div class="history-sub" style="color:#facc15;">Nv ${item.minLevel} • 🪙 ${item.price}</div>
+        <div class="history-sub" style="color:#facc15;">Nv ${item.minLevel} • ${pxIcon('gold')} ${item.price}</div>
       `;
       card.appendChild(info);
       itemsGallery.appendChild(card);

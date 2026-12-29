@@ -1016,3 +1016,83 @@ a,
   45% { transform: scale(1.04); }
   100% { transform: scale(1); }
 }
+
+/* ===== v31: 32x32 RPG Maker Pixel-Art Icons Polish ===== */
+.ob-icon-big .px-icon {
+  width: 48px;
+  height: 48px;
+  vertical-align: middle;
+}
+.hero-mood-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.hero-mood-tag .px-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: 0;
+}
+.hero-frame-emblem .px-icon,
+.hq-prev-emblem .px-icon {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+}
+.buff-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.buff-badge .px-icon,
+.gain-chip .px-icon,
+.cal-day .px-icon {
+  width: 14px;
+  height: 14px;
+  vertical-align: 0;
+}
+.cal-day .px-icon {
+  width: 12px;
+  height: 12px;
+}
+.cal-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #090710;
+  vertical-align: -1px;
+  margin-right: 3px;
+}
+.cal-dot.is-train { background: #22c55e; }
+.cal-dot.is-water { background: #38bdf8; }
+.cal-dot.is-both { background: linear-gradient(135deg, #22c55e 50%, #38bdf8 50%); }
+.map-pin-icon .px-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+.subtab-btn .px-icon,
+.pixel-btn .px-icon,
+.chip .px-icon,
+.workout-type-btn .px-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: -2px;
+  margin-right: 2px;
+}
+.pixel-subheading .px-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+  margin-right: 2px;
+}
+.muted-tag .px-icon {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+}
+.mini-btn .px-icon {
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+}

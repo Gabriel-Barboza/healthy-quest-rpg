@@ -17,11 +17,11 @@
 <body>
   <div class="pixel-card widget-box">
     <div class="card-header">
-      <span class="pixel-subheading">💧 ÁGUA DIÁRIA</span>
+      <span class="pixel-subheading"><span data-px-icon="health"></span> ÁGUA DIÁRIA</span>
     </div>
 
     <div style="text-align:center;">
-      <span id="ww-streak" class="water-streak-badge">🔥 Streak de Água: 0 dias</span>
+      <span id="ww-streak" class="water-streak-badge"><span data-px-icon="streak"></span> Streak de Água: 0 dias</span>
     </div>
 
     <div class="big-glass-wrap" style="margin:8px 0 10px;">
@@ -54,7 +54,7 @@
     import { loadState, saveState, getTodayKey } from './src/storage.js';
     import { syncWidgetFromCloud, pushWidgetToCloud } from './src/widget-cloud.js';
     import { WATER_MILESTONES, MAX_ENERGY, getWaterStreak } from './src/data.js';
-    import { hydratePixelIcons } from './src/icons.js';
+    import { pxIcon, hydratePixelIcons } from './src/icons.js';
 
     hydratePixelIcons(document);
     const $ = (id) => document.getElementById(id);
@@ -64,12 +64,12 @@
       const today = getTodayKey();
       const pct = Math.min(100, Math.round((state.waterTodayMl / Math.max(1, state.waterGoalMl)) * 100));
       const streak = getWaterStreak(state.waterGoalDays, today);
-      $('ww-streak').textContent = `🔥 Streak de Água: ${streak} dia${streak === 1 ? '' : 's'} seguido${streak === 1 ? '' : 's'}`;
+      $('ww-streak').innerHTML = `${pxIcon('streak')} Streak de Água: ${streak} dia${streak === 1 ? '' : 's'} seguido${streak === 1 ? '' : 's'}`;
       $('ww-fill').style.height = `${pct}%`;
       $('ww-pct').textContent = `${pct}%`;
       $('ww-ml').textContent = `${state.waterTodayMl} ml`;
-      $('ww-msg').textContent = state.waterTodayMl >= state.waterGoalMl
-        ? `✅ Meta batida! (${state.waterTodayMl}/${state.waterGoalMl} ml)`
+      $('ww-msg').innerHTML = state.waterTodayMl >= state.waterGoalMl
+        ? `${pxIcon('check')} Meta batida! (${state.waterTodayMl}/${state.waterGoalMl} ml)`
         : `Faltam ${state.waterGoalMl - state.waterTodayMl} ml para a meta (${state.waterGoalMl} ml)`;
     }
 

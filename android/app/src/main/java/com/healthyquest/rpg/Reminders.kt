@@ -119,9 +119,9 @@ object Reminders {
                 val body = if (morning && pct < 50) {
                     "Bônus da manhã vale até 12:30! Já faz ${fmtElapsed(since)} sem água. Faltam ${goal / 2 - ml} ml para os 50% ($ml/$goal ml)."
                 } else {
-                    "Já faz ${fmtElapsed(since)} sem água, $name! Você está em $pct% ($ml/$goal ml). Beba +400 ml agora e mantenha o streak 💧"
+                    "Já faz ${fmtElapsed(since)} sem água, $name! Você está em $pct% ($ml/$goal ml). Beba +400 ml agora e mantenha o streak!"
                 }
-                notify(ctx, ID_WATER, "🚨 ALERTA DE SEDE!", body, "health")
+                notify(ctx, ID_WATER, "ALERTA DE SEDE!", body, "health")
                 sp.edit().putLong("last_water_notif", now).apply()
             }
         }
@@ -132,11 +132,11 @@ object Reminders {
         val nowMin = hour * 60 + cal.get(Calendar.MINUTE)
         if (!trained && nowMin >= wMin && now - sp.getLong("last_workout_notif", 0L) >= 3 * 3_600_000L) {
             val body = if (royal != null) {
-                "Faltam ${royal.daysLeft} dias para o Dragão do Sedentarismo e hoje você ainda não treinou. 20 min já recarregam sua Energia ⚡"
+                "Faltam ${royal.daysLeft} dias para o Dragão do Sedentarismo e hoje você ainda não treinou. 20 min já recarregam sua Energia!"
             } else {
-                "Hoje ainda não teve treino, $name. 15–30 min já evoluem seus atributos e protegem seu streak 🔥"
+                "Hoje ainda não teve treino, $name. 15-30 min já evoluem seus atributos e protegem seu streak!"
             }
-            notify(ctx, ID_WORKOUT, "⚔️ HORA DA BATALHA!", body, "workouts")
+            notify(ctx, ID_WORKOUT, "HORA DA BATALHA!", body, "workouts")
             sp.edit().putLong("last_workout_notif", now).apply()
         }
     }
@@ -171,6 +171,6 @@ object Reminders {
     }
 
     fun showTest(ctx: Context) {
-        notify(ctx, ID_TEST, "🔔 Teste do Healthy Quest!", "Se você está lendo isto, os avisos nativos estão funcionando ✅", "health")
+        notify(ctx, ID_TEST, "Teste do Healthy Quest!", "Se você está lendo isto, os avisos nativos estão funcionando!", "health")
     }
 }

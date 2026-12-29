@@ -19,7 +19,7 @@
 <body>
   <div class="pixel-card widget-box">
     <div class="card-header">
-      <span class="pixel-subheading">📜 MISSÕES DIÁRIAS</span>
+      <span class="pixel-subheading"><span data-px-icon="scroll"></span> MISSÕES DIÁRIAS</span>
     </div>
 
     <div class="widget-hero-row">
@@ -29,8 +29,8 @@
       </div>
       <div style="flex:1; min-width:0;">
         <div class="pixel-heading" id="wm-name" style="font-size:11px;">Herói</div>
-        <div class="history-sub" id="wm-meta">Nv 1 • ⚡ 2/4 • 🔥 0s</div>
-        <div id="wm-royal" class="history-sub" style="color:#fef08a; margin-top:4px;">👑 Royal: Configure sua meta</div>
+        <div class="history-sub" id="wm-meta">Nv 1 • 2/4</div>
+        <div id="wm-royal" class="history-sub" style="color:#fef08a; margin-top:4px;"><span data-px-icon="royal"></span> Royal: Configure sua meta</div>
       </div>
     </div>
 
@@ -50,7 +50,7 @@
     import { syncWidgetFromCloud } from './src/widget-cloud.js';
     import { getHeroTier, MAX_ENERGY, SHOP_ITEMS, HERO_TERRAINS, HERO_FRAMES, calcPersonaPlan, getHeroMoodState } from './src/data.js';
     import { drawHeroSprite, drawTerrainScene } from './src/sprites.js';
-    import { hydratePixelIcons } from './src/icons.js';
+    import { pxIcon, hydratePixelIcons } from './src/icons.js';
 
     hydratePixelIcons(document);
     const $ = (id) => document.getElementById(id);
@@ -86,23 +86,23 @@
       drawHero(state);
 
       $('wm-name').textContent = `${state.name} (${tier.rank})`;
-      $('wm-meta').textContent = `Nv ${state.level} • ⚡ ${state.energy}/${MAX_ENERGY} • ${mood.shortLabel}`;
+      $('wm-meta').innerHTML = `Nv ${state.level} • ${pxIcon('energy')} ${state.energy}/${MAX_ENERGY} • ${pxIcon(mood.iconKey || 'moodNormal')} ${mood.shortLabel}`;
 
       const plan = calcPersonaPlan(state.persona);
-      $('wm-royal').textContent = plan ? `👑 Dragão do Sedentarismo em ${plan.daysLeft} dias (${plan.progressPct}%)` : '👑 Modo Royal inativo';
+      $('wm-royal').innerHTML = plan ? `${pxIcon('royal')} Dragão do Sedentarismo em ${plan.daysLeft} dias (${plan.progressPct}%)` : `${pxIcon('royal')} Modo Royal inativo`;
 
       const quests = [
-        { key: 'workout', title: 'Fazer 1 sessão de treino hoje', reward: '⭐ +20 XP' },
-        { key: 'water', title: `Bater meta de água (${state.waterGoalMl} ml)`, reward: '⭐ +25 XP' },
-        { key: 'recipe', title: 'Fazer 1 receita fit', reward: '⭐ +15 XP' },
-        { key: 'battle', title: 'Vencer 1 fase do Mapa', reward: '⭐ +15 XP' }
+        { key: 'workout', title: 'Fazer 1 sessão de treino hoje', reward: '+20 XP' },
+        { key: 'water', title: `Bater meta de água (${state.waterGoalMl} ml)`, reward: '+25 XP' },
+        { key: 'recipe', title: 'Fazer 1 receita fit', reward: '+15 XP' },
+        { key: 'battle', title: 'Vencer 1 fase do Mapa', reward: '+15 XP' }
       ];
       $('wm-quests').innerHTML = quests.map((q) => {
         const done = state.dailyQuests[q.key];
         return `
           <div class="quest-item ${done ? 'done' : ''}">
-            <div class="quest-left"><span class="quest-check">${done ? '✓' : ''}</span><span>${q.title}</span></div>
-            <span class="quest-reward">${done ? 'FEITO!' : q.reward}</span>
+            <div class="quest-left"><span class="quest-check">${done ? pxIcon('check') : ''}</span><span>${q.title}</span></div>
+            <span class="quest-reward">${done ? 'FEITO!' : `${pxIcon('xp')} ${q.reward}`}</span>
           </div>
         `;
       }).join('');

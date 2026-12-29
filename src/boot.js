@@ -4,6 +4,7 @@ import { loadState, getTodayKey } from './storage.js';
 import { calcPersonaPlan, HERO_TERRAINS, HERO_FRAMES, ACHIEVEMENTS, getHeroTier, SHOP_ITEMS } from './data.js';
 import { drawHeroSprite, drawTerrainScene, drawMobSprite } from './sprites.js';
 import { playCountdownSlam, playMobSound } from './audio.js';
+import { pxIcon } from './icons.js';
 
 const KEY = 'fitquest_32bit_save_v2';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,14 +33,14 @@ function askCode(local) {
     const ov = document.createElement('div');
     ov.className = 'modal-overlay hq-gate';
     ov.innerHTML = `<div class="pixel-card modal-box onboarding-box hq-gate-box">
-      <div class="modal-sparkle">☁️ SALVAMENTO NA NUVEM</div>
-      <div style="font-size:40px;margin:2px 0;">🔑</div>
+      <div class="modal-sparkle">${pxIcon('cloud')} SALVAMENTO NA NUVEM</div>
+      <div class="ob-icon-big" style="margin:6px 0;">${pxIcon('key')}</div>
       <h2 class="pixel-heading" style="margin-bottom:8px;">Escolha seu código pessoal</h2>
       <p class="helper-text" style="color:#f4f1ff;font-size:19px;">Salva seu progresso automaticamente na nuvem. Anote seu código!</p>
       <input id="hq-code" class="pixel-input" maxlength="32" placeholder="ex: gabriel-2026" autocomplete="off" autocapitalize="off" />
       <div id="hq-msg" class="history-sub" style="min-height:22px;color:#fde047;margin-bottom:8px;"></div>
       <div id="hq-choice" class="hidden"></div>
-      <button id="hq-go" type="button" class="pixel-btn btn-primary full-width">🚀 ENTRAR NO JOGO</button>
+      <button id="hq-go" type="button" class="pixel-btn btn-primary full-width">${pxIcon('sword')} ENTRAR NO JOGO</button>
       <button id="hq-skip" type="button" class="mini-btn" style="margin-top:10px;width:100%;">Continuar sem nuvem agora (não recomendado)</button>
     </div>`;
     document.body.appendChild(ov);
@@ -69,8 +70,8 @@ function askCode(local) {
           box.classList.remove('hidden');
           box.innerHTML = `<div class="history-sub" style="margin-bottom:6px;">Achamos um save nesse código. Qual manter?</div>
             <div class="battle-controls">
-              <button type="button" class="pixel-btn btn-water" data-pick="cloud">☁️ NUVEM<br>Nv ${res.state.level || 1}</button>
-              <button type="button" class="pixel-btn btn-warning" data-pick="local">📱 ESTE APARELHO<br>Nv ${local.level || 1}</button>
+              <button type="button" class="pixel-btn btn-water" data-pick="cloud">${pxIcon('cloud')} NUVEM<br>Nv ${res.state.level || 1}</button>
+              <button type="button" class="pixel-btn btn-warning" data-pick="local">${pxIcon('phone')} ESTE APARELHO<br>Nv ${local.level || 1}</button>
             </div>`;
           box.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => finish(b.dataset.pick === 'cloud' ? res.state : local, code)));
           msg('');
@@ -103,8 +104,8 @@ function setPill() {
   const t = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   const a = document.getElementById('cloud-sync-status');
   const b = document.getElementById('royal-cloud-pill');
-  if (a) a.textContent = `Nuvem ${t} ✅`;
-  if (b) b.textContent = `☁️ ${t} ✅`;
+  if (a) a.textContent = `Nuvem ${t} OK`;
+  if (b) b.textContent = `Nuvem ${t} OK`;
 }
 
 async function pushCloud(useBeacon = false) {
@@ -174,10 +175,10 @@ function openPreview() {
   const ov = document.createElement('div');
   ov.className = 'modal-overlay';
   ov.innerHTML = `<div class="pixel-card modal-box hq-prev-box">
-    <div class="card-header"><span class="pixel-subheading">👁️ PRÉVIA DE COSMÉTICOS</span><button type="button" class="mini-btn" id="hq-prev-x">✖</button></div>
+    <div class="card-header"><span class="pixel-subheading">${pxIcon('eye')} PRÉVIA DE COSMÉTICOS</span><button type="button" class="mini-btn" id="hq-prev-x">${pxIcon('cross')}</button></div>
     <p class="helper-text">Prévia de todos os cenários e molduras (inclusive bloqueados).</p>
-    <div class="pixel-label" style="margin:6px 0;">🌄 TERRENOS</div><div class="hq-prev-grid" id="hq-pt"></div>
-    <div class="pixel-label" style="margin:12px 0 6px;">🖼️ MOLDURAS</div><div class="hq-prev-grid" id="hq-pf"></div>
+    <div class="pixel-label" style="margin:6px 0;">${pxIcon('terrain')} TERRENOS</div><div class="hq-prev-grid" id="hq-pt"></div>
+    <div class="pixel-label" style="margin:12px 0 6px;">${pxIcon('frame')} MOLDURAS</div><div class="hq-prev-grid" id="hq-pf"></div>
   </div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
@@ -200,13 +201,13 @@ function openPreview() {
     stage.append(bg, hero);
     if (kind === 'frame') {
       const em = document.createElement('span');
-      em.className = 'hq-prev-emblem'; em.textContent = item.emblem || '🛡️';
+      em.className = 'hq-prev-emblem'; em.innerHTML = pxIcon(item.emblem || 'hero');
       stage.appendChild(em);
     }
     const info = document.createElement('div');
     const cur = ach ? Math.min(ach.target, ach.getVal(s)) : 0;
-    info.innerHTML = `<strong>${unlocked ? '✅' : '🔒'} ${item.label}</strong>
-      <div class="history-sub" style="font-size:14px;">${unlocked ? 'Desbloqueado! Use em 🎨 Visual' : `${ach.icon} ${ach.title} (${cur}/${ach.target})`}</div>`;
+    info.innerHTML = `<strong>${pxIcon(unlocked ? 'check' : 'lock')} ${item.label}</strong>
+      <div class="history-sub" style="font-size:14px;">${unlocked ? `Desbloqueado! Use em ${pxIcon('palette')} Visual` : `${pxIcon(ach.icon)} ${ach.title} (${cur}/${ach.target})`}</div>`;
     card.append(stage, info);
     return card;
   };
@@ -223,7 +224,7 @@ function setupPreviewButton() {
   btn.id = 'hq-open-preview';
   btn.className = 'pixel-btn btn-water full-width';
   btn.style.marginBottom = '10px';
-  btn.textContent = '👁️ PRÉVIA DE TODOS OS TERRENOS E MOLDURAS';
+  btn.innerHTML = `${pxIcon('eye')} PRÉVIA DE TODOS OS TERRENOS E MOLDURAS`;
   btn.addEventListener('click', openPreview);
   box.prepend(btn);
 }
@@ -262,9 +263,9 @@ async function showCountdown(prev, plan) {
     await sleep(gap);
   }
   const n = plan.daysLeft;
-  if (n === 0) { num.textContent = '0'; msg.textContent = '💀 É HOJE! O Dragão do Sedentarismo chegou. Prepare-se para a batalha final!'; }
-  else if (n <= 3) msg.textContent = `🔥 Restam só ${n} dia(s)! Ele já ruge na sua porta. Treine e beba água hoje!`;
-  else if (n <= 7) msg.textContent = '⚠️ Última semana! Cada treino e cada gole d\'água enfraquecem a barreira dele.';
+  if (n === 0) { num.textContent = '0'; msg.textContent = 'É HOJE! O Dragão do Sedentarismo chegou. Prepare-se para a batalha final!'; }
+  else if (n <= 3) msg.textContent = `Restam só ${n} dia(s)! Ele já ruge na sua porta. Treine e beba água hoje!`;
+  else if (n <= 7) msg.textContent = 'Última semana! Cada treino e cada gole d\'água enfraquecem a barreira dele.';
   else msg.textContent = `Barreira do dragão: ${plan.bossBarrierPct}% • Sua meta: ${plan.progressPct}%.`;
   msg.classList.add('show');
   await sleep(1300);
@@ -321,10 +322,10 @@ function setupInstallBanner() {
   bar.id = 'hq-install-banner';
   bar.className = 'hq-install-banner';
   if (isAndroid) {
-    bar.innerHTML = `<div class="hq-ib-text"><strong>📱 App Android (.APK)</strong><span>Widgets vivos na tela inicial + notificações nativas!</span></div>
-      <div class="hq-ib-actions"><a href="${APK_DOWNLOAD_URL}" class="pixel-btn btn-primary" style="text-decoration:none;">⬇ BAIXAR APK</a><button type="button" class="mini-btn" id="hq-ib-close">✖</button></div>`;
+    bar.innerHTML = `<div class="hq-ib-text"><strong>${pxIcon('phone')} App Android (.APK)</strong><span>Widgets vivos na tela inicial + notificações nativas!</span></div>
+      <div class="hq-ib-actions"><a href="${APK_DOWNLOAD_URL}" class="pixel-btn btn-primary" style="text-decoration:none;">BAIXAR APK</a><button type="button" class="mini-btn" id="hq-ib-close">${pxIcon('cross')}</button></div>`;
   } else {
-    bar.innerHTML = `<div class="hq-ib-text"><strong>📲 Instale no iPhone</strong><span>Toque em <strong>Compartilhar ⬆️</strong> → <strong>Adicionar à Tela de Início</strong>!</span></div>
+    bar.innerHTML = `<div class="hq-ib-text"><strong>${pxIcon('phone')} Instale no iPhone</strong><span>Toque em <strong>Compartilhar</strong> → <strong>Adicionar à Tela de Início</strong>!</span></div>
       <div class="hq-ib-actions"><button type="button" class="mini-btn" id="hq-ib-close">OK</button></div>`;
   }
   const clockBar = document.getElementById('morning-clock-bar');
@@ -354,12 +355,12 @@ function ensureApkPanel() {
   panel = document.createElement('div');
   panel.id = 'apk-panel';
   panel.className = 'pixel-card hidden';
-  panel.innerHTML = `<div class="card-header"><h2 class="pixel-subheading">🤖 APP ANDROID</h2><span id="apk-version" class="muted-tag">v?</span></div>
+  panel.innerHTML = `<div class="card-header"><h2 class="pixel-subheading">${pxIcon('phone')} APP ANDROID</h2><span id="apk-version" class="muted-tag">v?</span></div>
     <div class="battle-controls">
-      <button type="button" id="btn-apk-update" class="pixel-btn btn-primary full-span">🔄 ATUALIZAR APP</button>
-      <button type="button" id="btn-apk-notif-test" class="pixel-btn btn-warning">🔔 TESTAR AVISO</button>
-      <button type="button" id="btn-apk-notif-settings" class="pixel-btn btn-secondary">⚙️ PERMISSÕES</button>
-      <button type="button" id="btn-apk-battery" class="pixel-btn btn-water full-span">🔋 LIBERAR BATERIA (AVISOS EM 2º PLANO)</button>
+      <button type="button" id="btn-apk-update" class="pixel-btn btn-primary full-span">${pxIcon('refresh')} ATUALIZAR APP</button>
+      <button type="button" id="btn-apk-notif-test" class="pixel-btn btn-warning">${pxIcon('bell')} TESTAR AVISO</button>
+      <button type="button" id="btn-apk-notif-settings" class="pixel-btn btn-secondary">${pxIcon('config')} PERMISSÕES</button>
+      <button type="button" id="btn-apk-battery" class="pixel-btn btn-water full-span">${pxIcon('battery')} LIBERAR BATERIA (AVISOS EM 2º PLANO)</button>
     </div>
     <div id="apk-status" class="history-sub" style="margin-top:8px;min-height:22px;"></div>`;
   cfg.insertBefore(panel, cfg.children[2] || null);
@@ -406,7 +407,7 @@ function setupApkPanel() {
   const en = document.getElementById('btn-enable-notifs');
   if (en) {
     en.addEventListener('click', (e) => { e.stopImmediatePropagation(); pushPrefs(); br.testNotification(); }, true);
-    en.textContent = '🔔 ATIVAR AVISOS NATIVOS (TESTE)';
+    en.innerHTML = `${pxIcon('bell')} ATIVAR AVISOS NATIVOS (TESTE)`;
   }
   const tn = document.getElementById('btn-test-notif');
   if (tn) tn.addEventListener('click', (e) => { e.stopImmediatePropagation(); br.testNotification(); }, true);
@@ -427,14 +428,14 @@ function setupDeepLinkHelper() {
 const HELP_TOPICS = {
   evo: { title: 'Evolução do Herói', body: '12 estágios visuais do Nível 1 ao 60. Conforme você treina e sobe de nível, seu personagem ganha ombreiras, capa, coroa, asas e halo.' },
   shop: { title: 'Loja & Forja ∞', body: '28 equipamentos (armaduras, armas e amuletos) liberados por nível para manter o equilíbrio. Na Forja ∞ você pode evoluir cada slot sem limite.' },
-  workout: { title: 'Treino Híbrido & Atributos', body: 'Atributos: ⚔️ FOR = Força, 🛡️ RES = Resistência, 💚 VIT = Vitalidade, 💨 AGI = Agilidade. Registre 1 sessão por dia. Para somar 2 ou mais treinos (ex: Musculação + HIIT), escolha cada um e toque em + ADICIONAR no Treino Híbrido antes de concluir.' },
-  map: { title: 'Arquipélago Royal', body: '7 ilhas temáticas com 20 fases cada (140 no total). Limite de 2 fases por dia para acompanhar seu hábito real. Treinar e beber água recarregam Energia ⚡.' },
+  workout: { title: 'Treino Híbrido & Atributos', body: 'Atributos: FOR = Força, RES = Resistência, VIT = Vitalidade, AGI = Agilidade. Registre 1 sessão por dia. Para somar 2 ou mais treinos (ex: Musculação + HIIT), escolha cada um e toque em + ADICIONAR no Treino Híbrido antes de concluir.' },
+  map: { title: 'Arquipélago Royal', body: '7 ilhas temáticas com 20 fases cada (140 no total). Limite de 2 fases por dia para acompanhar seu hábito real. Treinar e beber água recarregam Energia.' },
   ach: { title: 'Conquistas & Cosméticos', body: '20 conquistas ligadas à rotina de 66 dias, água, receitas, combos e chefes. Cada uma desbloqueia cenários e molduras novas para o Herói.' },
-  water: { title: 'Checklist de Água', body: 'Recompensas ao bater 25%, 50% (+1 poção), 75% (+1 ⚡) e 100% (+1 poção +1 ⚡) da sua meta diária. Beber 50% antes das 12:30 dá bônus matinal.' },
+  water: { title: 'Checklist de Água', body: 'Recompensas ao bater 25%, 50% (+1 poção), 75% (+1 Energia) e 100% (+1 poção +1 Energia) da sua meta diária. Beber 50% antes das 12:30 dá bônus matinal.' },
   royal: { title: 'Modo Royal', body: 'Meta real de peso com prazo final contra o Dragão do Sedentarismo. Treinos e água fortalecem seu Herói, mas perder peso nas pesagens semanais (1x/semana) é o que quebra a Barreira do Dragão.' },
   cloud: { title: 'Salvamento na Nuvem', body: 'Seu código pessoal salva o progresso automaticamente na nuvem. Anote-o para restaurar tudo em outro aparelho.' },
-  notifs: { title: 'Notificações', body: 'No APK os avisos são nativos (Config → App Android). No navegador, você também pode baixar os alarmes .ics para o Google Agenda.' },
-  widgets: { title: 'APK & Widgets', body: 'No Android, baixe o APK para usar os 4 widgets vivos na tela inicial (Missões, Treino, Água e Royal). No iPhone, use Compartilhar → Tela de Início.' }
+  notifs: { title: 'Notificações', body: 'No APK os avisos são nativos (Config -> App Android). No navegador, você também pode baixar os alarmes .ics para o Google Agenda.' },
+  widgets: { title: 'APK & Widgets', body: 'No Android, baixe o APK para usar os 4 widgets vivos na tela inicial (Missões, Treino, Água e Royal). No iPhone, use Compartilhar -> Tela de Início.' }
 };
 
 function setupHelpButtons() {
@@ -450,7 +451,7 @@ function setupHelpButtons() {
     ov.id = 'hq-help-overlay';
     ov.className = 'modal-overlay';
     ov.innerHTML = `<div class="pixel-card modal-box hq-help-box">
-      <div class="card-header"><span class="pixel-subheading">? ${topic.title}</span><button type="button" class="mini-btn" id="hq-help-x">✖</button></div>
+      <div class="card-header"><span class="pixel-subheading">? ${topic.title}</span><button type="button" class="mini-btn" id="hq-help-x">${pxIcon('cross')}</button></div>
       <p class="hq-help-body">${topic.body}</p>
       <button type="button" class="pixel-btn btn-primary full-width" id="hq-help-ok">ENTENDI</button>
     </div>`;

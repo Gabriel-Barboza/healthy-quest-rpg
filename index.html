@@ -27,13 +27,13 @@
         <span id="hud-streak" class="hud-chip" title="Sequência de semanas"><span data-px-icon="streak"></span><span id="hud-streak-val">0s</span></span>
         <span id="hud-gold" class="hud-chip gold" title="Ouro"><span data-px-icon="gold"></span><span id="hud-gold-val">0</span></span>
         <button type="button" id="btn-quick-mute" class="mini-btn" title="Ligar/Desligar Som" style="padding:2px 6px;" data-px-icon="soundOn"></button>
-        <button id="btn-install-pwa" class="hud-install hidden" title="Instalar app no celular">⬇ APP</button>
+        <button id="btn-install-pwa" class="hud-install hidden" title="Instalar app no celular">APP</button>
       </div>
     </header>
 
     <!-- Live Morning Bonus Bar (só aparece antes das 12:30) -->
     <div id="morning-clock-bar" class="morning-clock-bar hidden">
-      <span id="live-clock-status">🌅 Bônus Matinal</span>
+      <span id="live-clock-status"><span data-px-icon="sun"></span> Bônus Matinal</span>
     </div>
 
     <!-- Main Scrollable Content -->
@@ -57,7 +57,7 @@
               <div class="hero-name-row">
                 <h1 id="hero-name" class="pixel-heading">Herói</h1>
                 <span id="hud-rank-badge" class="rank-pill">RANK E</span>
-                <button id="btn-edit-name" class="mini-btn" title="Mudar nome">✏️</button>
+                <button id="btn-edit-name" class="mini-btn" title="Mudar nome" data-px-icon="edit"></button>
               </div>
               <div id="hero-class" class="hero-class-label">Novato da Academia</div>
             </div>
@@ -69,18 +69,18 @@
 
           <div id="hero-arena-preview" class="hero-arena-preview frame-padrao">
             <canvas id="hero-bg-canvas" width="320" height="200" class="hero-bg-canvas pixel-sprite"></canvas>
-            <span id="hero-mood-tag" class="hero-mood-tag" aria-live="polite">🛡️ Pronto</span>
-            <span id="hero-frame-emblem" class="hero-frame-emblem" aria-hidden="true">🛡️</span>
+            <span id="hero-mood-tag" class="hero-mood-tag" aria-live="polite"><span data-px-icon="moodNormal"></span> Pronto</span>
+            <span id="hero-frame-emblem" class="hero-frame-emblem" aria-hidden="true"><span data-px-icon="hero"></span></span>
             <canvas id="hero-canvas" width="128" height="128" class="hd-sprite pixel-sprite hero-idle hero-fg-sprite" style="cursor:pointer;" title="Toque para pular!"></canvas>
             <div class="hero-buffs hero-fg-ui" id="hero-buffs"></div>
           </div>
 
           <!-- Quick Sub-tabs right below Hero (4 tabs including Evolução!) -->
           <div class="hero-subtabs hero-subtabs-4" style="margin-top: 0; margin-bottom: 12px;">
-            <button type="button" class="subtab-btn active" data-heropanel="quests">📜 Missões</button>
-            <button type="button" class="subtab-btn" data-heropanel="customize">🎨 Visual</button>
-            <button type="button" class="subtab-btn" data-heropanel="shop">🛡️ Armaduras</button>
-            <button type="button" class="subtab-btn" data-heropanel="evolution">🧬 Evolução</button>
+            <button type="button" class="subtab-btn active" data-heropanel="quests"><span data-px-icon="scroll"></span> Missões</button>
+            <button type="button" class="subtab-btn" data-heropanel="customize"><span data-px-icon="palette"></span> Visual</button>
+            <button type="button" class="subtab-btn" data-heropanel="shop"><span data-px-icon="hero"></span> Armaduras</button>
+            <button type="button" class="subtab-btn" data-heropanel="evolution"><span data-px-icon="evo"></span> Evolução</button>
           </div>
 
           <!-- Subpanel: Hero Customization (including Achievement Cosmetics!) -->
@@ -103,11 +103,11 @@
                 <div id="custom-outfits" class="swatch-row"></div>
               </div>
               <div class="custom-group">
-                <span class="pixel-label">🌄 Terreno (Desbloqueie nas Conquistas):</span>
+                <span class="pixel-label"><span data-px-icon="terrain"></span> Terreno (Desbloqueie nas Conquistas):</span>
                 <div id="custom-terrains" class="swatch-row"></div>
               </div>
               <div class="custom-group" style="margin-bottom: 0;">
-                <span class="pixel-label">🖼️ Moldura (Desbloqueie nas Conquistas):</span>
+                <span class="pixel-label"><span data-px-icon="frame"></span> Moldura (Desbloqueie nas Conquistas):</span>
                 <div id="custom-frames" class="swatch-row"></div>
               </div>
             </div>
@@ -117,7 +117,7 @@
           <div id="heropanel-evolution" class="hero-subpanel hidden" style="margin-bottom: 12px;">
             <div class="custom-box">
               <div class="card-header" style="margin-bottom: 6px;">
-                <span class="title-with-help"><span class="pixel-subheading">🧬 EVOLUÇÃO</span><button type="button" class="help-dot" data-help="evo" aria-label="Ajuda sobre Evolução">?</button></span>
+                <span class="title-with-help"><span class="pixel-subheading"><span data-px-icon="evo"></span> EVOLUÇÃO</span><button type="button" class="help-dot" data-help="evo" aria-label="Ajuda sobre Evolução">?</button></span>
                 <span id="evo-tier-tag" class="muted-tag">Estágio 1/12</span>
               </div>
               <div id="evolution-compare" class="evo-compare-grid"></div>
@@ -129,15 +129,15 @@
           <!-- Subpanel: Balanced Armor, Weapon, Amulet & Infinite Forge Shop -->
           <div id="heropanel-shop" class="hero-subpanel hidden" style="margin-bottom: 12px;">
             <div class="card-header" style="margin-bottom: 6px;">
-              <span class="title-with-help"><span class="pixel-subheading">🛡️ LOJA & FORJA ∞</span><button type="button" class="help-dot" data-help="shop" aria-label="Ajuda sobre Loja e Forja">?</button></span>
-              <span id="shop-gold-tag" class="muted-tag">🪙 0</span>
+              <span class="title-with-help"><span class="pixel-subheading"><span data-px-icon="hero"></span> LOJA & FORJA ∞</span><button type="button" class="help-dot" data-help="shop" aria-label="Ajuda sobre Loja e Forja">?</button></span>
+              <span id="shop-gold-tag" class="muted-tag"><span data-px-icon="gold"></span> 0</span>
             </div>
             <div id="shop-filters" class="filter-chips" style="margin-bottom: 8px;">
               <button type="button" class="chip active" data-shopcat="all">Todos</button>
-              <button type="button" class="chip" data-shopcat="armor">🛡️ Armaduras</button>
-              <button type="button" class="chip" data-shopcat="weapon">⚔️ Armas</button>
-              <button type="button" class="chip" data-shopcat="amulet">🔮 Amuletos</button>
-              <button type="button" class="chip" data-shopcat="forge">🔥 Forja ∞</button>
+              <button type="button" class="chip" data-shopcat="armor"><span data-px-icon="hero"></span> Armaduras</button>
+              <button type="button" class="chip" data-shopcat="weapon"><span data-px-icon="sword"></span> Armas</button>
+              <button type="button" class="chip" data-shopcat="amulet"><span data-px-icon="amulet"></span> Amuletos</button>
+              <button type="button" class="chip" data-shopcat="forge"><span data-px-icon="forge"></span> Forja ∞</button>
             </div>
             <div id="shop-items-list" class="shop-list"></div>
           </div>
@@ -146,7 +146,7 @@
           <div class="bars-stack">
             <div class="bar-row">
               <div class="bar-meta">
-                <span>❤️ HP</span>
+                <span><span data-px-icon="hp"></span> HP</span>
                 <span id="hero-hp-text">100 / 100</span>
               </div>
               <div class="pixel-bar hp-bar"><div id="hero-hp-fill" class="pixel-bar-fill" style="width: 100%"></div></div>
@@ -154,7 +154,7 @@
 
             <div class="bar-row">
               <div class="bar-meta">
-                <span>⭐ XP</span>
+                <span><span data-px-icon="xp"></span> XP</span>
                 <span id="hero-xp-text">0 / 100</span>
               </div>
               <div class="pixel-bar xp-bar"><div id="hero-xp-fill" class="pixel-bar-fill" style="width: 0%"></div></div>
@@ -162,7 +162,7 @@
 
             <div class="bar-row">
               <div class="bar-meta">
-                <span>⚡ ENERGIA DE MASMORRA</span>
+                <span><span data-px-icon="energy"></span> ENERGIA DE MASMORRA</span>
                 <span id="hero-energy-text">3 / 12</span>
               </div>
               <div class="pixel-bar energy-bar"><div id="hero-energy-fill" class="pixel-bar-fill" style="width: 25%"></div></div>
@@ -170,7 +170,7 @@
 
             <div class="bar-row">
               <div class="bar-meta">
-                <span>💧 ÁGUA HOJE</span>
+                <span><span data-px-icon="health"></span> ÁGUA HOJE</span>
                 <span id="hero-water-text">0 / 2000 ml</span>
               </div>
               <div class="pixel-bar water-bar"><div id="hero-water-fill" class="pixel-bar-fill" style="width: 0%"></div></div>
@@ -190,7 +190,7 @@
         <div id="heropanel-quests" class="hero-subpanel">
           <div class="pixel-card">
             <div class="card-header">
-              <h2 class="pixel-subheading">📜 MISSÕES DIÁRIAS</h2>
+              <h2 class="pixel-subheading"><span data-px-icon="scroll"></span> MISSÕES DIÁRIAS</h2>
               <span id="weekly-progress-pill" class="muted-tag">Semana: 0/4</span>
             </div>
             <div id="daily-quests-list" class="quest-list"></div>
@@ -202,14 +202,14 @@
       <section id="tab-workouts" class="tab-panel" aria-label="Treinos e Calendário">
         <div class="pixel-card">
           <div class="card-header">
-            <span class="title-with-help"><h2 class="pixel-subheading">🏋️ TREINO</h2><button type="button" class="help-dot" data-help="workout" aria-label="Ajuda sobre Treino Híbrido">?</button></span>
-            <span class="muted-tag">⭐ XP • ⚡ Energia</span>
+            <span class="title-with-help"><h2 class="pixel-subheading"><span data-px-icon="workouts"></span> TREINO</h2><button type="button" class="help-dot" data-help="workout" aria-label="Ajuda sobre Treino Híbrido">?</button></span>
+            <span class="muted-tag"><span data-px-icon="xp"></span> XP • <span data-px-icon="energy"></span> Energia</span>
           </div>
           <div id="workout-types-grid" class="workout-grid"></div>
 
           <div class="duration-section">
             <div class="duration-header">
-              <label for="duration-slider" class="pixel-label">⏱️ DURAÇÃO</label>
+              <label for="duration-slider" class="pixel-label"><span data-px-icon="clock"></span> DURAÇÃO</label>
               <span id="duration-display" class="duration-badge">30 min</span>
             </div>
             <div class="duration-presets" id="duration-presets">
@@ -222,8 +222,8 @@
             <input type="range" id="duration-slider" min="5" max="120" step="5" value="30" class="pixel-slider" />
             <div class="duration-scale">
               <span>5 min</span>
-              <span>15 min (+1⚡)</span>
-              <span>60 min (+4⚡ bônus)</span>
+              <span>15 min (+1 En)</span>
+              <span>60 min (+2 En)</span>
               <span>120m</span>
             </div>
           </div>
@@ -231,7 +231,7 @@
           <!-- Treino Híbrido (2+ treinos na mesma sessão) -->
           <div class="combo-compact-bar">
             <div class="combo-compact-top">
-              <span class="pixel-label" style="color:#facc15;">⚔️ TREINO HÍBRIDO <span id="combo-count-pill" class="muted-tag hidden">0x</span></span>
+              <span class="pixel-label" style="color:#facc15;"><span data-px-icon="sword"></span> TREINO HÍBRIDO <span id="combo-count-pill" class="muted-tag hidden">0x</span></span>
               <button type="button" id="btn-add-to-session" class="pixel-btn btn-warning" style="padding:6px 10px;">+ ADICIONAR</button>
             </div>
             <div id="session-combo-list" class="session-combo-list hidden"></div>
@@ -242,18 +242,18 @@
           <div id="workout-preview" class="xp-preview-box"></div>
 
           <button id="btn-complete-workout" class="pixel-btn btn-primary full-width">
-            ⚔️ CONCLUIR TREINO
+            <span data-px-icon="sword"></span> CONCLUIR TREINO
           </button>
         </div>
 
         <!-- Weekly Goal & Calendar Card -->
         <div class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">📅 CALENDÁRIO & META SEMANAL</h2>
+            <h2 class="pixel-subheading"><span data-px-icon="calendar"></span> CALENDÁRIO & META SEMANAL</h2>
             <div style="display:flex; align-items:center; gap:4px;">
-              <button type="button" id="btn-cal-prev" class="mini-btn" title="Mês anterior">◀</button>
+              <button type="button" id="btn-cal-prev" class="mini-btn" title="Mês anterior">&lt;</button>
               <span id="calendar-month-label" class="muted-tag">Mês</span>
-              <button type="button" id="btn-cal-next" class="mini-btn" title="Próximo mês">▶</button>
+              <button type="button" id="btn-cal-next" class="mini-btn" title="Próximo mês">&gt;</button>
             </div>
           </div>
           <div class="goal-adjust-row" style="margin-bottom: 10px;">
@@ -273,17 +273,17 @@
           </div>
           <div id="calendar-grid" class="calendar-grid"></div>
           <div class="calendar-legend">
-            <span>🟩 Treinou</span>
-            <span>🟦 Água</span>
-            <span>🟩🟦 Ambos</span>
-            <span>⭐ Hoje</span>
+            <span><i class="cal-dot is-train"></i> Treinou</span>
+            <span><i class="cal-dot is-water"></i> Água</span>
+            <span><i class="cal-dot is-both"></i> Ambos</span>
+            <span><span data-px-icon="xp"></span> Hoje</span>
           </div>
         </div>
 
         <!-- History -->
         <div class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">📋 HISTÓRICO RECENTE</h2>
+            <h2 class="pixel-subheading"><span data-px-icon="history"></span> HISTÓRICO RECENTE</h2>
             <span id="today-minutes-badge" class="muted-tag">Hoje: 0 min</span>
           </div>
           <div id="workout-history-list" class="history-list"></div>
@@ -295,17 +295,17 @@
         <!-- VIEW 1: ALOLA-STYLE PIXEL ART ARCHIPELAGO MAP -->
         <div id="overworld-view" class="pixel-card">
           <div class="card-header">
-            <span class="title-with-help"><h2 class="pixel-subheading">🗺️ MAPA</h2><button type="button" class="help-dot" data-help="map" aria-label="Ajuda sobre o Mapa">?</button></span>
+            <span class="title-with-help"><h2 class="pixel-subheading"><span data-px-icon="battle"></span> MAPA</h2><button type="button" class="help-dot" data-help="map" aria-label="Ajuda sobre o Mapa">?</button></span>
             <div style="display:flex; gap:6px; align-items:center;">
-              <a href="./bestiario.html" class="muted-tag" style="text-decoration:none; color:#facc15;">📖 Bestiário</a>
-              <span id="battle-daily-pill" class="muted-tag">⚔️ 0/2 hoje</span>
-              <span id="battle-energy-pill" class="muted-tag">⚡ 2/4</span>
+              <a href="./bestiario.html" class="muted-tag" style="text-decoration:none; color:#facc15;"><span data-px-icon="book"></span> Bestiário</a>
+              <span id="battle-daily-pill" class="muted-tag"><span data-px-icon="sword"></span> 0/2 hoje</span>
+              <span id="battle-energy-pill" class="muted-tag"><span data-px-icon="energy"></span> 2/4</span>
             </div>
           </div>
 
           <div id="map-royal-gate" class="xp-preview-box hidden" style="border-color:#f87171; background:#2b141f;">
-            <div style="margin-bottom:8px;">👑 <strong>Inicie o Modo Royal</strong> para liberar as ilhas.</div>
-            <button type="button" id="btn-goto-royal" class="pixel-btn btn-danger full-width">👑 ABRIR ROYAL</button>
+            <div style="margin-bottom:8px;"><span data-px-icon="royal"></span> <strong>Inicie o Modo Royal</strong> para liberar as ilhas.</div>
+            <button type="button" id="btn-goto-royal" class="pixel-btn btn-danger full-width"><span data-px-icon="royal"></span> ABRIR ROYAL</button>
           </div>
 
           <div class="overworld-map" id="overworld-map">
@@ -317,7 +317,7 @@
         <!-- ACHIEVEMENTS SECTION BELOW THE MAP -->
         <div id="map-achievements-card" class="pixel-card">
           <div class="card-header">
-            <span class="title-with-help"><h2 class="pixel-subheading">🏆 CONQUISTAS</h2><button type="button" class="help-dot" data-help="ach" aria-label="Ajuda sobre Conquistas">?</button></span>
+            <span class="title-with-help"><h2 class="pixel-subheading"><span data-px-icon="trophy"></span> CONQUISTAS</h2><button type="button" class="help-dot" data-help="ach" aria-label="Ajuda sobre Conquistas">?</button></span>
             <span id="ach-count-tag" class="muted-tag">0 / 20</span>
           </div>
           <div id="achievements-list" class="ach-list"></div>
@@ -326,8 +326,8 @@
         <!-- VIEW 2: INSIDE DUNGEON (REPLACES MAP WHEN ENTERING!) -->
         <div id="dungeon-battle-view" class="pixel-card battle-arena-card hidden">
           <div class="card-header">
-            <button type="button" id="btn-back-map" class="mini-btn">⬅ MAPA</button>
-            <h2 id="battle-dungeon-title" class="pixel-subheading">🐊 Pântano da Preguiça</h2>
+            <button type="button" id="btn-back-map" class="mini-btn">&lt; MAPA</button>
+            <h2 id="battle-dungeon-title" class="pixel-subheading"><span data-px-icon="terrain"></span> Pântano da Preguiça</h2>
             <span id="battle-stage-label" class="muted-tag">FASE 1/20</span>
           </div>
 
@@ -363,15 +363,15 @@
             </div>
           </div>
 
-          <div id="battle-log" class="battle-log">Clique em ENTRAR NA FASE (1 ⚡) para começar o combate!</div>
+          <div id="battle-log" class="battle-log">Clique em ENTRAR NA FASE (1 Energia) para começar o combate!</div>
 
           <div class="battle-controls">
-            <button id="btn-start-stage" class="pixel-btn btn-primary full-span">⚡ ENTRAR NA FASE (1 ENERGIA)</button>
-            <button id="btn-attack" class="pixel-btn btn-danger" disabled>⚔️ ATACAR</button>
-            <button id="btn-special" class="pixel-btn btn-warning" disabled>💥 ESPECIAL (0/3)</button>
-            <button id="btn-heal" class="pixel-btn btn-water" disabled>🧪 POÇÃO (0)</button>
-            <button id="btn-prev-stage" class="pixel-btn btn-secondary hidden">⬅ MOB ANTERIOR</button>
-            <button id="btn-next-stage" class="pixel-btn btn-secondary hidden">➡️ PRÓXIMO MOB</button>
+            <button id="btn-start-stage" class="pixel-btn btn-primary full-span"><span data-px-icon="energy"></span> ENTRAR NA FASE (1 ENERGIA)</button>
+            <button id="btn-attack" class="pixel-btn btn-danger" disabled><span data-px-icon="sword"></span> ATACAR</button>
+            <button id="btn-special" class="pixel-btn btn-warning" disabled><span data-px-icon="special"></span> ESPECIAL (0/3)</button>
+            <button id="btn-heal" class="pixel-btn btn-water" disabled><span data-px-icon="potion"></span> POÇÃO (0)</button>
+            <button id="btn-prev-stage" class="pixel-btn btn-secondary hidden">&lt; MOB ANTERIOR</button>
+            <button id="btn-next-stage" class="pixel-btn btn-secondary hidden">PRÓXIMO MOB &gt;</button>
           </div>
         </div>
       </section>
@@ -380,7 +380,7 @@
       <section id="tab-health" class="tab-panel" aria-label="Saúde">
         <div class="pixel-card">
           <div class="card-header">
-            <span class="title-with-help"><h2 class="pixel-subheading">💧 ÁGUA</h2><button type="button" class="help-dot" data-help="water" aria-label="Ajuda sobre Água">?</button></span>
+            <span class="title-with-help"><h2 class="pixel-subheading"><span data-px-icon="health"></span> ÁGUA</h2><button type="button" class="help-dot" data-help="water" aria-label="Ajuda sobre Água">?</button></span>
             <span id="water-goal-label" class="muted-tag">Meta: 2000 ml</span>
           </div>
 
@@ -393,8 +393,8 @@
             <div class="pixel-bar water-bar" style="margin: 6px 0;">
               <div id="health-water-fill" class="pixel-bar-fill" style="width: 0%"></div>
             </div>
-            <div id="water-morning-hint" class="history-sub">🌅 Bônus Manhã (50% antes das 12:30): Faltam 1000 ml</div>
-            <div id="water-streak-hint" class="history-sub" style="color:#7dd3fc;">🔥 Sequência de água: 0 dia(s) seguidos</div>
+            <div id="water-morning-hint" class="history-sub"><span data-px-icon="sun"></span> Bônus Manhã (50% antes das 12:30): Faltam 1000 ml</div>
+            <div id="water-streak-hint" class="history-sub" style="color:#7dd3fc;"><span data-px-icon="streak"></span> Sequência de água: 0 dia(s) seguidos</div>
           </div>
 
           <!-- Big Animated Filling Water Glass -->
@@ -448,21 +448,21 @@
         <!-- Brazilian Healthy Recipes + Infinite Generator -->
         <div class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">🍽️ RECEITAS</h2>
-            <span class="muted-tag">⭐ +15 XP • ⚡ +1</span>
+            <h2 class="pixel-subheading"><span data-px-icon="plate"></span> RECEITAS</h2>
+            <span class="muted-tag"><span data-px-icon="xp"></span> +15 XP • <span data-px-icon="energy"></span> +1</span>
           </div>
           <div class="goal-adjust-row" style="margin-bottom: 8px;">
             <label for="recipe-protein-select" class="pixel-label">Tenho em casa:</label>
             <select id="recipe-protein-select" class="pixel-select">
-              <option value="any">🎲 Qualquer proteína</option>
-              <option value="frango">🍗 Frango</option>
-              <option value="ovo">🥚 Ovo</option>
-              <option value="carne">🥩 Carne / Patinho</option>
-              <option value="peixe">🐟 Peixe / Atum</option>
+              <option value="any">Qualquer proteína</option>
+              <option value="frango">Frango</option>
+              <option value="ovo">Ovo</option>
+              <option value="carne">Carne / Patinho</option>
+              <option value="peixe">Peixe / Atum</option>
             </select>
           </div>
           <button id="btn-generate-recipe" class="pixel-btn btn-warning full-width" style="margin-bottom: 10px;">
-            🎲 GERAR RECEITA FIT
+            <span data-px-icon="dice"></span> GERAR RECEITA FIT
           </button>
           <div id="generated-recipe-slot"></div>
 
@@ -482,7 +482,7 @@
         <!-- Persona-style Weight Goal & Super Boss Mode -->
         <div class="pixel-card persona-card">
           <div class="card-header">
-            <span class="title-with-help"><h2 class="pixel-subheading" style="color:#f87171;">👑 MODO ROYAL</h2><button type="button" class="help-dot" data-help="royal" aria-label="Ajuda sobre Modo Royal">?</button></span>
+            <span class="title-with-help"><h2 class="pixel-subheading" style="color:#f87171;"><span data-px-icon="royal"></span> MODO ROYAL</h2><button type="button" class="help-dot" data-help="royal" aria-label="Ajuda sobre Modo Royal">?</button></span>
           </div>
 
           <!-- Setup Form (shown when inactive or editing) -->
@@ -517,7 +517,7 @@
                 </select>
               </div>
             </div>
-            <button type="button" id="btn-start-persona" class="pixel-btn btn-danger full-width">👑 INICIAR MODO ROYAL</button>
+            <button type="button" id="btn-start-persona" class="pixel-btn btn-danger full-width"><span data-px-icon="royal"></span> INICIAR MODO ROYAL</button>
           </div>
 
           <!-- Active Persona Dashboard -->
@@ -542,14 +542,14 @@
               <div class="bars-stack" style="width:100%; margin-top:8px;">
                 <div class="bar-row">
                   <div class="bar-meta">
-                    <span>❤️ HP DO DRAGÃO</span>
+                    <span><span data-px-icon="hp"></span> HP DO DRAGÃO</span>
                     <span id="persona-boss-hp-txt">1500 / 1500</span>
                   </div>
                   <div class="pixel-bar enemy-hp-bar"><div id="persona-boss-hp-fill" class="pixel-bar-fill" style="width:100%"></div></div>
                 </div>
                 <div class="bar-row">
                   <div class="bar-meta">
-                    <span>🛡️ BARREIRA DO DRAGÃO</span>
+                    <span><span data-px-icon="hero"></span> BARREIRA DO DRAGÃO</span>
                     <span id="persona-barrier-txt">100%</span>
                   </div>
                   <div class="pixel-bar barrier-bar"><div id="persona-barrier-fill" class="pixel-bar-fill" style="width:100%"></div></div>
@@ -577,7 +577,7 @@
             <div class="bars-stack" style="margin-bottom:12px;">
               <div class="bar-row">
                 <div class="bar-meta">
-                  <span>⚖️ PROGRESSO</span>
+                  <span><span data-px-icon="scale"></span> PROGRESSO</span>
                   <span id="persona-weight-txt">0% (-0.0 kg)</span>
                 </div>
                 <div class="pixel-bar xp-bar"><div id="persona-weight-fill" class="pixel-bar-fill" style="width:0%"></div></div>
@@ -586,20 +586,20 @@
 
             <!-- 5. Pesagem semanal logo após a barra de progresso -->
             <div class="duration-section" style="margin-bottom:12px;">
-              <div class="pixel-label" style="margin-bottom:4px;">⚖️ PESAGEM SEMANAL (Meta: <span id="persona-week-target">0.8 kg</span>)</div>
-              <div id="persona-weighin-schedule" class="history-sub" style="margin-bottom:6px; color:#fde047;">📅 Dia oficial: Segunda-feira</div>
+              <div class="pixel-label" style="margin-bottom:4px;"><span data-px-icon="scale"></span> PESAGEM SEMANAL (Meta: <span id="persona-week-target">0.8 kg</span>)</div>
+              <div id="persona-weighin-schedule" class="history-sub" style="margin-bottom:6px; color:#fde047;"><span data-px-icon="calendar"></span> Dia oficial: Segunda-feira</div>
               <div class="custom-water-row" style="margin-bottom:0;">
                 <input type="number" id="p-weighin-input" class="pixel-input compact" step="0.1" min="35" max="250" placeholder="kg hoje" />
-                <button type="button" id="btn-log-weighin" class="pixel-btn btn-primary">⚖️ REGISTRAR</button>
+                <button type="button" id="btn-log-weighin" class="pixel-btn btn-primary"><span data-px-icon="scale"></span> REGISTRAR</button>
               </div>
             </div>
 
             <!-- 6. Ações de combate do Dragão logo abaixo da pesagem -->
             <div id="persona-boss-log" class="battle-log hidden" style="margin-bottom:8px;"></div>
             <div class="battle-controls" style="margin-bottom:10px;">
-              <button type="button" id="btn-persona-attack" class="pixel-btn btn-danger full-span">⚔️ ENFRENTAR DRAGÃO</button>
-              <button type="button" id="btn-persona-extend" class="pixel-btn btn-secondary">📅 +14 DIAS</button>
-              <button type="button" id="btn-persona-newseason" class="pixel-btn btn-warning">🔄 NOVA META</button>
+              <button type="button" id="btn-persona-attack" class="pixel-btn btn-danger full-span"><span data-px-icon="sword"></span> ENFRENTAR DRAGÃO</button>
+              <button type="button" id="btn-persona-extend" class="pixel-btn btn-secondary"><span data-px-icon="calendar"></span> +14 DIAS</button>
+              <button type="button" id="btn-persona-newseason" class="pixel-btn btn-warning"><span data-px-icon="refresh"></span> NOVA META</button>
             </div>
 
             <div id="persona-weighins-list" class="history-list" style="margin-top:10px;"></div>
@@ -612,25 +612,25 @@
         <!-- Cloud Save (Vercel Blob) -->
         <div class="pixel-card">
           <div class="card-header">
-            <span class="title-with-help"><h2 class="pixel-subheading">☁️ NUVEM</h2><button type="button" class="help-dot" data-help="cloud" aria-label="Ajuda sobre Salvamento na Nuvem">?</button></span>
+            <span class="title-with-help"><h2 class="pixel-subheading"><span data-px-icon="cloud"></span> NUVEM</h2><button type="button" class="help-dot" data-help="cloud" aria-label="Ajuda sobre Salvamento na Nuvem">?</button></span>
             <span id="cloud-sync-status" class="muted-tag">Local</span>
           </div>
           <input type="text" id="cloud-code-input" class="pixel-input" maxlength="32" placeholder="Código pessoal (ex: gabriel-2026)" />
           <div class="battle-controls">
-            <button type="button" id="btn-cloud-save" class="pixel-btn btn-primary">☁️ SALVAR NUVEM</button>
-            <button type="button" id="btn-cloud-load" class="pixel-btn btn-water">⬇ RESTAURAR NUVEM</button>
+            <button type="button" id="btn-cloud-save" class="pixel-btn btn-primary"><span data-px-icon="cloud"></span> SALVAR NUVEM</button>
+            <button type="button" id="btn-cloud-load" class="pixel-btn btn-water"><span data-px-icon="refresh"></span> RESTAURAR NUVEM</button>
           </div>
         </div>
 
         <!-- Android Notifications & Native Calendar Alarms (.ics) -->
         <div class="pixel-card">
           <div class="card-header">
-            <span class="title-with-help"><h2 class="pixel-subheading">🔔 NOTIFICAÇÕES</h2><button type="button" class="help-dot" data-help="notifs" aria-label="Ajuda sobre Notificações">?</button></span>
+            <span class="title-with-help"><h2 class="pixel-subheading"><span data-px-icon="bell"></span> NOTIFICAÇÕES</h2><button type="button" class="help-dot" data-help="notifs" aria-label="Ajuda sobre Notificações">?</button></span>
             <span id="notif-status-tag" class="muted-tag">Inativo</span>
           </div>
 
           <div class="settings-stack">
-            <button id="btn-enable-notifs" class="pixel-btn btn-primary full-width">🔔 ATIVAR NOTIFICAÇÕES DO APP</button>
+            <button id="btn-enable-notifs" class="pixel-btn btn-primary full-width"><span data-px-icon="bell"></span> ATIVAR NOTIFICAÇÕES DO APP</button>
 
             <div class="setting-row">
               <label for="notif-water-interval">Lembrar água a cada:</label>
@@ -648,34 +648,34 @@
               <input type="time" id="notif-workout-time" class="pixel-input compact" value="18:00" />
             </div>
 
-            <button id="btn-download-ics" class="pixel-btn btn-water full-width">📅 ADICIONAR ALARMES AO CELULAR (.ICS)</button>
-            <button id="btn-test-notif" class="pixel-btn btn-secondary full-width">📣 TESTAR NOTIFICAÇÃO AGORA</button>
+            <button id="btn-download-ics" class="pixel-btn btn-water full-width"><span data-px-icon="calendar"></span> ADICIONAR ALARMES AO CELULAR (.ICS)</button>
+            <button id="btn-test-notif" class="pixel-btn btn-secondary full-width"><span data-px-icon="bell"></span> TESTAR NOTIFICAÇÃO AGORA</button>
           </div>
         </div>
 
         <!-- Audio & Music Controls (32-Bit Chiptune + Combat SFX) -->
         <div class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">🎵 MÚSICA & SONS 32-BIT</h2>
+            <h2 class="pixel-subheading"><span data-px-icon="music"></span> MÚSICA & SONS 32-BIT</h2>
             <span class="muted-tag">Chiptune</span>
           </div>
           <div class="battle-controls">
-            <button type="button" id="btn-toggle-music" class="pixel-btn btn-primary">🎵 MÚSICA: LIGADA</button>
-            <button type="button" id="btn-toggle-sfx" class="pixel-btn btn-water">🔊 SONS: LIGADOS</button>
+            <button type="button" id="btn-toggle-music" class="pixel-btn btn-primary"><span data-px-icon="music"></span> MÚSICA: LIGADA</button>
+            <button type="button" id="btn-toggle-sfx" class="pixel-btn btn-water"><span data-px-icon="soundOn"></span> SONS: LIGADOS</button>
           </div>
         </div>
 
         <!-- Painel nativo (aparece só dentro do APK) -->
         <div id="apk-panel" class="pixel-card hidden">
           <div class="card-header">
-            <h2 class="pixel-subheading">🤖 APP ANDROID</h2>
+            <h2 class="pixel-subheading"><span data-px-icon="phone"></span> APP ANDROID</h2>
             <span id="apk-version" class="muted-tag">v?</span>
           </div>
           <div class="battle-controls">
-            <button type="button" id="btn-apk-update" class="pixel-btn btn-primary full-span">🔄 ATUALIZAR APP</button>
-            <button type="button" id="btn-apk-notif-test" class="pixel-btn btn-warning">🔔 TESTAR AVISO</button>
-            <button type="button" id="btn-apk-notif-settings" class="pixel-btn btn-secondary">⚙️ PERMISSÕES</button>
-            <button type="button" id="btn-apk-battery" class="pixel-btn btn-water full-span">🔋 LIBERAR BATERIA</button>
+            <button type="button" id="btn-apk-update" class="pixel-btn btn-primary full-span"><span data-px-icon="refresh"></span> ATUALIZAR APP</button>
+            <button type="button" id="btn-apk-notif-test" class="pixel-btn btn-warning"><span data-px-icon="bell"></span> TESTAR AVISO</button>
+            <button type="button" id="btn-apk-notif-settings" class="pixel-btn btn-secondary"><span data-px-icon="config"></span> PERMISSÕES</button>
+            <button type="button" id="btn-apk-battery" class="pixel-btn btn-water full-span"><span data-px-icon="battery"></span> LIBERAR BATERIA</button>
           </div>
           <div id="apk-status" class="history-sub" style="margin-top:8px;min-height:22px;"></div>
         </div>
@@ -683,37 +683,37 @@
         <!-- Widgets & Tutorial Hub -->
         <div class="pixel-card">
           <div class="card-header">
-            <span class="title-with-help"><h2 class="pixel-subheading">📱 APK & WIDGETS</h2><button type="button" class="help-dot" data-help="widgets" aria-label="Ajuda sobre APK e Widgets">?</button></span>
+            <span class="title-with-help"><h2 class="pixel-subheading"><span data-px-icon="phone"></span> APK & WIDGETS</h2><button type="button" class="help-dot" data-help="widgets" aria-label="Ajuda sobre APK e Widgets">?</button></span>
             <span class="muted-tag">4 Widgets</span>
           </div>
-          <a href="https://github.com/Gabriel-Barboza/healthy-quest-rpg/releases/latest/download/HealthyQuestRPG.apk" class="pixel-btn btn-primary full-width" style="display:block; text-decoration:none; text-align:center; margin-bottom:8px;">⬇ BAIXAR APK</a>
+          <a href="https://github.com/Gabriel-Barboza/healthy-quest-rpg/releases/latest/download/HealthyQuestRPG.apk" class="pixel-btn btn-primary full-width" style="display:block; text-decoration:none; text-align:center; margin-bottom:8px;"><span data-px-icon="phone"></span> BAIXAR APK</a>
           <div class="battle-controls" style="margin-bottom:8px;">
-            <a href="./widget-missions.html" class="pixel-btn btn-primary" style="text-decoration:none; text-align:center;">📜 MISSÕES</a>
-            <a href="./widget-royal.html" class="pixel-btn btn-danger" style="text-decoration:none; text-align:center;">👑 ROYAL</a>
-            <a href="./widget-workout.html" class="pixel-btn btn-warning" style="text-decoration:none; text-align:center;">🏋️ TREINO</a>
-            <a href="./widget-water.html" class="pixel-btn btn-water" style="text-decoration:none; text-align:center;">💧 ÁGUA</a>
+            <a href="./widget-missions.html" class="pixel-btn btn-primary" style="text-decoration:none; text-align:center;"><span data-px-icon="scroll"></span> MISSÕES</a>
+            <a href="./widget-royal.html" class="pixel-btn btn-danger" style="text-decoration:none; text-align:center;"><span data-px-icon="royal"></span> ROYAL</a>
+            <a href="./widget-workout.html" class="pixel-btn btn-warning" style="text-decoration:none; text-align:center;"><span data-px-icon="workouts"></span> TREINO</a>
+            <a href="./widget-water.html" class="pixel-btn btn-water" style="text-decoration:none; text-align:center;"><span data-px-icon="health"></span> ÁGUA</a>
           </div>
-          <button type="button" id="btn-open-onboarding" class="pixel-btn btn-secondary full-width">📖 VER TUTORIAL DO JOGO NOVAMENTE</button>
+          <button type="button" id="btn-open-onboarding" class="pixel-btn btn-secondary full-width"><span data-px-icon="book"></span> VER TUTORIAL DO JOGO NOVAMENTE</button>
         </div>
 
         <!-- Backup & Reset -->
         <div class="pixel-card">
           <div class="card-header">
-            <h2 class="pixel-subheading">💾 SALVAMENTO LOCAL</h2>
+            <h2 class="pixel-subheading"><span data-px-icon="save"></span> SALVAMENTO LOCAL</h2>
           </div>
           <div class="backup-actions">
-            <button id="btn-export-save" class="pixel-btn btn-secondary">⬇ EXPORTAR SAVE</button>
+            <button id="btn-export-save" class="pixel-btn btn-secondary"><span data-px-icon="save"></span> EXPORTAR SAVE</button>
             <label class="pixel-btn btn-secondary file-btn">
-              ⬆ IMPORTAR SAVE
+              <span data-px-icon="refresh"></span> IMPORTAR SAVE
               <input type="file" id="input-import-save" accept="application/json" hidden />
             </label>
-            <button id="btn-reset-save" class="pixel-btn btn-danger">🗑️ ZERAR PROGRESSO</button>
+            <button id="btn-reset-save" class="pixel-btn btn-danger"><span data-px-icon="trash"></span> ZERAR PROGRESSO</button>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Bottom Tab Navigation (6 Tabs with crisp 16x16 Pixel-Art SVG Icons!) -->
+    <!-- Bottom Tab Navigation (6 Tabs with crisp 32x32 Pixel-Art SVG Icons!) -->
     <nav class="bottom-nav nav-6" aria-label="Navegação principal">
       <button class="nav-btn active" data-tab="hero">
         <span class="nav-icon" data-px-icon="hero"></span>
@@ -745,7 +745,7 @@
 
     <div id="levelup-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
       <div class="pixel-card modal-box">
-        <div class="modal-sparkle">✨ LEVEL UP 32-BIT! ✨</div>
+        <div class="modal-sparkle"><span data-px-icon="xp"></span> LEVEL UP 32-BIT! <span data-px-icon="xp"></span></div>
         <h2 id="levelup-title" class="pixel-heading">NÍVEL 2!</h2>
         <p id="levelup-desc" class="helper-text"></p>
         <button id="btn-close-levelup" class="pixel-btn btn-primary full-width">CONTINUAR AVENTURA!</button>
@@ -756,12 +756,12 @@
     <div id="onboarding-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
       <div class="pixel-card modal-box onboarding-box">
         <div class="modal-sparkle" id="ob-step-tag">PASSO 1 DE 5</div>
-        <div id="ob-icon" style="font-size:44px; margin:4px 0;">🛡️</div>
+        <div id="ob-icon" class="ob-icon-big" style="margin:6px 0;"><span data-px-icon="hero"></span></div>
         <h2 id="ob-title" class="pixel-heading" style="margin-bottom:8px;">Bem-vindo ao Healthy Quest RPG!</h2>
         <p id="ob-desc" class="helper-text" style="font-size:19px; color:#f4f1ff;"></p>
         <div class="battle-controls" style="margin-top:12px;">
-          <button type="button" id="btn-ob-prev" class="pixel-btn btn-secondary">⬅ ANTERIOR</button>
-          <button type="button" id="btn-ob-next" class="pixel-btn btn-primary">PRÓXIMO ➡️</button>
+          <button type="button" id="btn-ob-prev" class="pixel-btn btn-secondary">&lt; ANTERIOR</button>
+          <button type="button" id="btn-ob-next" class="pixel-btn btn-primary">PRÓXIMO &gt;</button>
         </div>
         <button type="button" id="btn-ob-skip" class="mini-btn" style="margin-top:10px; width:100%;">Pular Tutorial</button>
       </div>
@@ -770,7 +770,7 @@
     <!-- 3 Distinct Victory Modals (Mob / Boss / Super Boss Final Royal) -->
     <div id="victory-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
       <div id="victory-box" class="pixel-card modal-box victory-mob">
-        <div id="victory-badge" class="modal-sparkle">⚔️ VITÓRIA! ⚔️</div>
+        <div id="victory-badge" class="modal-sparkle"><span data-px-icon="sword"></span> VITÓRIA! <span data-px-icon="sword"></span></div>
         <canvas id="victory-canvas" width="96" height="96" class="pixel-sprite" style="margin:6px auto; display:block;"></canvas>
         <h2 id="victory-title" class="pixel-heading" style="margin-bottom:8px;">INIMIGO DERROTADO!</h2>
         <p id="victory-desc" class="helper-text" style="color:#f4f1ff;"></p>

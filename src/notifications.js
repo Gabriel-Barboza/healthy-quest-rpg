@@ -10,9 +10,9 @@ function buildWaterMessage(cur) {
   const pct = Math.min(100, Math.round((ml / goal) * 100));
   const wStreak = getWaterStreak(cur?.waterGoalDays || []);
   const msgs = [
-    `🚨 ALERTA DE SEDE, ${name}! Você só bebeu ${ml} ml (${pct}%). Faltam ${faltam} ml para liberar +15% ATK e +1 Poção 🧪!`,
-    `💧 HORA DO GOLE! Beba +400 ml agora para proteger seu Streak de Água (${wStreak} dia${wStreak === 1 ? '' : 's'}) e enfraquecer o Dragão do Sedentarismo!`,
-    `🧪 POÇÃO ESPERANDO! Faltam só ${faltam} ml para bater sua meta diária (${goal} ml) e recarregar Energia ⚡ das masmorras!`
+    `ALERTA DE SEDE, ${name}! Você só bebeu ${ml} ml (${pct}%). Faltam ${faltam} ml para liberar +15% ATK e +1 Poção!`,
+    `HORA DO GOLE! Beba +400 ml agora para proteger seu Streak de Água (${wStreak} dia${wStreak === 1 ? '' : 's'}) e enfraquecer o Dragão do Sedentarismo!`,
+    `POÇÃO ESPERANDO! Faltam só ${faltam} ml para bater sua meta diária (${goal} ml) e recarregar Energia das masmorras!`
   ];
   return msgs[Math.floor(Math.random() * msgs.length)];
 }
@@ -22,9 +22,9 @@ function buildWorkoutMessage(cur) {
   const plan = calcPersonaPlan(cur?.persona);
   const streak = cur?.streakWeeks || 0;
   if (plan) {
-    return `⚔️ HORA DA BATALHA, ${name}! Faltam ${plan.daysLeft} dia${plan.daysLeft === 1 ? '' : 's'} para o Dragão do Sedentarismo! Faça 20 min hoje para ganhar XP, recarregar ⚡ Energia e manter sua sequência (${streak}s)!`;
+    return `HORA DA BATALHA, ${name}! Faltam ${plan.daysLeft} dia${plan.daysLeft === 1 ? '' : 's'} para o Dragão do Sedentarismo! Faça 20 min hoje para ganhar XP, recarregar Energia e manter sua sequência (${streak}s)!`;
   }
-  return `🔥 ${name}, SEU HERÓI Nv ${cur?.level || 1} PRECISA DE VOCÊ! Faça 15–30 min de treino agora para evoluir atributos e liberar fases no Mapa!`;
+  return `${name}, SEU HERÓI Nv ${cur?.level || 1} PRECISA DE VOCÊ! Faça 15-30 min de treino agora para evoluir atributos e liberar fases no Mapa!`;
 }
 
 export function buildTestNotification(cur) {
@@ -36,8 +36,8 @@ export function buildTestNotification(cur) {
   const royalPart = plan ? `Faltam ${plan.daysLeft}d pro Dragão do Sedentarismo!` : 'Sua jornada de 66 dias te espera!';
   const waterPart = faltam > 0 ? `Faltam ${faltam} ml de água hoje.` : 'Meta de água 100% batida!';
   return {
-    title: `⚔️ ALERTA ROYAL — ${name} (Nv ${cur?.level || 1})!`,
-    body: `${royalPart} ${waterPart} Treine ou beba água agora para ganhar XP e Energia ⚡!`
+    title: `ALERTA ROYAL - ${name} (Nv ${cur?.level || 1})!`,
+    body: `${royalPart} ${waterPart} Treine ou beba água agora para ganhar XP e Energia!`
   };
 }
 
@@ -70,7 +70,7 @@ export async function sendNotification(title, body, fallbackToast) {
       return true;
     } catch {}
   }
-  if (fallbackToast) fallbackToast(`🔔 ${title}: ${body}`);
+  if (fallbackToast) fallbackToast(`${title}: ${body}`);
   return false;
 }
 
@@ -93,7 +93,7 @@ export function setupReminderTimers(getState, saveState, getTodayKey, showToast)
       const lastWater = Math.max(cur.lastWaterTs || 0, lastAutoWaterNotif);
       if (Date.now() - lastWater >= intervalMin * 60 * 1000) {
         lastAutoWaterNotif = Date.now();
-        sendNotification('💧 HORA DA ÁGUA — Healthy Quest RPG!', buildWaterMessage(cur), showToast);
+        sendNotification('HORA DA ÁGUA - Healthy Quest RPG!', buildWaterMessage(cur), showToast);
       }
     }
 
@@ -103,14 +103,14 @@ export function setupReminderTimers(getState, saveState, getTodayKey, showToast)
     if (targetTime && hhmm === targetTime && !cur.dailyQuests.workout && cur.notifications.lastWorkoutNotifDate !== today) {
       cur.notifications.lastWorkoutNotifDate = today;
       saveState(cur);
-      sendNotification('⚔️ HORA DO TREINO — Healthy Quest RPG!', buildWorkoutMessage(cur), showToast);
+      sendNotification('HORA DO TREINO - Healthy Quest RPG!', buildWorkoutMessage(cur), showToast);
     } else if (cur.lastWorkoutTs && hour >= 10 && hour <= 20 && !cur.dailyQuests.workout && lastAutoWorkoutNotifDay !== today) {
       const hoursSinceWorkout = (Date.now() - cur.lastWorkoutTs) / (1000 * 60 * 60);
       if (hoursSinceWorkout >= 48) {
         lastAutoWorkoutNotifDay = today;
         sendNotification(
-          '⚔️ O DRAGÃO DO SEDENTARISMO ESTÁ CRESCENDO!',
-          'Você está há 2 dias sem treinar! 15 min hoje já protegem sua rotina de 66 dias e carregam sua Energia ⚡!',
+          'O DRAGÃO DO SEDENTARISMO ESTÁ CRESCENDO!',
+          'Você está há 2 dias sem treinar! 15 min hoje já protegem sua rotina de 66 dias e carregam sua Energia!',
           showToast
         );
       }
@@ -123,10 +123,10 @@ export function downloadAndroidCalendarAlarms(workoutTime = '18:00') {
   const now = new Date();
   const datePart = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
   const events = [
-    { uid: 'hq-workout@local', summary: '⚔️ HORA DA BATALHA! Treino Healthy Quest RPG', desc: 'O Dragão do Sedentarismo não descansa! 20 min hoje já dão XP, recarregam Energia ⚡ e protegem sua sequência!', hh: wh, mm: wm },
-    { uid: 'hq-water-10@local', summary: '🌅 BÔNUS MANHÃ (<12:30): Beba 50% da Água!', desc: 'Bata metade da meta de água antes das 12:30 para ganhar +20 XP, +1 Poção 🧪 e +1 ⚡ Energia!', hh: '10', mm: '00' },
-    { uid: 'hq-water-14@local', summary: '💧 ALERTA DE SEDE (+15% ATK)! Beba +400 ml', desc: 'Mantenha o buff Hidratado (+15% ATK) nas masmorras e não perca seu Streak de Água!', hh: '14', mm: '30' },
-    { uid: 'hq-water-19@local', summary: '🧪 FECHE SUA META DE ÁGUA (100%)!', desc: 'Último gole do dia para garantir +20 XP, +1 Poção 🧪 e +1 dia no seu Streak de Água!', hh: '19', mm: '30' }
+    { uid: 'hq-workout@local', summary: 'HORA DA BATALHA! Treino Healthy Quest RPG', desc: 'O Dragão do Sedentarismo não descansa! 20 min hoje já dão XP, recarregam Energia e protegem sua sequência!', hh: wh, mm: wm },
+    { uid: 'hq-water-10@local', summary: 'BÔNUS MANHÃ (<12:30): Beba 50% da Água!', desc: 'Bata metade da meta de água antes das 12:30 para ganhar +20 XP, +1 Poção e +1 Energia!', hh: '10', mm: '00' },
+    { uid: 'hq-water-14@local', summary: 'ALERTA DE SEDE (+15% ATK)! Beba +400 ml', desc: 'Mantenha o buff Hidratado (+15% ATK) nas masmorras e não perca seu Streak de Água!', hh: '14', mm: '30' },
+    { uid: 'hq-water-19@local', summary: 'FECHE SUA META DE ÁGUA (100%)!', desc: 'Último gole do dia para garantir +20 XP, +1 Poção e +1 dia no seu Streak de Água!', hh: '19', mm: '30' }
   ];
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Healthy Quest RPG 32-Bit//PT-BR'];
   for (const ev of events) {

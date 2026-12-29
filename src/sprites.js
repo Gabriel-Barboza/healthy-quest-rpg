@@ -2,8 +2,8 @@
 
 export const HERO_CUSTOM_OPTIONS = {
   genders: [
-    { id: 'masc', label: '♂️ Masculino' },
-    { id: 'fem', label: '♀️ Feminino' }
+    { id: 'masc', label: 'Masculino' },
+    { id: 'fem', label: 'Feminino' }
   ],
   skins: [
     { id: 'clara', label: 'Clara', base: '#fbd3b6', shade: '#e0a580' },

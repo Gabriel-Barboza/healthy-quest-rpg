@@ -50,7 +50,7 @@
         <receiver
             android:name=".WaterWidgetProvider"
             android:exported="true"
-            android:label="Healthy Quest — Água 💧">
+            android:label="Healthy Quest - Água">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.healthyquest.rpg.ACTION_WATER_200" />
@@ -66,7 +66,7 @@
         <receiver
             android:name=".RoyalWidgetProvider"
             android:exported="true"
-            android:label="Healthy Quest — Royal 👑">
+            android:label="Healthy Quest - Royal">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.healthyquest.rpg.ACTION_REFRESH" />
@@ -80,7 +80,7 @@
         <receiver
             android:name=".MissionsWidgetProvider"
             android:exported="true"
-            android:label="Healthy Quest — Missões 📜">
+            android:label="Healthy Quest - Missões">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.healthyquest.rpg.ACTION_REFRESH" />
@@ -94,7 +94,7 @@
         <receiver
             android:name=".WorkoutWidgetProvider"
             android:exported="true"
-            android:label="Healthy Quest — Treino 🏋️">
+            android:label="Healthy Quest - Treino">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.healthyquest.rpg.ACTION_REFRESH" />
