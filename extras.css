@@ -1322,3 +1322,8 @@ a,
   color: #86efac;
   flex: 0 0 auto;
 }
+.group-join-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
