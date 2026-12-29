@@ -60,7 +60,18 @@
     const $ = (id) => document.getElementById(id);
     function render(state) {
       const p = state.persona;
-      const plan = calcPersonaPlan(p);
+      const g = state.royalGroup;
+      const hasGroup = Boolean(g?.code && g?.groupDeadlineDate);
+      const effectiveSource = hasGroup ? {
+        active: true,
+        startDate: g.startDate,
+        deadlineDate: g.groupDeadlineDate,
+        startWeight: g.startWeight,
+        currentWeight: g.currentWeight,
+        goalLossKg: g.goalLossKg,
+        destinyPoints: g.destinyPoints || 0
+      } : p;
+      const plan = calcPersonaPlan(effectiveSource);
       if (!plan) {
         $('wr-p5').innerHTML = `
           <div class="p5-top">
@@ -72,21 +83,24 @@
         const digitsHtml = plan.daysLeft === 0
           ? '<span class="p5-digit d0 p5-word">HOJE</span>'
           : String(plan.daysLeft).split('').map((ch, idx) => `<span class="p5-digit d${idx % 2}">${ch}</span>`).join('');
-        const objTxt = plan.daysLeft === 0 || plan.canChallengeBoss
-          ? 'Derrote o Dragão do Sedentarismo'
-          : `Meta: -${plan.thisWeekTarget} kg nesta semana`;
+        const kicker = hasGroup ? `Grupo (${g.cachedMemberCount || 1}/10)` : 'Dias até a';
+        const objTxt = hasGroup
+          ? `${g.groupName || 'Guilda Royal'} • Barreira ${g.cachedBarrierPct ?? 100}%`
+          : (plan.daysLeft === 0 || plan.canChallengeBoss ? 'Derrote o Dragão do Sedentarismo' : `Meta: -${plan.thisWeekTarget} kg nesta semana`);
         $('wr-p5').innerHTML = `
           <div class="p5-top">
-            <div class="p5-label-col"><span class="p5-kicker">Dias até a</span><span class="p5-event">Batalha Final:</span></div>
+            <div class="p5-label-col"><span class="p5-kicker">${kicker}</span><span class="p5-event">Batalha Final:</span></div>
             <div class="p5-digits">${digitsHtml}</div>
           </div>
           <div class="p5-ribbon"><span class="p5-objective">${objTxt}</span></div>`;
-        $('wr-start').textContent = `${p.startWeight.toFixed(1)}kg`;
-        $('wr-cur').textContent = `${p.currentWeight.toFixed(1)}kg`;
+        $('wr-start').textContent = `${Number(effectiveSource.startWeight).toFixed(1)}kg`;
+        $('wr-cur').textContent = `${Number(effectiveSource.currentWeight).toFixed(1)}kg`;
         $('wr-goal').textContent = `${plan.targetWeight}kg`;
         $('wr-pct').textContent = `${plan.progressPct}% (-${plan.actualLoss} kg)`;
         $('wr-fill').style.width = `${plan.progressPct}%`;
-        $('wr-meta').innerHTML = `${pxIcon('scale')} Meta da semana: -${plan.thisWeekTarget} kg • ${pxIcon('hero')} Barreira do Dragão: ${plan.bossBarrierPct}%`;
+        $('wr-meta').innerHTML = hasGroup
+          ? `${pxIcon('royal')} Grupo ${g.groupName || 'Royal'} (${g.cachedMemberCount || 1}/10) • ${pxIcon('hero')} Barreira: ${g.cachedBarrierPct ?? 100}%`
+          : `${pxIcon('scale')} Meta da semana: -${plan.thisWeekTarget} kg • ${pxIcon('hero')} Barreira do Dragão: ${plan.bossBarrierPct}%`;
       }
     }
     render(loadState());

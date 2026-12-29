@@ -1096,3 +1096,181 @@ a,
   height: 14px;
   vertical-align: middle;
 }
+
+/* ===== v33: Modo Royal em Grupo (Co-op + Raid em Turnos) & Moldura Guilda Real ===== */
+.royal-mode-tabs {
+  grid-template-columns: repeat(2, 1fr);
+}
+.group-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-subtle);
+}
+.group-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.group-member-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--bg-card-alt);
+  border: 1px solid var(--border-subtle);
+}
+.group-member-card.is-me {
+  border-color: #facc15;
+  background: #231f33;
+}
+.group-member-sprite {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  background: #141122;
+  border: 1px solid #3c3463;
+}
+.group-member-body {
+  flex: 1;
+  min-width: 0;
+}
+.group-member-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+.group-member-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+.gm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  font-size: 13px;
+  background: #161325;
+  border: 1px solid #38315c;
+  color: #a69ec9;
+}
+.gm-pill.is-ok {
+  border-color: #22c55e;
+  color: #86efac;
+  background: #12281e;
+}
+.gm-pill.is-prog {
+  border-color: #eab308;
+  color: #fef08a;
+}
+.gm-pill .px-icon {
+  width: 12px;
+  height: 12px;
+  vertical-align: 0;
+}
+.group-member-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.raid-box {
+  padding: 10px;
+  background: #1b1325;
+  border: 2px solid #facc15;
+}
+.raid-box.is-fighting {
+  border-color: #ef4444;
+  background: linear-gradient(180deg, #2a121d 0%, #161020 100%);
+}
+.raid-ready-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.raid-ready-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  font-size: 15px;
+  background: #171326;
+  border: 1px solid #4c4375;
+  color: #cbd5e1;
+}
+.raid-ready-chip.is-ready {
+  border-color: #4ade80;
+  background: #132c20;
+  color: #86efac;
+}
+.raid-ready-chip .px-icon {
+  width: 13px;
+  height: 13px;
+}
+.raid-party-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+.raid-party-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 4px;
+  background: #161224;
+  border: 1px solid #3c3463;
+  text-align: center;
+}
+.raid-party-card.is-turn {
+  border-color: #facc15;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.25);
+}
+.raid-party-card.is-acted {
+  border-color: #4ade80;
+  opacity: 0.85;
+}
+.raid-party-card.is-dead {
+  border-color: #7f1d1d;
+  opacity: 0.5;
+  filter: grayscale(0.8);
+}
+.raid-party-name {
+  font-size: 14px;
+  font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.raid-party-sub {
+  font-size: 12px;
+  color: #a69ec9;
+  margin-top: 2px;
+}
+.gv-heroes-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.gv-hero-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  color: #fef08a;
+}
+.frame-guilda_real {
+  border: 3px solid #facc15 !important;
+  box-shadow: inset 0 0 0 2px #dc2626, 0 0 14px rgba(250, 204, 21, 0.35) !important;
+}

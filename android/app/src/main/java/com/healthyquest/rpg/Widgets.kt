@@ -259,7 +259,9 @@ class RoyalWidgetProvider : AppWidgetProvider() {
             val bannerBmp = if (royal == null) {
                 WidgetArt.royalBannerBitmap(context, "INATIVO", "Trace sua meta no Modo Royal")
             } else {
-                val objTxt = if (royal.daysLeft == 0 || royal.progressPct >= 85) {
+                val objTxt = if (!royal.groupName.isNullOrBlank()) {
+                    "Grupo ${royal.groupName} (${royal.groupMembers}/10) • Barreira ${royal.groupBarrierPct}%"
+                } else if (royal.daysLeft == 0 || royal.progressPct >= 85) {
                     "Derrote o Dragão do Sedentarismo"
                 } else {
                     String.format(Locale.US, "Meta: -%.2f kg nesta semana", royal.thisWeekTarget)
@@ -297,7 +299,11 @@ class RoyalWidgetProvider : AppWidgetProvider() {
                     R.id.w_royal_meta,
                     WidgetArt.helperCenteredBitmap(
                         context,
-                        if (royal != null) String.format(Locale.US, "Meta da semana: -%.2f kg • Barreira do Dragão: %d%%", royal.thisWeekTarget, royal.bossBarrierPct) else "Meta desta semana: -- kg",
+                        when {
+                            royal == null -> "Meta desta semana: -- kg"
+                            !royal.groupName.isNullOrBlank() -> String.format(Locale.US, "Grupo %s (%d/10) • Barreira Coletiva: %d%%", royal.groupName, royal.groupMembers, royal.groupBarrierPct)
+                            else -> String.format(Locale.US, "Meta da semana: -%.2f kg • Barreira do Dragão: %d%%", royal.thisWeekTarget, royal.bossBarrierPct)
+                        },
                         "#A69EC9", 780, 46, 30f
                     )
                 )

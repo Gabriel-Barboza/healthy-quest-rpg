@@ -60,7 +60,10 @@ data class RoyalSummary(
     val progressPct: Int,
     val thisWeekTarget: Double,
     val bossBarrierPct: Int,
-    val deadlineDate: String
+    val deadlineDate: String,
+    val groupName: String? = null,
+    val groupMembers: Int = 0,
+    val groupBarrierPct: Int = 100
 )
 
 data class HeroTierInfo(val minLevel: Int, val rank: String, val spriteTier: Int)
@@ -266,11 +269,14 @@ object CloudSync {
         }
     }
 
-    // 1:1 com calcPersonaPlan em src/data.js
+    // 1:1 com calcPersonaPlan em src/data.js (prioriza Grupo Royal se ativo!)
     fun calcRoyalSummary(state: JSONObject?): RoyalSummary? {
-        val p = state?.optJSONObject("persona") ?: return null
-        if (!p.optBoolean("active", false)) return null
-        val deadline = p.optString("deadlineDate", "")
+        val g = state?.optJSONObject("royalGroup")
+        val hasGroup = g != null && g.optString("code", "").isNotBlank() && g.optString("groupDeadlineDate", "").isNotBlank()
+        val p = if (hasGroup) g else state?.optJSONObject("persona")
+        if (p == null) return null
+        if (!hasGroup && !p.optBoolean("active", false)) return null
+        val deadline = if (hasGroup) p.optString("groupDeadlineDate", "") else p.optString("deadlineDate", "")
         if (deadline.isBlank()) return null
 
         val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -309,8 +315,11 @@ object CloudSync {
             actualLoss = actualLoss,
             progressPct = pct,
             thisWeekTarget = thisWeekTarget,
-            bossBarrierPct = bossBarrier,
-            deadlineDate = deadline
+            bossBarrierPct = if (hasGroup) g!!.optInt("cachedBarrierPct", bossBarrier) else bossBarrier,
+            deadlineDate = deadline,
+            groupName = if (hasGroup) g!!.optString("groupName", "Guilda Royal") else null,
+            groupMembers = if (hasGroup) max(1, g!!.optInt("cachedMemberCount", 1)) else 0,
+            groupBarrierPct = if (hasGroup) g!!.optInt("cachedBarrierPct", bossBarrier) else bossBarrier
         )
     }
 

@@ -290,6 +290,18 @@ function maybeCountdown() {
 }
 
 const APK_DOWNLOAD_URL = 'https://github.com/Gabriel-Barboza/healthy-quest-rpg/releases/latest/download/HealthyQuestRPG.apk';
+const LATEST_APK_VERSION = '1.33.0';
+
+function isOlderVersion(cur, latest) {
+  const a = String(cur || '').split('.').map((n) => parseInt(n, 10) || 0);
+  const b = String(latest || '').split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const x = a[i] || 0, y = b[i] || 0;
+    if (x < y) return true;
+    if (x > y) return false;
+  }
+  return false;
+}
 
 function syncAndroidBridge() {
   const s = readLocal();
@@ -376,29 +388,65 @@ function setupApkPanel() {
   const status = document.getElementById('apk-status');
   window.hqApkStatus = (m) => { if (status) status.textContent = m; };
   window.hqNotifyApkUpdate = (remoteVer) => {
-    if (!remoteVer || document.getElementById('hq-apk-update-banner')) return;
-    const bar = document.createElement('div');
-    bar.id = 'hq-apk-update-banner';
-    bar.className = 'hq-install-banner';
-    bar.style.borderColor = '#4ade80';
-    bar.innerHTML = `<div class="hq-ib-text"><strong>${pxIcon('refresh')} Nova versão v${String(remoteVer).replace(/[<>&"]/g, '')}</strong><span>Atualização do APK disponível com melhorias!</span></div>
-      <div class="hq-ib-actions"><button type="button" class="pixel-btn btn-primary" id="hq-upd-now">ATUALIZAR</button><button type="button" class="mini-btn" id="hq-upd-close">${pxIcon('cross')}</button></div>`;
-    const clockBar = document.getElementById('morning-clock-bar');
-    if (clockBar && clockBar.parentNode) clockBar.parentNode.insertBefore(bar, clockBar.nextSibling);
-    else document.body.prepend(bar);
-    bar.querySelector('#hq-upd-now')?.addEventListener('click', () => {
+    const cleanVer = String(remoteVer || '').replace(/[^0-9.]/g, '');
+    if (!cleanVer) return;
+    const triggerUpdate = () => {
       if (typeof br.checkUpdate === 'function') {
         window.hqApkStatus('Baixando atualização…');
         br.checkUpdate();
       } else {
         window.open(APK_DOWNLOAD_URL, '_blank');
       }
-      bar.remove();
-    });
-    bar.querySelector('#hq-upd-close')?.addEventListener('click', () => bar.remove());
+      document.getElementById('hq-apk-update-banner')?.remove();
+    };
+    if (!document.getElementById('hq-apk-update-banner')) {
+      const bar = document.createElement('div');
+      bar.id = 'hq-apk-update-banner';
+      bar.className = 'hq-install-banner';
+      bar.style.borderColor = '#4ade80';
+      bar.innerHTML = `<div class="hq-ib-text"><strong>${pxIcon('refresh')} Nova versão v${cleanVer}</strong><span>Atualização do APK disponível!</span></div>
+        <div class="hq-ib-actions"><button type="button" class="pixel-btn btn-primary" id="hq-upd-now">ATUALIZAR</button><button type="button" class="mini-btn" id="hq-upd-close">${pxIcon('cross')}</button></div>`;
+      const clockBar = document.getElementById('morning-clock-bar');
+      if (clockBar && clockBar.parentNode) clockBar.parentNode.insertBefore(bar, clockBar.nextSibling);
+      else document.body.prepend(bar);
+      bar.querySelector('#hq-upd-now')?.addEventListener('click', triggerUpdate);
+      bar.querySelector('#hq-upd-close')?.addEventListener('click', () => bar.remove());
+    }
+    // Toast clicável flutuante para chamar atenção imediatamente
+    const tc = document.getElementById('toast-container');
+    if (tc && !document.getElementById('hq-apk-update-toast')) {
+      const t = document.createElement('div');
+      t.id = 'hq-apk-update-toast';
+      t.className = 'toast';
+      t.style.borderColor = '#4ade80';
+      t.style.cursor = 'pointer';
+      t.textContent = `Nova versão do APK (v${cleanVer}) disponível! Toque para atualizar.`;
+      t.addEventListener('click', () => { t.remove(); triggerUpdate(); });
+      tc.appendChild(t);
+      setTimeout(() => t.remove(), 7000);
+    }
   };
   const ver = document.getElementById('apk-version');
-  try { if (ver && br.appVersion) ver.textContent = `v${br.appVersion()}`; } catch {}
+  let installedVer = '';
+  try {
+    if (br.appVersion) {
+      installedVer = String(br.appVersion() || '').trim();
+      if (ver) ver.textContent = `v${installedVer}`;
+    }
+  } catch {}
+
+  // Funciona em qualquer versão já instalada do APK (sem depender do nativo!)
+  if (installedVer && isOlderVersion(installedVer, LATEST_APK_VERSION)) {
+    window.hqNotifyApkUpdate(LATEST_APK_VERSION);
+  } else if (installedVer) {
+    fetch('https://api.github.com/repos/Gabriel-Barboza/healthy-quest-rpg/releases/tags/latest-apk', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const m = String(d?.body || '').match(/VERSION=([0-9.]+)/);
+        if (m && isOlderVersion(installedVer, m[1])) window.hqNotifyApkUpdate(m[1]);
+      })
+      .catch(() => {});
+  }
 
   const pushPrefs = () => {
     try {

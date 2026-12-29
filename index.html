@@ -477,14 +477,22 @@
         </div>
       </section>
 
-      <!-- TAB 5: MODO DESTINO (PERSONA) & NUVEM -->
-      <section id="tab-rank" class="tab-panel" aria-label="Modo Destino e Configurações">
+      <!-- TAB 5: MODO ROYAL (SOLO & GRUPO CO-OP) -->
+      <section id="tab-rank" class="tab-panel" aria-label="Modo Royal">
         <!-- Persona-style Weight Goal & Super Boss Mode -->
         <div class="pixel-card persona-card">
           <div class="card-header">
             <span class="title-with-help"><h2 class="pixel-subheading" style="color:#f87171;"><span data-px-icon="royal"></span> MODO ROYAL</h2><button type="button" class="help-dot" data-help="royal" aria-label="Ajuda sobre Modo Royal">?</button></span>
           </div>
 
+          <!-- Seletor Solo / Grupo (Co-op até 10) -->
+          <div class="hero-subtabs royal-mode-tabs" style="margin-top:0; margin-bottom:12px;">
+            <button type="button" class="subtab-btn active" data-royalmode="solo"><span data-px-icon="hero"></span> SOLO</button>
+            <button type="button" class="subtab-btn" data-royalmode="group"><span data-px-icon="royal"></span> GRUPO (CO-OP)</button>
+          </div>
+
+          <!-- VISÃO 1: MODO ROYAL SOLO -->
+          <div id="royal-solo-container">
           <!-- Setup Form (shown when inactive or editing) -->
           <div id="persona-setup-panel">
             <div class="persona-form-grid">
@@ -603,6 +611,131 @@
             </div>
 
             <div id="persona-weighins-list" class="history-list" style="margin-top:10px;"></div>
+          </div>
+          </div>
+
+          <!-- VISÃO 2: MODO ROYAL EM GRUPO (CO-OP ATÉ 10 JOGADORES + RAID EM TEMPO REAL) -->
+          <div id="royal-group-container" class="hidden">
+            <!-- Sem grupo: criar ou entrar com código -->
+            <div id="group-setup-panel">
+              <div class="xp-preview-box" style="margin-bottom:10px; border-color:#f87171; background:#24131c;">
+                <strong>Co-op até 10 amigos:</strong> seu peso em kg é 100% privado (o grupo só vê sua %). Vale sempre a <strong>maior data</strong> escolhida no grupo!
+              </div>
+
+              <div class="persona-form-grid">
+                <div>
+                  <label class="pixel-label" for="gp-weight">Seu peso atual (kg)</label>
+                  <input type="number" id="gp-weight" class="pixel-input" step="0.1" min="35" max="250" value="90" />
+                </div>
+                <div>
+                  <label class="pixel-label" for="gp-loss">Quer perder (kg)</label>
+                  <input type="number" id="gp-loss" class="pixel-input" step="0.5" min="1" max="80" value="6" />
+                </div>
+                <div>
+                  <label class="pixel-label" for="gp-deadline">Sua data limite</label>
+                  <input type="date" id="gp-deadline" class="pixel-input" />
+                </div>
+                <div>
+                  <label class="pixel-label" for="gp-weighin-day">Dia da pesagem</label>
+                  <select id="gp-weighin-day" class="pixel-select">
+                    <option value="0">Domingo</option>
+                    <option value="1" selected>Segunda-feira</option>
+                    <option value="2">Terça-feira</option>
+                    <option value="3">Quarta-feira</option>
+                    <option value="4">Quinta-feira</option>
+                    <option value="5">Sexta-feira</option>
+                    <option value="6">Sábado</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="duration-section" style="margin-bottom:10px;">
+                <label class="pixel-label" for="gp-create-name">Criar novo grupo (você será o Líder)</label>
+                <input type="text" id="gp-create-name" class="pixel-input" maxlength="28" placeholder="Ex: Guilda do Shape" style="margin:6px 0;" />
+                <button type="button" id="btn-group-create" class="pixel-btn btn-danger full-width"><span data-px-icon="royal"></span> CRIAR GRUPO ROYAL</button>
+              </div>
+
+              <div class="duration-section" style="margin-bottom:0;">
+                <label class="pixel-label" for="gp-join-code">Ou entrar com código de convite</label>
+                <div class="custom-water-row" style="margin:6px 0 0;">
+                  <input type="text" id="gp-join-code" class="pixel-input compact" maxlength="16" placeholder="Ex: RYL-7K2M" style="text-transform:uppercase;" />
+                  <button type="button" id="btn-group-join" class="pixel-btn btn-primary"><span data-px-icon="sword"></span> ENTRAR</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Com grupo ativo -->
+            <div id="group-active-panel" class="hidden">
+              <div id="group-loading-msg" class="history-sub hidden" style="text-align:center; margin-bottom:8px;">Sincronizando grupo...</div>
+
+              <div class="group-header-bar">
+                <div>
+                  <strong id="group-name-display" class="pixel-subheading" style="color:#fef08a;">Guilda Royal</strong>
+                  <div class="history-sub">Código: <strong id="group-code-display" style="color:#38bdf8;">RYL-XXXX</strong> • <span id="group-count-pill">1/10</span></div>
+                </div>
+                <div style="display:flex; gap:4px;">
+                  <button type="button" id="btn-group-copy" class="mini-btn" title="Copiar código">COPIAR</button>
+                  <button type="button" id="btn-group-refresh" class="mini-btn" title="Atualizar" data-px-icon="refresh"></button>
+                </div>
+              </div>
+
+              <div id="group-p5-countdown" class="p5-countdown"></div>
+
+              <div class="royal-dragon-hero">
+                <canvas id="group-boss-canvas" width="144" height="144" class="pixel-sprite royal-dragon-canvas"></canvas>
+                <div class="pixel-subheading" style="color:#f87171; margin-top:4px;">DRAGÃO DO SEDENTARISMO (CO-OP)</div>
+                <div class="bars-stack" style="width:100%; margin-top:8px;">
+                  <div class="bar-row">
+                    <div class="bar-meta">
+                      <span><span data-px-icon="hp"></span> HP DO DRAGÃO</span>
+                      <span id="group-boss-hp-txt">1200 / 1200</span>
+                    </div>
+                    <div class="pixel-bar enemy-hp-bar"><div id="group-boss-hp-fill" class="pixel-bar-fill" style="width:100%"></div></div>
+                  </div>
+                  <div class="bar-row">
+                    <div class="bar-meta">
+                      <span><span data-px-icon="hero"></span> BARREIRA COLETIVA</span>
+                      <span id="group-barrier-txt">100%</span>
+                    </div>
+                    <div class="pixel-bar barrier-bar"><div id="group-barrier-fill" class="pixel-bar-fill" style="width:100%"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Painel da Raid em Turnos Co-op -->
+              <div id="group-raid-panel" style="margin-bottom:12px;"></div>
+
+              <!-- Sua meta privada (só você vê seus kg!) -->
+              <div class="duration-section" style="margin-bottom:12px;">
+                <div class="pixel-label" style="margin-bottom:6px;"><span data-px-icon="lock"></span> SUA META PRIVADA (só você vê seus kg)</div>
+                <div class="royal-weight-grid" style="margin-bottom:8px;">
+                  <div class="royal-weight-card"><span class="royal-w-label">INÍCIO</span><strong class="royal-w-val" id="group-my-start">--</strong></div>
+                  <div class="royal-weight-card is-current"><span class="royal-w-label">ATUAL</span><strong class="royal-w-val" id="group-my-current">--</strong></div>
+                  <div class="royal-weight-card is-target"><span class="royal-w-label">META</span><strong class="royal-w-val" id="group-my-target">--</strong></div>
+                </div>
+                <div class="bar-meta"><span><span data-px-icon="scale"></span> Seu Progresso</span><span id="group-my-prog-txt">0%</span></div>
+                <div class="pixel-bar xp-bar" style="margin-bottom:8px;"><div id="group-my-prog-fill" class="pixel-bar-fill" style="width:0%"></div></div>
+                <div class="pixel-label" style="margin-bottom:4px;">Meta semanal (pelo prazo do grupo): <span id="group-my-week-target">-- kg</span></div>
+                <div id="group-weighin-schedule" class="history-sub" style="margin-bottom:6px; color:#fde047;"></div>
+                <div class="custom-water-row" style="margin-bottom:0;">
+                  <input type="number" id="gp-weighin-input" class="pixel-input compact" step="0.1" min="35" max="250" placeholder="kg hoje" />
+                  <button type="button" id="btn-group-weighin" class="pixel-btn btn-primary"><span data-px-icon="scale"></span> REGISTRAR</button>
+                </div>
+              </div>
+
+              <!-- Integrantes (Sprites 32-bit reais + % + Incentivar) -->
+              <div class="pixel-label" style="margin-bottom:6px;"><span data-px-icon="hero"></span> INTEGRANTES DA GUILDA</div>
+              <div id="group-members-list" class="group-members-list" style="margin-bottom:12px;"></div>
+
+              <!-- Feed curto -->
+              <div class="pixel-label" style="margin-bottom:6px;"><span data-px-icon="scroll"></span> ATIVIDADES DO GRUPO</div>
+              <div id="group-feed-list" class="history-list" style="margin-bottom:12px;"></div>
+
+              <div class="battle-controls">
+                <button type="button" id="btn-group-newseason" class="pixel-btn btn-warning hidden"><span data-px-icon="refresh"></span> NOVA TEMPORADA</button>
+                <button type="button" id="btn-group-leave" class="pixel-btn btn-secondary"><span data-px-icon="cross"></span> SAIR DO GRUPO</button>
+              </div>
+            </div>
           </div>
         </div>
       </section>

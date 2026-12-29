@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v32-mood-sync-updater';
+const CACHE_NAME = 'healthyquest-v33-multiplayer-royal';
 const ASSETS = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const ASSETS = [
   './extras.css',
   './src/boot.js',
   './src/icons.js',
+  './src/group-royal.js',
   './src/widget-cloud.js',
   './src/audio.js',
   './manifest.webmanifest',

@@ -161,6 +161,7 @@ export const HERO_FRAMES = [
   { id: 'safira_onda', label: 'Safira Onda', emblem: 'health', unlockAch: 'ach_water_streak_7', desc: 'Cristal azul com brilho de maré' },
   { id: 'ouro_royal', label: 'Ouro Royal', emblem: 'royal', unlockAch: 'ach_boss_royal', desc: 'Coroa dourada do Palácio Royal' },
   { id: 'cosmica_neon', label: 'Cósmica ∞', emblem: 'tower', unlockAch: 'ach_dungeons_5', desc: 'Neon cósmico animado em órbita' },
+  { id: 'guilda_real', label: 'Guilda Real', emblem: 'royal', unlockAch: 'ach_boss_royal_group', desc: 'Brasão co-op dos campeões em grupo' },
   { id: 'suprema_66', label: 'Suprema 66', emblem: 'trophy', unlockAch: 'ach_days_66', desc: 'Aura lendária de ouro & prisma' }
 ];
 
@@ -188,6 +189,7 @@ export const ACHIEVEMENTS = [
   { id: 'ach_dungeons_5', icon: 'battle', title: 'Conquistador das Ilhas', desc: 'Vença 5 masmorras completas (100 fases)', target: 5, reward: 'Moldura Cósmica ∞', getVal: (s) => getCompletedDungeonsCount(s) },
   { id: 'ach_workouts_50', icon: 'energy', title: 'Lenda da Academia', desc: 'Complete 50 sessões de treino', target: 50, reward: 'Selo de Ferro Eterno', getVal: (s) => (s.workouts || []).length },
   { id: 'ach_boss_royal', icon: 'royal', title: 'Soberano do Palácio', desc: 'Derrote o Dragão do Sedentarismo', target: 1, reward: 'Moldura Ouro Royal', getVal: (s) => s.royalBossesDefeated || (s.persona?.bossDefeated ? 1 : 0) },
+  { id: 'ach_boss_royal_group', icon: 'trophy', title: 'Campeão da Guilda', desc: 'Derrote o Dragão do Sedentarismo em Grupo', target: 1, reward: 'Moldura Guilda Real', getVal: (s) => s.royalGroupBossesDefeated || 0 },
   { id: 'ach_dungeons_7', icon: 'trophy', title: 'Mestre do Arquipélago', desc: 'Vença todas as 7 masmorras (140 fases)', target: 7, reward: 'Coroa dos 7 Mares', getVal: (s) => getCompletedDungeonsCount(s) },
   { id: 'ach_days_66', icon: 'sun', title: 'Rotina Inabalável (66d)', desc: 'Treine em 66 dias diferentes!', target: 66, reward: 'Terreno Templo 66 + Moldura Suprema', getVal: (s) => new Set((s.workouts || []).map((w) => w.date)).size }
 ];

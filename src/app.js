@@ -31,6 +31,7 @@ import {
 import { HERO_CUSTOM_OPTIONS, drawHeroSprite, drawTerrainScene, drawMobSprite, drawItemSprite, drawArchipelagoMap } from './sprites.js';
 import { loadState, saveState, resetState, getTodayKey, getWeekKey } from './storage.js';
 import { pxIcon, hydratePixelIcons } from './icons.js';
+import { initGroupRoyal, renderGroupRoyal, syncGroupProgressSilent, syncGroupWeighInFromSolo } from './group-royal.js';
 import {
   getNotifPermission,
   requestNotifPermission,
@@ -301,6 +302,7 @@ function renderAll() {
   renderBattleTab();
   renderHealthTab();
   renderRankTab();
+  renderGroupRoyal();
 }
 
 function renderHud() {
@@ -729,6 +731,7 @@ function completeWorkout() {
   if (noteInput) noteInput.value = '';
   saveState(state);
   autoSyncCloud();
+  syncGroupProgressSilent();
   syncBattleMaxHp(false);
   renderAll();
   showToast(morningNow ? `BÔNUS MANHÃ (+10%)! ${labelName} (${sess.minutes}m): +${sess.xp} XP e +${gainedEnergy} Energia!` : `${labelName} (${sess.minutes}m)! +${sess.xp} XP e +${gainedEnergy} Energia!`);
@@ -1015,7 +1018,7 @@ function addWater(deltaMl) {
       showToast('BÔNUS ÁGUA MATINAL (antes 12:30)! +20 XP, +1 Poção e +1 Energia!');
     }
   }
-  saveState(state); autoSyncCloud(); renderAll();
+  saveState(state); autoSyncCloud(); syncGroupProgressSilent(); renderAll();
 }
 
 function buildRecipeCardHtml(r, isGenerated = false) {
@@ -1034,7 +1037,7 @@ function bindRecipeCardEvents(container) {
       state.recipesTotalCount = (state.recipesTotalCount || 0) + 1;
       state.stats.vit += 1; addEnergy(1); grantXpAndGold(15, 8);
       checkDailyQuest('recipe', 15, 'Alimentação Saudável');
-      saveState(state); autoSyncCloud(); renderAll();
+      saveState(state); autoSyncCloud(); syncGroupProgressSilent(); renderAll();
       showToast('Receita BR registrada! +15 XP, +1 VIT e +1 Energia!');
     });
   });
@@ -1215,7 +1218,7 @@ function logWeeklyWeighIn() {
   p.weighIns.unshift({ date: getTodayKey(), week: plan.currentWeek, weight: val, hitGoal });
   if (hitGoal) { p.destinyPoints = (p.destinyPoints || 0) + 1; grantXpAndGold(80, 50); addEnergy(2); showToast('PESAGEM DENTRO DA META! +1 pt, +80 XP, +50 Ouro e +2 Energia!'); }
   else { showToast(`Peso registrado (${val.toFixed(1)} kg). Sem pontos esta semana — continue firme!`, true); }
-  $('p-weighin-input').value = ''; saveState(state); autoSyncCloud(); renderAll();
+  $('p-weighin-input').value = ''; saveState(state); autoSyncCloud(); syncGroupWeighInFromSolo(val); renderAll();
 }
 
 function attackPersonaBoss() {
@@ -1382,6 +1385,16 @@ function closeOnboarding() { state.onboardingDone = true; saveState(state); $('o
 function init() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   hydratePixelIcons(document);
+  initGroupRoyal({
+    getState: () => state,
+    saveState,
+    getHeroCombatStats,
+    grantXpAndGold,
+    addEnergy,
+    showToast,
+    renderAll,
+    autoSyncCloud
+  });
   bindEvents();
   updateMorningClock();
   setInterval(updateMorningClock, 15000);

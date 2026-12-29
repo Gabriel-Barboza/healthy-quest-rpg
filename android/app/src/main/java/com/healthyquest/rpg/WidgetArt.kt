@@ -1236,6 +1236,7 @@ object WidgetArt {
             "safira_onda" -> "#38bdf8" to "#0284c7"
             "ouro_royal" -> "#facc15" to "#991b1b"
             "cosmica_neon" -> "#c084fc" to "#38bdf8"
+            "guilda_real" -> "#facc15" to "#dc2626"
             "suprema_66" -> "#fef08a" to "#e879f9"
             else -> "#5c548a" to "#0e0b18"
         }
