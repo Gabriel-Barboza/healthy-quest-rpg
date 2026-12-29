@@ -936,7 +936,7 @@ export function initGroupRoyal(deps) {
     ctx.showToast('Você saiu do grupo.');
   });
 
-  // Animação multi-frame do Dragão Co-op + sprites do grupo
+  // Animação fluida de 12 quadros do Dragão Co-op
   if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
     setInterval(() => {
       if (document.hidden) return;
@@ -944,10 +944,10 @@ export function initGroupRoyal(deps) {
       const slot = getActiveSlot(ctx.getState());
       const cg = slot ? cachedGroups.get(slot.code) : null;
       if (!rankActive || activeRoyalSubtab !== 'group' || !cg) return;
-      animFrame = (animFrame + 1) % 4;
+      animFrame = (animFrame + 1) % 12;
       const cv = $('group-boss-canvas');
       if (cv) drawMobSprite(cv, 'hydra3', (cg.barrierPct ?? 100) <= 25 ? '#c084fc' : '#dc2626', true, animFrame);
-    }, 380);
+    }, 200);
   }
 
   startPollingLoop();

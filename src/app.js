@@ -1398,25 +1398,30 @@ function init() {
   bindEvents();
   updateMorningClock();
   setInterval(updateMorningClock, 15000);
-  // Real multi-frame pixel sprite animation loop (respeita prefers-reduced-motion)
+  // Real multi-frame pixel sprite animation loop (4 frames herói/mobs, 12 frames Dragão do Sedentarismo!)
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (!reduceMotion) {
+    let dragonFrame = 0;
     setInterval(() => {
       if (document.hidden) return;
-      spriteAnimFrame = (spriteAnimFrame + 1) % 4;
+      dragonFrame = (dragonFrame + 1) % 12;
+      if (dragonFrame % 2 === 0) spriteAnimFrame = (spriteAnimFrame + 1) % 4;
       const heroTabActive = $('tab-hero')?.classList.contains('active');
       const battleTabActive = $('tab-battle')?.classList.contains('active') && battle.viewMode !== 'map';
       const rankTabActive = $('tab-rank')?.classList.contains('active');
-      if (heroTabActive) drawHeroSprite($('hero-canvas'), getHeroSpriteOptions(spriteAnimFrame));
+      if (heroTabActive && dragonFrame % 2 === 0) drawHeroSprite($('hero-canvas'), getHeroSpriteOptions(spriteAnimFrame));
       if (battleTabActive && battle.enemy) {
-        drawHeroSprite($('battle-hero-canvas'), getHeroSpriteOptions(spriteAnimFrame));
-        drawMobSprite($('enemy-canvas'), battle.enemy.sprite, battle.enemy.color, battle.enemy.isBoss, spriteAnimFrame);
+        if (dragonFrame % 2 === 0) drawHeroSprite($('battle-hero-canvas'), getHeroSpriteOptions(spriteAnimFrame));
+        const mobFrame = battle.enemy.sprite === 'hydra3' ? dragonFrame : spriteAnimFrame;
+        if (battle.enemy.sprite === 'hydra3' || dragonFrame % 2 === 0) {
+          drawMobSprite($('enemy-canvas'), battle.enemy.sprite, battle.enemy.color, battle.enemy.isBoss, mobFrame);
+        }
       }
       if (rankTabActive && state.persona?.active) {
         const plan = calcPersonaPlan(state.persona);
-        if (plan) drawMobSprite($('persona-boss-canvas'), 'hydra3', plan.bossBarrierPct <= 25 ? '#c084fc' : '#b91c1c', true, spriteAnimFrame);
+        if (plan) drawMobSprite($('persona-boss-canvas'), 'hydra3', plan.bossBarrierPct <= 25 ? '#c084fc' : '#b91c1c', true, dragonFrame);
       }
-    }, 380);
+    }, 200);
   }
   const switchToTab = (tabName) => {
     if (!tabName || !document.getElementById(`tab-${tabName}`)) return;

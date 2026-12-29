@@ -558,94 +558,224 @@ export function drawMobSprite(canvas, spriteType = 'slime', variantColor = '#4ad
   px(ctx, 7, 29, 18, 2, 'rgba(0,0,0,0.4)', scale);
 
   if (spriteType === 'hydra3') {
-    const b = mid || '#b91c1c';
-    const d = shadeHex(b, -55);
-    const dd = shadeHex(b, -88);
-    const l = shadeHex(b, 48);
-    const sp = shadeHex(b, 90);
-    const wLift = [0, -2, -1, 1][f];
-    const hL = [0, 1, 0, -1][f];
-    const hC = [0, -1, 1, 0][f];
-    const hR = [0, -1, 0, 1][f];
-    const tailX = [0, 1, 2, 1][f];
-    const mouthOpen = f === 1 || f === 2;
+    // Modelo refeito em 64x64 com 12 quadros reais de animação (f12: 0..11)
+    // e alto contraste visual entre asas (roxo-obsidiana + ossos dourados),
+    // 3 cabeças independentes (escarlate vivo + chifres + fogo) e tronco blindado!
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const s = canvas.width / 64;
+    const f12 = Math.abs(Math.floor(animFrame || 0)) % 12;
 
-    // Aura de brasas e chamas subindo ao redor do Dragão
-    px(ctx, 2, 3 - (f % 2), 2, 2, '#f97316', scale);
-    px(ctx, 28, 4 + (f % 2), 2, 2, '#facc15', scale);
-    px(ctx, 1, 20 - f, 1, 2, '#fef08a', scale);
-    px(ctx, 30, 19 - f, 1, 2, '#f97316', scale);
+    // Paleta de alta separação visual
+    const isVuln = mid === '#c084fc';
+    const bodyBase = isVuln ? '#9333ea' : '#dc2626';
+    const bodyDark = isVuln ? '#581c87' : '#991b1b';
+    const bodyDeep = isVuln ? '#3b0764' : '#5c0f14';
+    const bodyHi = isVuln ? '#d8b4fe' : '#f87171';
+    const bodySpec = isVuln ? '#f3e8ff' : '#fca5a5';
 
-    // Cauda espinhosa balançando atrás
-    px(ctx, 20 + tailX, 23, 7, 4, o, scale);
-    px(ctx, 21 + tailX, 24, 5, 2, d, scale);
-    px(ctx, 24 + tailX, 22, 3, 2, '#facc15', scale);
+    // Asas com cor própria (obsidiana/vinho-roxo + ossos claro-dourados) para destacar 100% das cabeças!
+    const wingMem = isVuln ? '#1e1b4b' : '#3b1238';
+    const wingMemHi = isVuln ? '#312e81' : '#631d59';
+    const wingMemDark = '#1a091f';
+    const wingBone = '#cbd5e1';
+    const wingBoneShade = '#64748b';
+    const horn = '#facc15';
+    const hornHi = '#fef9c3';
+    const hornShade = '#b45309';
 
-    // Asas batendo (esquerda e direita) com membrana, nervuras e garras
-    px(ctx, 0, 7 + wLift, 11, 15, o, scale);
-    px(ctx, 1, 8 + wLift, 9, 13, dd, scale);
-    px(ctx, 1, 8 + wLift, 8, 3, b, scale);
-    px(ctx, 2, 9 + wLift, 6, 1, l, scale);
-    px(ctx, 2, 12 + wLift, 6, 8, d, scale);
-    px(ctx, 3, 13 + wLift, 2, 6, b, scale);
-    px(ctx, 6, 13 + wLift, 2, 6, b, scale);
-    px(ctx, 0, 6 + wLift, 2, 2, '#facc15', scale);
+    // Curvas suaves de 12 quadros (ciclo completo de batida de asa + 3 cabeças + cauda + respiração)
+    const wingLift = [0, -3, -6, -8, -7, -4, 0, 4, 6, 5, 3, 1][f12];
+    const wingSpread = [0, 1, 2, 3, 2, 1, 0, -1, -2, -1, 0, 0][f12];
+    const bodyBob = [0, 0, -1, -1, -1, 0, 1, 1, 1, 1, 0, 0][f12];
+    const hLY = [0, -1, -2, -2, -1, 0, 1, 2, 2, 1, 0, 0][f12];
+    const hLX = [0, -1, -1, 0, 1, 1, 0, 0, -1, -1, 0, 0][f12];
+    const hCY = [1, 0, -1, -2, -2, -1, 0, 1, 2, 2, 1, 1][f12];
+    const hRY = [1, 2, 1, 0, -1, -2, -2, -1, 0, 1, 2, 1][f12];
+    const hRX = [0, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, 0][f12];
+    const tailWave = [-2, -1, 0, 1, 2, 3, 3, 2, 1, 0, -1, -2][f12];
 
-    px(ctx, 21, 7 + wLift, 11, 15, o, scale);
-    px(ctx, 22, 8 + wLift, 9, 13, dd, scale);
-    px(ctx, 23, 8 + wLift, 8, 3, b, scale);
-    px(ctx, 24, 9 + wLift, 6, 1, l, scale);
-    px(ctx, 24, 12 + wLift, 6, 8, d, scale);
-    px(ctx, 24, 13 + wLift, 2, 6, b, scale);
-    px(ctx, 27, 13 + wLift, 2, 6, b, scale);
-    px(ctx, 30, 6 + wLift, 2, 2, '#facc15', scale);
+    const fireLeft = f12 >= 2 && f12 <= 4;
+    const fireCenter = f12 >= 5 && f12 <= 8;
+    const fireRight = f12 >= 9 && f12 <= 11;
 
-    // Tronco blindado com placas peitorais douradas
-    px(ctx, 9, 14, 14, 13, o, scale);
-    px(ctx, 10, 15, 12, 11, dd, scale);
-    px(ctx, 11, 15, 10, 10, b, scale);
-    px(ctx, 12, 16, 8, 9, '#ea580c', scale);
-    px(ctx, 13, 17, 6, 2, '#facc15', scale);
-    px(ctx, 14, 17, 4, 1, '#fef9c3', scale);
-    px(ctx, 13, 20, 6, 2, '#facc15', scale);
-    px(ctx, 14, 23, 4, 2, '#fb923c', scale);
+    // Aura de chefe e sombra no chão
+    px(ctx, 8, 57, 48, 5, 'rgba(0,0,0,0.55)', s);
+    px(ctx, 14, 59, 36, 3, 'rgba(0,0,0,0.4)', s);
+    px(ctx, 4, 4, 56, 52, isVuln ? 'rgba(192,132,252,0.12)' : 'rgba(220,38,38,0.12)', s);
 
-    // 3 Pescoços com escamas dorsais
-    px(ctx, 5, 10 + hL, 5, 7, o, scale); px(ctx, 6, 11 + hL, 3, 6, b, scale); px(ctx, 6, 11 + hL, 1, 5, l, scale);
-    px(ctx, 14, 7 + hC, 4, 10, o, scale); px(ctx, 15, 8 + hC, 2, 9, b, scale); px(ctx, 15, 8 + hC, 1, 7, sp, scale);
-    px(ctx, 22, 10 + hR, 5, 7, o, scale); px(ctx, 23, 11 + hR, 3, 6, b, scale); px(ctx, 25, 11 + hR, 1, 5, l, scale);
+    // Partículas de brasas subindo (ciclo de 12 quadros)
+    const emY1 = 50 - ((f12 * 4) % 44);
+    const emY2 = 52 - (((f12 + 5) * 4) % 44);
+    const emY3 = 48 - (((f12 + 9) * 4) % 44);
+    px(ctx, 5 + (f12 % 3), emY1, 2, 2, '#f97316', s);
+    px(ctx, 56 - (f12 % 3), emY2, 2, 2, '#facc15', s);
+    px(ctx, 31 + ((f12 % 2) * 2), emY3, 1, 2, '#fef08a', s);
 
-    // Cabeça Esquerda
-    px(ctx, 2, 4 + hL, 8, 8, o, scale); px(ctx, 3, 5 + hL, 6, 6, b, scale); px(ctx, 4, 5 + hL, 4, 2, l, scale);
-    px(ctx, 2, 2 + hL, 2, 3, '#facc15', scale); px(ctx, 6, 3 + hL, 2, 2, '#fde047', scale);
-    px(ctx, 4, 7 + hL, 2, 2, '#fef08a', scale); px(ctx, 4, 7 + hL, 1, 1, '#ffffff', scale);
-    px(ctx, 3, 10 + hL, 2, 1, '#ffffff', scale);
-    if (f === 1) { px(ctx, 0, 9 + hL, 2, 2, '#f97316', scale); px(ctx, 1, 9 + hL, 1, 1, '#fef08a', scale); }
+    // === 1. CAUDA LONGA COM ESPINHOS E PONTA DE LANÇA ===
+    px(ctx, 40, 46 + bodyBob, 12 + tailWave, 6, o, s);
+    px(ctx, 41, 47 + bodyBob, 10 + tailWave, 4, bodyDark, s);
+    px(ctx, 42, 47 + bodyBob, 8 + tailWave, 2, bodyBase, s);
+    px(ctx, 50 + tailWave, 42 + bodyBob, 7, 8, o, s);
+    px(ctx, 51 + tailWave, 43 + bodyBob, 5, 6, hornShade, s);
+    px(ctx, 52 + tailWave, 43 + bodyBob, 4, 4, horn, s);
+    px(ctx, 54 + tailWave, 42 + bodyBob, 2, 2, hornHi, s);
 
-    // Cabeça Central (Rei — coroa de chifres + bafo de fogo nos frames 1-2!)
-    px(ctx, 11, 1 + hC, 10, 9, o, scale); px(ctx, 12, 2 + hC, 8, 7, b, scale); px(ctx, 13, 2 + hC, 6, 2, l, scale);
-    px(ctx, 14, 2 + hC, 4, 1, sp, scale);
-    px(ctx, 11, 0 + hC, 2, 3, '#facc15', scale); px(ctx, 19, 0 + hC, 2, 3, '#facc15', scale);
-    px(ctx, 15, 0 + hC, 2, 2, '#fef08a', scale);
-    px(ctx, 13, 5 + hC, 2, 2, '#fef08a', scale); px(ctx, 17, 5 + hC, 2, 2, '#fef08a', scale);
-    px(ctx, 13, 5 + hC, 1, 1, '#ffffff', scale); px(ctx, 17, 5 + hC, 1, 1, '#ffffff', scale);
-    px(ctx, 13, 8 + hC, 2, 1, '#ffffff', scale); px(ctx, 17, 8 + hC, 2, 1, '#ffffff', scale);
-    if (mouthOpen) {
-      px(ctx, 14, 9 + hC, 4, 2, '#dc2626', scale);
-      px(ctx, 15, 10 + hC, 2, 2, '#f97316', scale);
-      px(ctx, 15, 11 + hC, 2, 1, '#fef08a', scale);
+    // === 2. ASAS GIGANTES (BEM SEPARADAS DAS CABEÇAS — MEMBRANA ROXO-OBSIDIANA + OSSOS CLAROS) ===
+    const wy = 18 + wingLift + bodyBob;
+    const lx = Math.max(0, 2 - wingSpread);
+    const rx = Math.min(44, 42 + wingSpread);
+
+    // Asa Esquerda
+    px(ctx, lx, wy, 20, 24, o, s);
+    px(ctx, lx + 1, wy + 1, 18, 21, wingMemDark, s);
+    px(ctx, lx + 2, wy + 3, 16, 17, wingMem, s);
+    px(ctx, lx + 3, wy + 5, 13, 8, wingMemHi, s);
+    // Recortes (pontas de morcego na base da asa)
+    px(ctx, lx + 3, wy + 20, 4, 4, '#00000000', s);
+    ctx.clearRect(Math.floor((lx + 3) * s), Math.floor((wy + 20) * s), Math.ceil(4 * s), Math.ceil(4 * s));
+    ctx.clearRect(Math.floor((lx + 10) * s), Math.floor((wy + 21) * s), Math.ceil(4 * s), Math.ceil(3 * s));
+    // Osso superior + falanges da asa esquerda (destaca contorno!)
+    px(ctx, lx + 1, wy + 1, 18, 3, wingBone, s);
+    px(ctx, lx + 1, wy + 3, 18, 1, wingBoneShade, s);
+    px(ctx, lx + 1, wy - 2, 3, 4, horn, s); // Garra da ponta
+    px(ctx, lx + 2, wy - 2, 1, 2, hornHi, s);
+    px(ctx, lx + 6, wy + 4, 2, 15, wingBoneShade, s);
+    px(ctx, lx + 12, wy + 4, 2, 16, wingBoneShade, s);
+
+    // Asa Direita
+    px(ctx, rx, wy, 20, 24, o, s);
+    px(ctx, rx + 1, wy + 1, 18, 21, wingMemDark, s);
+    px(ctx, rx + 2, wy + 3, 16, 17, wingMem, s);
+    px(ctx, rx + 4, wy + 5, 13, 8, wingMemHi, s);
+    ctx.clearRect(Math.floor((rx + 6) * s), Math.floor((wy + 21) * s), Math.ceil(4 * s), Math.ceil(3 * s));
+    ctx.clearRect(Math.floor((rx + 13) * s), Math.floor((wy + 20) * s), Math.ceil(4 * s), Math.ceil(4 * s));
+    // Osso superior + falanges da asa direita
+    px(ctx, rx + 1, wy + 1, 18, 3, wingBone, s);
+    px(ctx, rx + 1, wy + 3, 18, 1, wingBoneShade, s);
+    px(ctx, rx + 16, wy - 2, 3, 4, horn, s); // Garra da ponta
+    px(ctx, rx + 17, wy - 2, 1, 2, hornHi, s);
+    px(ctx, rx + 6, wy + 4, 2, 16, wingBoneShade, s);
+    px(ctx, rx + 12, wy + 4, 2, 15, wingBoneShade, s);
+
+    // === 3. TRONCO BLINDADO + PLACAS PEITORAIS DOURADAS + PATAS ===
+    const ty = 30 + bodyBob;
+    px(ctx, 20, ty, 24, 23, o, s);
+    px(ctx, 21, ty + 1, 22, 21, bodyDeep, s);
+    px(ctx, 22, ty + 1, 20, 19, bodyDark, s);
+    px(ctx, 24, ty + 2, 16, 17, bodyBase, s);
+    // Peitoral de escamas douradas/âmbar
+    px(ctx, 25, ty + 4, 14, 15, '#c2410c', s);
+    px(ctx, 26, ty + 5, 12, 3, horn, s); px(ctx, 28, ty + 5, 8, 1, hornHi, s);
+    px(ctx, 26, ty + 10, 12, 3, horn, s); px(ctx, 28, ty + 10, 8, 1, hornHi, s);
+    px(ctx, 27, ty + 15, 10, 3, '#f59e0b', s);
+    // Espinhos nos ombros
+    px(ctx, 18, ty + 1, 4, 4, horn, s); px(ctx, 42, ty + 1, 4, 4, horn, s);
+
+    // Patas musculosas com 3 garras douradas cada
+    px(ctx, 18, 50 + bodyBob, 11, 9, o, s);
+    px(ctx, 19, 51 + bodyBob, 9, 7, bodyDark, s);
+    px(ctx, 20, 51 + bodyBob, 6, 4, bodyBase, s);
+    px(ctx, 18, 57 + bodyBob, 2, 2, horn, s); px(ctx, 22, 57 + bodyBob, 2, 2, horn, s); px(ctx, 26, 57 + bodyBob, 2, 2, horn, s);
+
+    px(ctx, 35, 50 + bodyBob, 11, 9, o, s);
+    px(ctx, 36, 51 + bodyBob, 9, 7, bodyDark, s);
+    px(ctx, 38, 51 + bodyBob, 6, 4, bodyBase, s);
+    px(ctx, 36, 57 + bodyBob, 2, 2, horn, s); px(ctx, 40, 57 + bodyBob, 2, 2, horn, s); px(ctx, 44, 57 + bodyBob, 2, 2, horn, s);
+
+    // === 4. PESCOÇOS LONGOS & SERPENTINOS (SEPARANDO BEM AS 3 CABEÇAS) ===
+    // Pescoço Esquerdo
+    px(ctx, 16 + hLX, 21 + hLY, 7, 13, o, s);
+    px(ctx, 17 + hLX, 22 + hLY, 5, 11, bodyDark, s);
+    px(ctx, 18 + hLX, 22 + hLY, 3, 10, bodyBase, s);
+    px(ctx, 18 + hLX, 23 + hLY, 1, 8, bodyHi, s);
+    px(ctx, 21 + hLX, 24 + hLY, 2, 2, horn, s);
+    // Pescoço Central
+    px(ctx, 28, 14 + hCY, 8, 18, o, s);
+    px(ctx, 29, 15 + hCY, 6, 16, bodyDark, s);
+    px(ctx, 30, 15 + hCY, 4, 15, bodyBase, s);
+    px(ctx, 30, 16 + hCY, 2, 12, bodyHi, s);
+    px(ctx, 31, 19 + hCY, 2, 2, horn, s); px(ctx, 31, 24 + hCY, 2, 2, horn, s);
+    // Pescoço Direito
+    px(ctx, 41 + hRX, 21 + hRY, 7, 13, o, s);
+    px(ctx, 42 + hRX, 22 + hRY, 5, 11, bodyDark, s);
+    px(ctx, 43 + hRX, 22 + hRY, 3, 10, bodyBase, s);
+    px(ctx, 45 + hRX, 23 + hRY, 1, 8, bodyHi, s);
+    px(ctx, 41 + hRX, 24 + hRY, 2, 2, horn, s);
+
+    // === 5. CABEÇA ESQUERDA (PERFIL FEROZ + CHIFRES + SOPRO DE FOGO F2-F4) ===
+    const lxH = 8 + hLX, lyH = 10 + hLY;
+    px(ctx, lxH, lyH, 14, 13, o, s);
+    px(ctx, lxH - 2, lyH + 4, 5, 7, o, s); // Focinho alongado pra esquerda
+    px(ctx, lxH + 1, lyH + 1, 12, 11, bodyDark, s);
+    px(ctx, lxH + 1, lyH + 1, 11, 8, bodyBase, s);
+    px(ctx, lxH - 1, lyH + 5, 5, 5, bodyBase, s);
+    px(ctx, lxH + 2, lyH + 2, 8, 3, bodyHi, s);
+    px(ctx, lxH + 3, lyH + 2, 4, 1, bodySpec, s);
+    // Chifres curvados
+    px(ctx, lxH + 9, lyH - 4, 3, 5, o, s); px(ctx, lxH + 10, lyH - 3, 2, 4, horn, s); px(ctx, lxH + 10, lyH - 3, 1, 2, hornHi, s);
+    px(ctx, lxH + 5, lyH - 2, 3, 3, horn, s);
+    // Olho brilhante + presas
+    px(ctx, lxH + 3, lyH + 5, 4, 3, o, s);
+    px(ctx, lxH + 4, lyH + 6, 3, 2, '#fef08a', s);
+    px(ctx, lxH + 4, lyH + 6, 1, 1, '#ffffff', s);
+    px(ctx, lxH, lyH + 10, 2, 2, '#ffffff', s); px(ctx, lxH + 4, lyH + 10, 2, 2, '#ffffff', s);
+    if (fireLeft) {
+      const fLen = f12 === 3 ? 7 : 4;
+      px(ctx, lxH - 2 - fLen, lyH + 8, fLen, 4, '#dc2626', s);
+      px(ctx, lxH - 1 - fLen, lyH + 9, fLen - 1, 2, '#f97316', s);
+      px(ctx, lxH - 3, lyH + 9, 2, 2, '#fef9c3', s);
     }
 
-    // Cabeça Direita
-    px(ctx, 22, 4 + hR, 8, 8, o, scale); px(ctx, 23, 5 + hR, 6, 6, b, scale); px(ctx, 24, 5 + hR, 4, 2, l, scale);
-    px(ctx, 28, 2 + hR, 2, 3, '#facc15', scale); px(ctx, 24, 3 + hR, 2, 2, '#fde047', scale);
-    px(ctx, 26, 7 + hR, 2, 2, '#fef08a', scale); px(ctx, 27, 7 + hR, 1, 1, '#ffffff', scale);
-    px(ctx, 27, 10 + hR, 2, 1, '#ffffff', scale);
-    if (f === 3) { px(ctx, 30, 9 + hR, 2, 2, '#f97316', scale); px(ctx, 30, 9 + hR, 1, 1, '#fef08a', scale); }
+    // === 6. CABEÇA DIREITA (PERFIL OPOSTO + CHIFRES + FAÍSCAS F9-F11) ===
+    const rxH = 42 + hRX, ryH = 10 + hRY;
+    px(ctx, rxH, ryH, 14, 13, o, s);
+    px(ctx, rxH + 11, ryH + 4, 5, 7, o, s); // Focinho alongado pra direita
+    px(ctx, rxH + 1, ryH + 1, 12, 11, bodyDark, s);
+    px(ctx, rxH + 2, ryH + 1, 11, 8, bodyBase, s);
+    px(ctx, rxH + 10, ryH + 5, 5, 5, bodyBase, s);
+    px(ctx, rxH + 4, ryH + 2, 8, 3, bodyHi, s);
+    px(ctx, rxH + 7, ryH + 2, 4, 1, bodySpec, s);
+    // Chifres curvados
+    px(ctx, rxH + 2, ryH - 4, 3, 5, o, s); px(ctx, rxH + 2, ryH - 3, 2, 4, horn, s); px(ctx, rxH + 3, ryH - 3, 1, 2, hornHi, s);
+    px(ctx, rxH + 6, ryH - 2, 3, 3, horn, s);
+    // Olho brilhante + presas
+    px(ctx, rxH + 7, ryH + 5, 4, 3, o, s);
+    px(ctx, rxH + 7, ryH + 6, 3, 2, '#fef08a', s);
+    px(ctx, rxH + 9, ryH + 6, 1, 1, '#ffffff', s);
+    px(ctx, rxH + 12, ryH + 10, 2, 2, '#ffffff', s); px(ctx, rxH + 8, ryH + 10, 2, 2, '#ffffff', s);
+    if (fireRight) {
+      const fLen = f12 === 10 ? 7 : 4;
+      px(ctx, rxH + 16, ryH + 8, fLen, 4, '#dc2626', s);
+      px(ctx, rxH + 16, ryH + 9, fLen - 1, 2, '#f97316', s);
+      px(ctx, rxH + 15, ryH + 9, 2, 2, '#fef9c3', s);
+    }
 
-    // Patas com garras douradas
-    px(ctx, 8, 25, 6, 5, o, scale); px(ctx, 9, 26, 4, 3, d, scale); px(ctx, 8, 28, 2, 1, '#facc15', scale); px(ctx, 11, 28, 2, 1, '#facc15', scale);
-    px(ctx, 18, 25, 6, 5, o, scale); px(ctx, 19, 26, 4, 3, d, scale); px(ctx, 19, 28, 2, 1, '#facc15', scale); px(ctx, 22, 28, 2, 1, '#facc15', scale);
+    // === 7. CABEÇA CENTRAL REI (FRONTAL IMPONENTE + COROA DE 3 CHIFRES + SOPRO F5-F8) ===
+    const cxH = 23, cyH = 3 + hCY;
+    px(ctx, cxH, cyH, 18, 15, o, s);
+    px(ctx, cxH + 1, cyH + 1, 16, 13, bodyDark, s);
+    px(ctx, cxH + 2, cyH + 1, 14, 11, bodyBase, s);
+    px(ctx, cxH + 3, cyH + 2, 12, 4, bodyHi, s);
+    px(ctx, cxH + 5, cyH + 2, 8, 2, bodySpec, s);
+    // Coroa real de 3 chifres dourados
+    px(ctx, cxH - 1, cyH - 4, 4, 6, o, s); px(ctx, cxH, cyH - 3, 2, 4, horn, s); px(ctx, cxH, cyH - 3, 1, 2, hornHi, s);
+    px(ctx, cxH + 15, cyH - 4, 4, 6, o, s); px(ctx, cxH + 16, cyH - 3, 2, 4, horn, s); px(ctx, cxH + 17, cyH - 3, 1, 2, hornHi, s);
+    px(ctx, cxH + 7, cyH - 3, 4, 4, o, s); px(ctx, cxH + 8, cyH - 2, 2, 3, hornHi, s);
+    // Olhos ferozes frontais com sobrancelhas inclinadas
+    px(ctx, cxH + 3, cyH + 6, 4, 3, o, s); px(ctx, cxH + 11, cyH + 6, 4, 3, o, s);
+    px(ctx, cxH + 4, cyH + 7, 3, 2, '#fef08a', s); px(ctx, cxH + 11, cyH + 7, 3, 2, '#fef08a', s);
+    px(ctx, cxH + 5, cyH + 7, 1, 1, '#ffffff', s); px(ctx, cxH + 12, cyH + 7, 1, 1, '#ffffff', s);
+    // Focinho + presas afiadas
+    px(ctx, cxH + 7, cyH + 10, 1, 1, o, s); px(ctx, cxH + 10, cyH + 10, 1, 1, o, s);
+    px(ctx, cxH + 4, cyH + 12, 2, 2, '#ffffff', s); px(ctx, cxH + 12, cyH + 12, 2, 2, '#ffffff', s);
+    if (fireCenter) {
+      const fH = (f12 === 6 || f12 === 7) ? 7 : 4;
+      px(ctx, cxH + 5, cyH + 13, 8, fH, '#dc2626', s);
+      px(ctx, cxH + 6, cyH + 13, 6, fH - 1, '#f97316', s);
+      px(ctx, cxH + 7, cyH + 13, 4, Math.max(2, fH - 2), '#facc15', s);
+      px(ctx, cxH + 8, cyH + 13, 2, 2, '#ffffff', s);
+    }
     return;
   }
 

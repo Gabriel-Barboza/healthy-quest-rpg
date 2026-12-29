@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v34-3groups-guild-widget';
+const CACHE_NAME = 'healthyquest-v35-dragon-12frames';
 const ASSETS = [
   './',
   './index.html',
