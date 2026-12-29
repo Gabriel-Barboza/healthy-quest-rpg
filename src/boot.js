@@ -375,6 +375,28 @@ function setupApkPanel() {
   panel.classList.remove('hidden');
   const status = document.getElementById('apk-status');
   window.hqApkStatus = (m) => { if (status) status.textContent = m; };
+  window.hqNotifyApkUpdate = (remoteVer) => {
+    if (!remoteVer || document.getElementById('hq-apk-update-banner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'hq-apk-update-banner';
+    bar.className = 'hq-install-banner';
+    bar.style.borderColor = '#4ade80';
+    bar.innerHTML = `<div class="hq-ib-text"><strong>${pxIcon('refresh')} Nova versão v${String(remoteVer).replace(/[<>&"]/g, '')}</strong><span>Atualização do APK disponível com melhorias!</span></div>
+      <div class="hq-ib-actions"><button type="button" class="pixel-btn btn-primary" id="hq-upd-now">ATUALIZAR</button><button type="button" class="mini-btn" id="hq-upd-close">${pxIcon('cross')}</button></div>`;
+    const clockBar = document.getElementById('morning-clock-bar');
+    if (clockBar && clockBar.parentNode) clockBar.parentNode.insertBefore(bar, clockBar.nextSibling);
+    else document.body.prepend(bar);
+    bar.querySelector('#hq-upd-now')?.addEventListener('click', () => {
+      if (typeof br.checkUpdate === 'function') {
+        window.hqApkStatus('Baixando atualização…');
+        br.checkUpdate();
+      } else {
+        window.open(APK_DOWNLOAD_URL, '_blank');
+      }
+      bar.remove();
+    });
+    bar.querySelector('#hq-upd-close')?.addEventListener('click', () => bar.remove());
+  };
   const ver = document.getElementById('apk-version');
   try { if (ver && br.appVersion) ver.textContent = `v${br.appVersion()}`; } catch {}
 

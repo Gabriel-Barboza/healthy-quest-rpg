@@ -84,13 +84,59 @@ private fun bindHero4Frames(
     id3: Int
 ) {
     val mood = WidgetArt.computeHeroMood(state)
-    val isWeak = mood.id == "dehydrated" || mood.id == "sluggish"
-    val jumpY = if (isWeak) -8f else if (mood.id == "supercharged") -22f else -16f
-    val bobY = if (isWeak) 2f else if (mood.id == "supercharged") -8f else -5f
-    rv.setImageViewBitmap(id0, WidgetArt.drawHeroStageBitmap(state, if (jumping) jumpY else 0f, 0))
-    rv.setImageViewBitmap(id1, WidgetArt.drawHeroStageBitmap(state, bobY, 1))
-    rv.setImageViewBitmap(id2, WidgetArt.drawHeroStageBitmap(state, if (jumping) jumpY * 0.6f else 0f, 2))
-    rv.setImageViewBitmap(id3, WidgetArt.drawHeroStageBitmap(state, bobY * 0.5f, 3))
+    val ids = intArrayOf(id0, id1, id2, id3)
+    if (jumping) {
+        val isWeak = mood.id == "dehydrated" || mood.id == "sluggish"
+        val ys = when {
+            isWeak -> floatArrayOf(-8f, -3f, 2f, 2f)
+            mood.id == "supercharged" -> floatArrayOf(-24f, -14f, -4f, 0f)
+            else -> floatArrayOf(-16f, -8f, -2f, 0f)
+        }
+        val rots = if (mood.id == "supercharged") floatArrayOf(-5f, 5f, 0f, 0f) else floatArrayOf(0f, 0f, 0f, 0f)
+        val scs = if (mood.id == "supercharged") floatArrayOf(1.10f, 1.06f, 1.02f, 1f) else floatArrayOf(1f, 1f, 1f, 1f)
+        for (i in 0..3) {
+            rv.setImageViewBitmap(ids[i], WidgetArt.drawHeroStageBitmap(state, ys[i], i, rots[i], scs[i], scs[i]))
+        }
+        return
+    }
+    // Movimento 1:1 com @keyframes de extras.css para cada um dos 5 humores!
+    when (mood.id) {
+        "dehydrated" -> {
+            // hqHeroDehydrated: caído/encolhido (y: 2->4->4->2, scaleY: 0.95->0.92, scaleX: 1.03->1.05)
+            rv.setImageViewBitmap(id0, WidgetArt.drawHeroStageBitmap(state, 2f, 0, 0f, 1.03f, 0.95f))
+            rv.setImageViewBitmap(id1, WidgetArt.drawHeroStageBitmap(state, 4f, 1, 0f, 1.05f, 0.92f))
+            rv.setImageViewBitmap(id2, WidgetArt.drawHeroStageBitmap(state, 4f, 2, 0f, 1.05f, 0.92f))
+            rv.setImageViewBitmap(id3, WidgetArt.drawHeroStageBitmap(state, 2f, 3, 0f, 1.03f, 0.95f))
+        }
+        "sluggish" -> {
+            // hqHeroSluggish: balanço lento e sonolento (-2.5deg <-> +2.5deg)
+            rv.setImageViewBitmap(id0, WidgetArt.drawHeroStageBitmap(state, 1f, 0, -2.5f, 1f, 1f))
+            rv.setImageViewBitmap(id1, WidgetArt.drawHeroStageBitmap(state, 2f, 1, 0f, 1f, 1f))
+            rv.setImageViewBitmap(id2, WidgetArt.drawHeroStageBitmap(state, 2f, 2, 2.5f, 1f, 1f))
+            rv.setImageViewBitmap(id3, WidgetArt.drawHeroStageBitmap(state, 1f, 3, 0f, 1f, 1f))
+        }
+        "pumped" -> {
+            // hqHeroPumped: saltito energético (0 -> -7px, scale 1.03)
+            rv.setImageViewBitmap(id0, WidgetArt.drawHeroStageBitmap(state, 0f, 0, 0f, 1f, 1f))
+            rv.setImageViewBitmap(id1, WidgetArt.drawHeroStageBitmap(state, -7f, 1, 0f, 1.03f, 1.03f))
+            rv.setImageViewBitmap(id2, WidgetArt.drawHeroStageBitmap(state, 0f, 2, 0f, 1f, 1f))
+            rv.setImageViewBitmap(id3, WidgetArt.drawHeroStageBitmap(state, -6f, 3, 0f, 1.03f, 1.03f))
+        }
+        "supercharged" -> {
+            // hqHeroSuper: levitação heroica (0 -> -10px -> -4px -> -1px, scale 1.05)
+            rv.setImageViewBitmap(id0, WidgetArt.drawHeroStageBitmap(state, 0f, 0, 0f, 1f, 1f))
+            rv.setImageViewBitmap(id1, WidgetArt.drawHeroStageBitmap(state, -10f, 1, 0f, 1.05f, 1.05f))
+            rv.setImageViewBitmap(id2, WidgetArt.drawHeroStageBitmap(state, -4f, 2, 0f, 1.02f, 1.02f))
+            rv.setImageViewBitmap(id3, WidgetArt.drawHeroStageBitmap(state, -1f, 3, 0f, 1.01f, 1.01f))
+        }
+        else -> {
+            // mood-normal: respiração suave (bob 0 -> -4px)
+            rv.setImageViewBitmap(id0, WidgetArt.drawHeroStageBitmap(state, 0f, 0, 0f, 1f, 1f))
+            rv.setImageViewBitmap(id1, WidgetArt.drawHeroStageBitmap(state, -4f, 1, 0f, 1f, 1f))
+            rv.setImageViewBitmap(id2, WidgetArt.drawHeroStageBitmap(state, 0f, 2, 0f, 1f, 1f))
+            rv.setImageViewBitmap(id3, WidgetArt.drawHeroStageBitmap(state, -3f, 3, 0f, 1f, 1f))
+        }
+    }
 }
 
 fun refreshAllWidgets(context: Context) {

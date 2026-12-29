@@ -22,6 +22,8 @@ import org.json.JSONObject
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    @Volatile private var pendingUpdateVersion: String? = null
+    private var updateToastShown = false
 
     private val pullJs = "(function(){try{var raw=localStorage.getItem('fitquest_32bit_save_v2');if(raw&&window.AndroidBridge){window.AndroidBridge.syncStateJson(raw);}}catch(e){}})();"
 
@@ -51,9 +53,25 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 view?.evaluateJavascript(pullJs, null)
+                pendingUpdateVersion?.let { ver -> notifyWebUpdateBanner(ver) }
             }
         }
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
+
+        AppUpdater.checkLatestVersionAsync(applicationContext) { remoteVer, _ ->
+            pendingUpdateVersion = remoteVer
+            runOnUiThread {
+                if (!updateToastShown) {
+                    updateToastShown = true
+                    android.widget.Toast.makeText(
+                        applicationContext,
+                        "Nova versão do Healthy Quest (v$remoteVer) disponível!",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+                notifyWebUpdateBanner(remoteVer)
+            }
+        }
 
         val startTab = intent?.getStringExtra("tab")
         val targetUrl = if (!startTab.isNullOrBlank()) {
@@ -113,6 +131,12 @@ class MainActivity : AppCompatActivity() {
     private fun jsStatus(msg: String) {
         if (!::webView.isInitialized) return
         val js = "window.hqApkStatus&&window.hqApkStatus(${JSONObject.quote(msg)})"
+        runOnUiThread { webView.evaluateJavascript(js, null) }
+    }
+
+    private fun notifyWebUpdateBanner(remoteVer: String) {
+        if (!::webView.isInitialized) return
+        val js = "window.hqNotifyApkUpdate&&window.hqNotifyApkUpdate(${JSONObject.quote(remoteVer)})"
         runOnUiThread { webView.evaluateJavascript(js, null) }
     }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v31-32bit-icons';
+const CACHE_NAME = 'healthyquest-v32-mood-sync-updater';
 const ASSETS = [
   './',
   './index.html',

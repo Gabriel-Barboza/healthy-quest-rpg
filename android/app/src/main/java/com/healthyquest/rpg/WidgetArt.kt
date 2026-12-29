@@ -843,19 +843,60 @@ object WidgetArt {
 
     data class HeroMoodInfo(val id: String, val iconKey: String, val label: String)
 
+    /**
+     * 1:1 com getHeroMoodState() em src/data.js!
+     * Mesma ordem de prioridade: supercharged -> dehydrated -> pumped -> sluggish -> normal.
+     */
     fun computeHeroMood(state: JSONObject?): HeroMoodInfo {
-        val waterGoal = max(500, state?.optInt("waterGoalMl", 2000) ?: 2000)
+        val waterGoal = max(1, state?.optInt("waterGoalMl", 2000) ?: 2000)
         val waterMl = state?.optInt("waterTodayMl", 0) ?: 0
         val waterRatio = waterMl.toDouble() / waterGoal.toDouble()
-        val trainedToday = CloudSync.hasTrainedToday(state)
-        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
-        val lastWorkoutTs = state?.optLong("lastWorkoutTs", 0L) ?: 0L
-        val daysSinceWorkout = if (lastWorkoutTs > 0L) (System.currentTimeMillis() - lastWorkoutTs) / 86_400_000L else 0L
 
-        if (trainedToday && waterRatio >= 1.0) return HeroMoodInfo("supercharged", "moodSuper", "Imparável")
-        if (trainedToday || waterRatio >= 0.75) return HeroMoodInfo("pumped", "moodPumped", "Energizado")
-        if ((hour >= 11 && waterRatio < 0.25) || (hour >= 15 && waterRatio < 0.45)) return HeroMoodInfo("dehydrated", "moodDehydrated", "Com Sede")
-        if (lastWorkoutTs > 0L && daysSinceWorkout >= 2L) return HeroMoodInfo("sluggish", "moodSluggish", "Enferrujado")
+        val todayStr = CloudSync.todayKey()
+        val workouts = state?.optJSONArray("workouts")
+        var trainedToday = false
+        var latestDate = ""
+        if (workouts != null) {
+            for (i in 0 until workouts.length()) {
+                val d = workouts.optJSONObject(i)?.optString("date", "") ?: ""
+                if (d == todayStr) trainedToday = true
+                if (d > latestDate) latestDate = d
+            }
+        }
+
+        val daysSinceWorkout = when {
+            trainedToday -> 0
+            latestDate.isNotEmpty() -> {
+                try {
+                    val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                    val lastMs = fmt.parse(latestDate)?.time ?: 0L
+                    val todayMs = fmt.parse(todayStr)?.time ?: System.currentTimeMillis()
+                    max(0, kotlin.math.round((todayMs - lastMs) / 86_400_000.0).toInt())
+                } catch (_: Exception) {
+                    99
+                }
+            }
+            else -> 99
+        }
+
+        // 1. Modo Pico: treinou hoje E bateu 100% da meta de água
+        if (trainedToday && waterRatio >= 1.0) {
+            return HeroMoodInfo("supercharged", "moodSuper", "Imparável")
+        }
+        // 2. Desidratado: menos de 25% da meta de água
+        if (waterRatio < 0.25) {
+            return HeroMoodInfo("dehydrated", "moodDehydrated", "Com sede")
+        }
+        // 3. Em forma / Bem hidratado: treinou hoje OU (>=75% água E treinou nos últimos 2 dias)
+        if (trainedToday || (waterRatio >= 0.75 && daysSinceWorkout <= 2)) {
+            return HeroMoodInfo("pumped", "moodPumped", if (trainedToday) "Em forma" else "Bem hidratado")
+        }
+        // 4. Enferrujado: 3+ dias sem treinar (ou nenhum treino registrado)
+        if (daysSinceWorkout >= 3) {
+            val suffix = if (daysSinceWorkout < 90) " (${daysSinceWorkout}d)" else ""
+            return HeroMoodInfo("sluggish", "moodSluggish", "Enferrujado$suffix")
+        }
+        // 5. Normal / Pronto
         return HeroMoodInfo("normal", "moodNormal", "Pronto")
     }
 
@@ -1133,7 +1174,14 @@ object WidgetArt {
      * Renderiza o palco 96x96 (2x = 192x192) com terreno real, moldura real,
      * todos os 5 estados de humor, feixe celestial e 4 quadros multi-frame!
      */
-    fun drawHeroStageBitmap(state: JSONObject?, yOffsetPx: Float = 0f, frame: Int = 0): Bitmap {
+    fun drawHeroStageBitmap(
+        state: JSONObject?,
+        yOffsetPx: Float = 0f,
+        frame: Int = 0,
+        rotDeg: Float = 0f,
+        scaleX: Float = 1f,
+        scaleY: Float = 1f
+    ): Bitmap {
         val size = 192
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
@@ -1168,7 +1216,15 @@ object WidgetArt {
         val heroSize = 168f
         val ox = (size - heroSize) / 2f
         val oy = (size - heroSize) / 2f + yOffsetPx
+        val pivotX = size / 2f
+        val pivotY = size * 0.78f
+        c.save()
+        c.translate(pivotX, pivotY)
+        if (rotDeg != 0f) c.rotate(rotDeg)
+        if (scaleX != 1f || scaleY != 1f) c.scale(scaleX, scaleY)
+        c.translate(-pivotX, -pivotY)
         drawRealHeroSprite32(c, ox, oy, heroSize, state, mood.id, frame)
+        c.restore()
 
         // Molduras ornamentadas 1:1 com styles.css (.frame-*)
         val (outerHex, innerHex) = when (frameId) {

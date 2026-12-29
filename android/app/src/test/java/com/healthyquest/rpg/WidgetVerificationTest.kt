@@ -135,9 +135,9 @@ class WidgetVerificationTest {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         val posted = org.robolectric.Shadows.shadowOf(nm).allNotifications
         assertTrue("Notificação de teste deve ser publicada", posted.isNotEmpty())
-        assertEquals("1.31.0", AppUpdater.versionName(ctx))
-        assertEquals(15L, AppUpdater.parseRemoteBuildCode("Notas...\nVERSION=1.31.0\nBUILD_CODE=15"))
-        assertEquals("1.31.0", AppUpdater.parseRemoteVersionName("VERSION=1.31.0\nBUILD_CODE=15"))
+        assertEquals("1.32.0", AppUpdater.versionName(ctx))
+        assertEquals(16L, AppUpdater.parseRemoteBuildCode("Notas...\nVERSION=1.32.0\nBUILD_CODE=16"))
+        assertEquals("1.32.0", AppUpdater.parseRemoteVersionName("VERSION=1.32.0\nBUILD_CODE=16"))
         assertEquals(0L, AppUpdater.parseRemoteBuildCode("sem versao"))
     }
 
@@ -160,6 +160,30 @@ class WidgetVerificationTest {
 
         assertEquals(120, CloudSync.xpNeededForLevel(1))
         assertEquals(809, CloudSync.xpNeededForLevel(10))
+
+        // Paridade 1:1 de computeHeroMood com getHeroMoodState() de src/data.js:
+        // 1) Sem treinos e 80% de água -> Enferrujado (NÃO Energizado!)
+        val stNoWorkoutsHighWater = sampleState().apply {
+            put("waterTodayMl", 1600)
+            put("waterGoalMl", 2000)
+            put("workouts", JSONArray())
+        }
+        assertEquals("sluggish", WidgetArt.computeHeroMood(stNoWorkoutsHighWater).id)
+
+        // 2) Água < 25% -> Com sede (dehydrated)
+        val stThirsty = sampleState().apply {
+            put("waterTodayMl", 200)
+            put("waterGoalMl", 2000)
+        }
+        assertEquals("dehydrated", WidgetArt.computeHeroMood(stThirsty).id)
+
+        // 3) Treinou hoje + 100% água -> Imparável (supercharged)
+        val stSuper = sampleState().apply {
+            put("waterTodayMl", 2000)
+            put("waterGoalMl", 2000)
+            put("workouts", JSONArray().put(JSONObject().put("date", CloudSync.todayKey())))
+        }
+        assertEquals("supercharged", WidgetArt.computeHeroMood(stSuper).id)
 
         // Verifica todos os 9 terrenos + 10 molduras + gêneros
         val terrains = listOf("academia", "floresta", "lago", "cozinha_br", "vulcao", "arena_ferro", "palacio", "galaxia", "templo_66")

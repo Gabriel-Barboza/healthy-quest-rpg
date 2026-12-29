@@ -43,6 +43,29 @@ object AppUpdater {
         return VERSION_RX.find(body)?.groupValues?.getOrNull(1)
     }
 
+    /** Verifica silenciosamente se há APK mais novo no GitHub (não baixa nada, apenas avisa). */
+    fun checkLatestVersionAsync(ctx: Context, onUpdateAvailable: (remoteVersion: String, remoteBuildCode: Long) -> Unit) {
+        val appCtx = ctx.applicationContext
+        Thread {
+            try {
+                val localCode = versionCode(appCtx)
+                if (localCode <= 0L) return@Thread
+                val api = openWithRedirects(API, accept = "application/vnd.github+json")
+                if (api.responseCode == 200) {
+                    val root = JSONObject(api.inputStream.bufferedReader().use { it.readText() })
+                    val body = root.optString("body", "")
+                    val remoteCode = parseRemoteBuildCode(body)
+                    val remoteName = parseRemoteVersionName(body)
+                    if (remoteCode > localCode && !remoteName.isNullOrBlank()) {
+                        onUpdateAvailable(remoteName, remoteCode)
+                    }
+                }
+                api.disconnect()
+            } catch (_: Exception) {
+            }
+        }.start()
+    }
+
     /** Segue redirecionamentos HTTP (GitHub -> release-assets.githubusercontent.com) de forma explícita. */
     private fun openWithRedirects(initialUrl: String, accept: String? = null, maxHops: Int = 6): HttpURLConnection {
         var current = initialUrl
