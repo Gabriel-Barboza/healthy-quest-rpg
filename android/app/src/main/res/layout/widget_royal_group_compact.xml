@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_grp_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg_royal"
+    android:padding="8dp">
+
+    <ImageView
+        android:id="@+id/w_grp_banner"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="130"
+        android:scaleType="fitCenter"
+        android:contentDescription="Prazo do Grupo Royal" />
+
+    <ImageView
+        android:id="@+id/w_grp_heroes"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="126"
+        android:layout_marginTop="4dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Heróis do Grupo" />
+
+    <ImageView
+        android:id="@+id/w_grp_barrier"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="72"
+        android:layout_marginTop="3dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Barreira Coletiva" />
+</LinearLayout>

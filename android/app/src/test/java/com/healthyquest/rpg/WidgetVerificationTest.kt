@@ -135,9 +135,9 @@ class WidgetVerificationTest {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
         val posted = org.robolectric.Shadows.shadowOf(nm).allNotifications
         assertTrue("Notificação de teste deve ser publicada", posted.isNotEmpty())
-        assertEquals("1.33.0", AppUpdater.versionName(ctx))
-        assertEquals(17L, AppUpdater.parseRemoteBuildCode("Notas...\nVERSION=1.33.0\nBUILD_CODE=17"))
-        assertEquals("1.33.0", AppUpdater.parseRemoteVersionName("VERSION=1.33.0\nBUILD_CODE=17"))
+        assertEquals("1.34.0", AppUpdater.versionName(ctx))
+        assertEquals(18L, AppUpdater.parseRemoteBuildCode("Notas...\nVERSION=1.34.0\nBUILD_CODE=18"))
+        assertEquals("1.34.0", AppUpdater.parseRemoteVersionName("VERSION=1.34.0\nBUILD_CODE=18"))
         assertEquals(0L, AppUpdater.parseRemoteBuildCode("sem versao"))
     }
 
@@ -316,5 +316,26 @@ class WidgetVerificationTest {
         val cRoy = inflateAndMeasure(ctx, RoyalWidgetProvider.buildRemoteViews(ctx, st, compact = true), 780, 360)
         assertTrue(cRoy.findViewById<View>(R.id.w_royal_banner).height >= 40)
         renderViewToPng(cRoy, File(outDir, "preview_royal_4x2.png"))
+
+        // Verifica o 5º widget (Guilda Royal - Grupo Co-op com sprites reais dos amigos) em 4x4 e 4x2!
+        val sampleGroup = JSONObject().apply {
+            put("code", "RYL-TEST")
+            put("name", "Guilda Shape")
+            put("daysLeft", 42)
+            put("barrierPct", 55)
+            put("avgProgressPct", 45)
+            put("boss", JSONObject().apply { put("hp", 3600); put("maxHp", 3600) })
+            put("members", JSONArray().apply {
+                put(JSONObject().apply { put("id", "u1"); put("name", "Gabriel"); put("level", 12); put("progressPct", 60); put("moodId", "pumped") })
+                put(JSONObject().apply { put("id", "u2"); put("name", "Lucas"); put("level", 8); put("progressPct", 30); put("moodId", "normal") })
+            })
+        }
+        val vGrp = inflateAndMeasure(ctx, GroupRoyalWidgetProvider.buildRemoteViews(ctx, st, sampleGroup, compact = false), 780, 780)
+        assertTrue(vGrp.findViewById<View>(R.id.w_grp_heroes).height >= 60)
+        renderViewToPng(vGrp, File(outDir, "preview_royal_group.png"))
+
+        val cGrp = inflateAndMeasure(ctx, GroupRoyalWidgetProvider.buildRemoteViews(ctx, st, sampleGroup, compact = true), 780, 360)
+        assertTrue(cGrp.findViewById<View>(R.id.w_grp_heroes).height >= 40)
+        renderViewToPng(cGrp, File(outDir, "preview_royal_group_4x2.png"))
     }
 }

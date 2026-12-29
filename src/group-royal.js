@@ -11,14 +11,46 @@ import { drawHeroSprite, drawMobSprite } from './sprites.js';
 import { pxIcon } from './icons.js';
 import { playSpecialAttack, playHeroAttack, playHeal, playVictory } from './audio.js';
 
+const MAX_ACTIVE_GROUPS = 3;
+
 let ctx = null;
 let activeRoyalSubtab = 'solo'; // 'solo' | 'group'
-let cachedGroup = null;
+let addingNewGroup = false;
+const cachedGroups = new Map();
 let pollTimer = null;
 let animFrame = 0;
 let raidBusy = false;
 
 const $ = (id) => document.getElementById(id);
+
+function ensureGroupsList(state) {
+  if (!Array.isArray(state.royalGroups)) state.royalGroups = [];
+  if (state.royalGroups.length === 0 && state.royalGroup?.code) {
+    state.royalGroups.push({ ...state.royalGroup });
+    state.activeRoyalGroupCode = state.royalGroup.code;
+  }
+  if (state.royalGroups.length > 0 && !state.royalGroups.some((g) => g.code === state.activeRoyalGroupCode)) {
+    state.activeRoyalGroupCode = state.royalGroups[0].code;
+  }
+  return state.royalGroups;
+}
+
+function getActiveSlot(state) {
+  const list = ensureGroupsList(state);
+  if (list.length === 0) return null;
+  return list.find((g) => g.code === state.activeRoyalGroupCode) || list[0];
+}
+
+function mirrorActiveSlot(state) {
+  const slot = getActiveSlot(state);
+  if (slot) {
+    state.royalGroup = { ...state.royalGroup, ...slot };
+    state.activeRoyalGroupCode = slot.code;
+  } else {
+    state.royalGroup = { ...state.royalGroup, code: '', groupName: '', groupDeadlineDate: null, cachedMemberCount: 0, cachedBarrierPct: 100 };
+    state.activeRoyalGroupCode = '';
+  }
+}
 
 function escapeHtml(str) {
   return String(str || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -37,8 +69,8 @@ function getOrCreatePlayerId(state) {
   return state.royalGroup.playerId;
 }
 
-function computePrivateGroupPlan(state, effectiveDeadline = null) {
-  const g = state.royalGroup || {};
+function computePrivateGroupPlan(state, effectiveDeadline = null, slotOverride = null) {
+  const g = slotOverride || getActiveSlot(state) || state.royalGroup || {};
   const deadline = effectiveDeadline || g.groupDeadlineDate || g.deadlineDate;
   if (!deadline) return null;
   return calcPersonaPlan({
@@ -53,7 +85,8 @@ function computePrivateGroupPlan(state, effectiveDeadline = null) {
   });
 }
 
-function buildMemberSnapshot(state, overrideDeadline = null) {
+function buildMemberSnapshot(state, overrideDeadline = null, slotOverride = null) {
+  const slot = slotOverride || getActiveSlot(state) || state.royalGroup || {};
   const id = getOrCreatePlayerId(state);
   const tier = getHeroTier(state.level);
   const combat = ctx.getHeroCombatStats();
@@ -63,22 +96,22 @@ function buildMemberSnapshot(state, overrideDeadline = null) {
   const today = getTodayKey();
   const trainedToday = (state.workouts || []).some((w) => w.date === today);
   const waterPct = Math.min(100, Math.round(((state.waterTodayMl || 0) / Math.max(1, state.waterGoalMl || 2000)) * 100));
-  const plan = computePrivateGroupPlan(state, overrideDeadline);
-  const lastW = (state.royalGroup?.weighIns || [])[0];
+  const plan = computePrivateGroupPlan(state, overrideDeadline, slot);
+  const lastW = (slot.weighIns || [])[0];
   return {
     id,
     name: state.name || 'Herói',
     level: state.level || 1,
     rank: tier.rank,
     progressPct: plan ? plan.progressPct : 0,
-    destinyPoints: state.royalGroup?.destinyPoints || 0,
+    destinyPoints: slot.destinyPoints || 0,
     weekHitGoal: Boolean(lastW?.hitGoal),
     trainedToday,
     waterPct,
     moodId: mood.id,
     moodIcon: mood.iconKey || 'moodNormal',
     moodLabel: mood.label,
-    deadlineDate: overrideDeadline || state.royalGroup?.deadlineDate || null,
+    deadlineDate: overrideDeadline || slot.deadlineDate || null,
     atk: combat.atk,
     def: combat.def,
     maxHp: combat.maxHp,
@@ -111,9 +144,10 @@ async function apiGroupPost(payload) {
   return data;
 }
 
-async function fetchGroup(silent = true) {
+async function fetchGroup(silent = true, targetCode = null) {
   const state = ctx.getState();
-  const code = state.royalGroup?.code;
+  const slot = targetCode ? ensureGroupsList(state).find((g) => g.code === targetCode) : getActiveSlot(state);
+  const code = slot?.code;
   if (!code) return null;
   try {
     const res = await fetch(`/api/royal-group?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
@@ -130,34 +164,59 @@ async function fetchGroup(silent = true) {
   }
 }
 
-function applyGroupFromServer(group) {
+function applyGroupFromServer(group, draftPrivate = null) {
   if (!group) return;
-  cachedGroup = group;
+  cachedGroups.set(group.code, group);
   const state = ctx.getState();
+  const list = ensureGroupsList(state);
   const myId = getOrCreatePlayerId(state);
   const amInGroup = (group.members || []).some((m) => m.id === myId);
-  if (!amInGroup && state.royalGroup?.code === group.code) {
-    state.royalGroup.code = '';
-    state.royalGroup.groupName = '';
-    state.royalGroup.groupDeadlineDate = null;
-    cachedGroup = null;
+  let idx = list.findIndex((g) => g.code === group.code);
+
+  if (!amInGroup && idx >= 0) {
+    list.splice(idx, 1);
+    cachedGroups.delete(group.code);
+    mirrorActiveSlot(state);
     ctx.saveState(state);
-    ctx.showToast('Você foi removido do grupo pelo Líder.', true);
+    ctx.showToast(`Você foi removido do grupo "${group.name}".`, true);
     renderGroupRoyal();
     return;
   }
-  state.royalGroup.code = group.code;
-  state.royalGroup.groupName = group.name;
-  state.royalGroup.groupDeadlineDate = group.deadlineDate;
-  state.royalGroup.cachedMemberCount = (group.members || []).length;
-  state.royalGroup.cachedBarrierPct = group.barrierPct ?? 100;
 
-  // Vitória Co-op detectada! Recompensa única por temporada (+800 XP, +600 Ouro, Conquista + Moldura Guilda Real)
-  if (group.boss?.defeated && (state.royalGroup.rewardClaimedSeason || 0) < (group.season || 1)) {
-    state.royalGroup.rewardClaimedSeason = group.season || 1;
+  if (idx === -1) {
+    const base = draftPrivate || {
+      startWeight: state.persona?.currentWeight || 90,
+      currentWeight: state.persona?.currentWeight || 90,
+      goalLossKg: state.persona?.goalLossKg || 6,
+      startDate: getTodayKey(),
+      deadlineDate: group.deadlineDate,
+      weighInDay: state.persona?.weighInDay ?? 1,
+      destinyPoints: 0,
+      weighIns: [],
+      lastWeighInWeek: null,
+      rewardClaimedSeason: 0
+    };
+    list.push({ ...base, code: group.code });
+    idx = list.length - 1;
+    state.activeRoyalGroupCode = group.code;
+    addingNewGroup = false;
+  }
+
+  const slot = list[idx];
+  slot.code = group.code;
+  slot.groupName = group.name;
+  slot.groupDeadlineDate = group.deadlineDate;
+  slot.cachedMemberCount = (group.members || []).length;
+  slot.cachedBarrierPct = group.barrierPct ?? 100;
+  mirrorActiveSlot(state);
+
+  // Vitória Co-op detectada! Recompensa única por temporada de cada grupo
+  if (group.boss?.defeated && (slot.rewardClaimedSeason || 0) < (group.season || 1)) {
+    slot.rewardClaimedSeason = group.season || 1;
     state.royalGroupBossesDefeated = (state.royalGroupBossesDefeated || 0) + 1;
     ctx.grantXpAndGold(800, 600, false);
     ctx.addEnergy(4);
+    mirrorActiveSlot(state);
     ctx.saveState(state);
     ctx.autoSyncCloud();
     playVictory('royal');
@@ -215,37 +274,46 @@ function openGroupVictoryModal(group) {
 export async function syncGroupProgressSilent() {
   if (!ctx) return;
   const state = ctx.getState();
-  const code = state.royalGroup?.code;
-  if (!code) return;
-  try {
-    const member = buildMemberSnapshot(state);
-    const data = await apiGroupPost({ action: 'sync', code, memberId: member.id, member });
-    if (data.group) applyGroupFromServer(data.group);
-  } catch (err) {
-    if (err?.kicked) {
-      state.royalGroup.code = '';
-      cachedGroup = null;
-      ctx.saveState(state);
-      renderGroupRoyal();
+  const list = ensureGroupsList(state);
+  if (list.length === 0) return;
+  await Promise.all(list.map(async (slot) => {
+    try {
+      const member = buildMemberSnapshot(state, null, slot);
+      const data = await apiGroupPost({ action: 'sync', code: slot.code, memberId: member.id, member });
+      if (data.group) applyGroupFromServer(data.group);
+    } catch (err) {
+      if (err?.kicked) {
+        const idx = state.royalGroups.findIndex((x) => x.code === slot.code);
+        if (idx >= 0) state.royalGroups.splice(idx, 1);
+        cachedGroups.delete(slot.code);
+        mirrorActiveSlot(state);
+        ctx.saveState(state);
+        renderGroupRoyal();
+      }
     }
-  }
+  }));
 }
 
 /**
- * Chamado quando o usuário registra pesagem no Royal Solo — mantém o Grupo sincronizado!
+ * Chamado quando o usuário registra pesagem no Royal Solo — mantém TODOS os grupos (até 3) sincronizados!
  */
 export function syncGroupWeighInFromSolo(newWeight) {
   if (!ctx) return;
   const state = ctx.getState();
-  const g = state.royalGroup;
-  if (!g?.code) return;
-  g.currentWeight = newWeight;
-  g.lastWeighInWeek = getWeekKey(new Date());
-  const plan = computePrivateGroupPlan(state);
-  const hitGoal = plan ? Number((g.startWeight - newWeight).toFixed(2)) >= plan.expectedLossByNow * 0.85 : false;
-  g.weighIns = g.weighIns || [];
-  g.weighIns.unshift({ date: getTodayKey(), week: plan?.currentWeek || 1, weight: newWeight, hitGoal });
-  if (hitGoal) g.destinyPoints = (g.destinyPoints || 0) + 1;
+  const list = ensureGroupsList(state);
+  if (list.length === 0) return;
+  const wk = getWeekKey(new Date());
+  const today = getTodayKey();
+  for (const g of list) {
+    g.currentWeight = newWeight;
+    g.lastWeighInWeek = wk;
+    const plan = computePrivateGroupPlan(state, null, g);
+    const hitGoal = plan ? Number((g.startWeight - newWeight).toFixed(2)) >= plan.expectedLossByNow * 0.85 : false;
+    g.weighIns = g.weighIns || [];
+    g.weighIns.unshift({ date: today, week: plan?.currentWeek || 1, weight: newWeight, hitGoal });
+    if (hitGoal) g.destinyPoints = (g.destinyPoints || 0) + 1;
+  }
+  mirrorActiveSlot(state);
   ctx.saveState(state);
   syncGroupProgressSilent();
 }
@@ -479,19 +547,51 @@ export function renderGroupRoyal() {
 
   if (activeRoyalSubtab !== 'group') return;
 
+  const list = ensureGroupsList(state);
+  const slot = getActiveSlot(state);
+  const slotsBar = $('group-slots-bar');
+  if (slotsBar) {
+    if (list.length === 0) {
+      slotsBar.classList.add('hidden');
+      slotsBar.innerHTML = '';
+    } else {
+      slotsBar.classList.remove('hidden');
+      const chips = list.map((g) => `<button type="button" class="group-slot-chip ${!addingNewGroup && g.code === slot?.code ? 'active' : ''}" data-gslot="${g.code}">${pxIcon('royal')} ${escapeHtml((g.groupName || g.code).slice(0, 14))}</button>`).join('');
+      const addBtn = list.length < MAX_ACTIVE_GROUPS
+        ? `<button type="button" class="group-slot-chip is-add ${addingNewGroup ? 'active' : ''}" data-gslot-add="1">+ Novo (${list.length}/${MAX_ACTIVE_GROUPS})</button>`
+        : `<span class="muted-tag" style="align-self:center;">${list.length}/${MAX_ACTIVE_GROUPS} grupos</span>`;
+      slotsBar.innerHTML = chips + addBtn;
+      slotsBar.querySelectorAll('[data-gslot]').forEach((b) => {
+        b.addEventListener('click', () => {
+          addingNewGroup = false;
+          state.activeRoyalGroupCode = b.dataset.gslot;
+          mirrorActiveSlot(state);
+          ctx.saveState(state);
+          renderGroupRoyal();
+          fetchGroup(true, b.dataset.gslot);
+        });
+      });
+      slotsBar.querySelector('[data-gslot-add]')?.addEventListener('click', () => {
+        addingNewGroup = true;
+        renderGroupRoyal();
+      });
+    }
+  }
+
   const setupBox = $('group-setup-panel');
   const activeBox = $('group-active-panel');
-  const code = state.royalGroup?.code;
+  const cancelAddBtn = $('btn-group-cancel-add');
+  if (cancelAddBtn) cancelAddBtn.classList.toggle('hidden', list.length === 0);
 
-  if (!code) {
+  if (!slot || addingNewGroup) {
     setupBox?.classList.remove('hidden');
     activeBox?.classList.add('hidden');
     // Pré-preenche com os dados do Solo se disponíveis
     if ($('gp-weight') && !$('gp-weight').dataset.touched) {
-      $('gp-weight').value = state.persona?.currentWeight || state.royalGroup?.startWeight || 90;
+      $('gp-weight').value = state.persona?.currentWeight || slot?.currentWeight || 90;
     }
     if ($('gp-loss') && !$('gp-loss').dataset.touched) {
-      $('gp-loss').value = state.persona?.goalLossKg || state.royalGroup?.goalLossKg || 6;
+      $('gp-loss').value = state.persona?.goalLossKg || slot?.goalLossKg || 6;
     }
     if ($('gp-deadline') && !$('gp-deadline').value) {
       const defEnd = state.persona?.deadlineDate || (() => {
@@ -506,9 +606,10 @@ export function renderGroupRoyal() {
   setupBox?.classList.add('hidden');
   activeBox?.classList.remove('hidden');
 
+  const cachedGroup = cachedGroups.get(slot.code);
   if (!cachedGroup) {
     if ($('group-loading-msg')) $('group-loading-msg').classList.remove('hidden');
-    fetchGroup(true);
+    fetchGroup(true, slot.code);
     return;
   }
   if ($('group-loading-msg')) $('group-loading-msg').classList.add('hidden');
@@ -533,16 +634,16 @@ export function renderGroupRoyal() {
   if ($('group-barrier-fill')) $('group-barrier-fill').style.width = `${barrier}%`;
 
   // Sua meta privada (baseada na MAIOR data do grupo!)
-  const myPlan = computePrivateGroupPlan(state, group.deadlineDate);
+  const myPlan = computePrivateGroupPlan(state, group.deadlineDate, slot);
   if (myPlan) {
-    if ($('group-my-start')) $('group-my-start').textContent = `${Number(state.royalGroup.startWeight).toFixed(1)} kg`;
-    if ($('group-my-current')) $('group-my-current').textContent = `${Number(state.royalGroup.currentWeight).toFixed(1)} kg`;
+    if ($('group-my-start')) $('group-my-start').textContent = `${Number(slot.startWeight).toFixed(1)} kg`;
+    if ($('group-my-current')) $('group-my-current').textContent = `${Number(slot.currentWeight).toFixed(1)} kg`;
     if ($('group-my-target')) $('group-my-target').textContent = `${myPlan.targetWeight} kg`;
     if ($('group-my-week-target')) $('group-my-week-target').textContent = `${myPlan.thisWeekTarget} kg`;
     if ($('group-my-prog-txt')) $('group-my-prog-txt').textContent = `${myPlan.progressPct}% (-${myPlan.actualLoss} kg)`;
     if ($('group-my-prog-fill')) $('group-my-prog-fill').style.width = `${myPlan.progressPct}%`;
   }
-  const wInfo = getGroupWeighInInfo(state.royalGroup);
+  const wInfo = getGroupWeighInInfo(slot);
   const schedEl = $('group-weighin-schedule');
   const logBtn = $('btn-group-weighin');
   const logInput = $('gp-weighin-input');
@@ -642,16 +743,17 @@ function startPollingLoop() {
   pollTimer = setInterval(() => {
     if (document.hidden) return;
     const rankActive = $('tab-rank')?.classList.contains('active');
-    if (!rankActive || activeRoyalSubtab !== 'group') return;
+    if (!rankActive || activeRoyalSubtab !== 'group' || addingNewGroup) return;
     const state = ctx.getState();
-    if (!state.royalGroup?.code) return;
-    const raidStatus = cachedGroup?.raid?.status;
-    // Durante Lobby ou Raid ao vivo, atualiza a cada 2s; fora da Raid, a cada 10s
+    const slot = getActiveSlot(state);
+    if (!slot?.code) return;
+    const cg = cachedGroups.get(slot.code);
+    const raidStatus = cg?.raid?.status;
     if (raidStatus === 'lobby' || raidStatus === 'fighting') {
-      fetchGroup(true);
-    } else if (Date.now() - (cachedGroup?._lastPoll || 0) >= 10000) {
-      if (cachedGroup) cachedGroup._lastPoll = Date.now();
-      fetchGroup(true);
+      fetchGroup(true, slot.code);
+    } else if (Date.now() - (cg?._lastPoll || 0) >= 10000) {
+      if (cg) cg._lastPoll = Date.now();
+      fetchGroup(true, slot.code);
     }
   }, 2000);
 }
@@ -671,32 +773,45 @@ export function initGroupRoyal(deps) {
     $(id)?.addEventListener('input', () => { $(id).dataset.touched = '1'; });
   });
 
-  const savePrivateGoal = (state) => {
+  $('btn-group-cancel-add')?.addEventListener('click', () => {
+    addingNewGroup = false;
+    renderGroupRoyal();
+  });
+
+  const buildDraftPrivateGoal = () => {
     const startW = Number($('gp-weight')?.value) || 90;
     const lossKg = Math.max(0.5, Number($('gp-loss')?.value) || 6);
     const deadline = $('gp-deadline')?.value;
     const weighDay = Number($('gp-weighin-day')?.value ?? 1);
-    if (!deadline) { ctx.showToast('Escolha sua data limite!', true); return false; }
-    state.royalGroup.startWeight = startW;
-    state.royalGroup.currentWeight = startW;
-    state.royalGroup.goalLossKg = lossKg;
-    state.royalGroup.startDate = getTodayKey();
-    state.royalGroup.deadlineDate = deadline;
-    state.royalGroup.weighInDay = weighDay;
-    state.royalGroup.destinyPoints = 0;
-    state.royalGroup.weighIns = [];
-    state.royalGroup.lastWeighInWeek = null;
-    return true;
+    if (!deadline) { ctx.showToast('Escolha sua data limite!', true); return null; }
+    return {
+      startWeight: startW,
+      currentWeight: startW,
+      goalLossKg: lossKg,
+      startDate: getTodayKey(),
+      deadlineDate: deadline,
+      weighInDay: weighDay,
+      destinyPoints: 0,
+      weighIns: [],
+      lastWeighInWeek: null,
+      rewardClaimedSeason: 0
+    };
   };
 
   $('btn-group-create')?.addEventListener('click', async () => {
     const state = ctx.getState();
+    if (ensureGroupsList(state).length >= MAX_ACTIVE_GROUPS) {
+      ctx.showToast(`Limite de ${MAX_ACTIVE_GROUPS} grupos ativos atingido!`, true);
+      return;
+    }
     const gName = ($('gp-create-name')?.value || '').trim() || 'Guilda Royal';
-    if (!savePrivateGoal(state)) return;
+    const draft = buildDraftPrivateGoal();
+    if (!draft) return;
     try {
-      const member = buildMemberSnapshot(state);
+      const member = buildMemberSnapshot(state, draft.deadlineDate, draft);
       const data = await apiGroupPost({ action: 'create', groupName: gName, member });
-      applyGroupFromServer(data.group);
+      applyGroupFromServer(data.group, draft);
+      if ($('gp-create-name')) $('gp-create-name').value = '';
       ctx.autoSyncCloud();
       ctx.showToast(`Grupo criado! Código de convite: ${data.group.code}`);
     } catch (e) { ctx.showToast(e.message, true); }
@@ -704,20 +819,27 @@ export function initGroupRoyal(deps) {
 
   $('btn-group-join')?.addEventListener('click', async () => {
     const state = ctx.getState();
+    const list = ensureGroupsList(state);
     const code = ($('gp-join-code')?.value || '').trim().toUpperCase();
     if (code.length < 4) { ctx.showToast('Digite o código do grupo!', true); return; }
-    if (!savePrivateGoal(state)) return;
+    if (!list.some((g) => g.code === code) && list.length >= MAX_ACTIVE_GROUPS) {
+      ctx.showToast(`Limite de ${MAX_ACTIVE_GROUPS} grupos ativos atingido!`, true);
+      return;
+    }
+    const draft = buildDraftPrivateGoal();
+    if (!draft) return;
     try {
-      const member = buildMemberSnapshot(state);
+      const member = buildMemberSnapshot(state, draft.deadlineDate, draft);
       const data = await apiGroupPost({ action: 'join', code, memberId: member.id, member });
-      applyGroupFromServer(data.group);
+      applyGroupFromServer(data.group, draft);
+      if ($('gp-join-code')) $('gp-join-code').value = '';
       ctx.autoSyncCloud();
       ctx.showToast(`Você entrou no grupo "${data.group.name}"!`);
     } catch (e) { ctx.showToast(e.message, true); }
   });
 
   $('btn-group-copy')?.addEventListener('click', () => {
-    const code = cachedGroup?.code || ctx.getState().royalGroup?.code;
+    const code = getActiveSlot(ctx.getState())?.code;
     if (!code) return;
     navigator.clipboard?.writeText(code).catch(() => {});
     ctx.showToast(`Código ${code} copiado! Envie para seus amigos.`);
@@ -731,34 +853,45 @@ export function initGroupRoyal(deps) {
 
   $('btn-group-weighin')?.addEventListener('click', async () => {
     const state = ctx.getState();
-    const g = state.royalGroup;
-    const wInfo = getGroupWeighInInfo(g);
+    const list = ensureGroupsList(state);
+    const slot = getActiveSlot(state);
+    if (!slot) return;
+    const wInfo = getGroupWeighInInfo(slot);
     if (!wInfo.canLog) {
       ctx.showToast(wInfo.alreadyThisWeek ? `Pesagem da semana já feita! Próxima: ${wInfo.dayName}.` : `Pesagem liberada toda ${wInfo.dayName}!`, true);
       return;
     }
     const val = Number($('gp-weighin-input')?.value);
     if (!val || val < 30 || val > 300) { ctx.showToast('Digite um peso válido em kg!', true); return; }
-    g.currentWeight = val;
-    g.lastWeighInWeek = getWeekKey(new Date());
-    const plan = computePrivateGroupPlan(state, cachedGroup?.deadlineDate);
-    const hitGoal = plan ? Number((g.startWeight - val).toFixed(2)) >= plan.expectedLossByNow * 0.85 : false;
-    g.weighIns = g.weighIns || [];
-    g.weighIns.unshift({ date: getTodayKey(), week: plan?.currentWeek || 1, weight: val, hitGoal });
-    if (hitGoal) {
-      g.destinyPoints = (g.destinyPoints || 0) + 1;
+    const wk = getWeekKey(new Date());
+    const today = getTodayKey();
+    let anyHit = false;
+    for (const g of list) {
+      g.currentWeight = val;
+      g.lastWeighInWeek = wk;
+      const cg = cachedGroups.get(g.code);
+      const plan = computePrivateGroupPlan(state, cg?.deadlineDate, g);
+      const hitGoal = plan ? Number((g.startWeight - val).toFixed(2)) >= plan.expectedLossByNow * 0.85 : false;
+      g.weighIns = g.weighIns || [];
+      g.weighIns.unshift({ date: today, week: plan?.currentWeek || 1, weight: val, hitGoal });
+      if (hitGoal) {
+        g.destinyPoints = (g.destinyPoints || 0) + 1;
+        anyHit = true;
+      }
+    }
+    if (anyHit) {
       ctx.grantXpAndGold(80, 50);
       ctx.addEnergy(2);
-      ctx.showToast('Pesagem dentro da meta! Barreira do Dragão enfraquecida (+80 XP)!');
+      ctx.showToast('Pesagem dentro da meta! Barreira dos seus grupos enfraquecida (+80 XP)!');
     } else {
-      ctx.showToast('Peso registrado e progresso do grupo atualizado!');
+      ctx.showToast('Peso registrado e progresso dos seus grupos atualizado!');
     }
-    // Sincroniza também com o Royal Solo se estiver ativo!
     if (state.persona?.active) {
       state.persona.currentWeight = val;
-      state.persona.lastWeighInWeek = g.lastWeighInWeek;
+      state.persona.lastWeighInWeek = wk;
     }
     if ($('gp-weighin-input')) $('gp-weighin-input').value = '';
+    mirrorActiveSlot(state);
     ctx.saveState(state);
     ctx.autoSyncCloud();
     await syncGroupProgressSilent();
@@ -767,17 +900,18 @@ export function initGroupRoyal(deps) {
 
   $('btn-group-newseason')?.addEventListener('click', async () => {
     const state = ctx.getState();
-    if (!cachedGroup) return;
+    const slot = getActiveSlot(state);
+    if (!slot) return;
     if (!confirm('Iniciar uma Nova Temporada do Grupo? (Os integrantes continuam no grupo!)')) return;
     const d = new Date(Date.now() + 66 * 86400000);
     const nextDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     try {
-      const data = await apiGroupPost({ action: 'new_season', code: cachedGroup.code, memberId: getOrCreatePlayerId(state), deadlineDate: nextDate });
-      state.royalGroup.startWeight = state.royalGroup.currentWeight;
-      state.royalGroup.startDate = getTodayKey();
-      state.royalGroup.deadlineDate = nextDate;
-      state.royalGroup.destinyPoints = 0;
-      state.royalGroup.weighIns = [];
+      const data = await apiGroupPost({ action: 'new_season', code: slot.code, memberId: getOrCreatePlayerId(state), deadlineDate: nextDate });
+      slot.startWeight = slot.currentWeight;
+      slot.startDate = getTodayKey();
+      slot.deadlineDate = nextDate;
+      slot.destinyPoints = 0;
+      slot.weighIns = [];
       applyGroupFromServer(data.group);
       ctx.showToast('Nova Temporada do Grupo iniciada!');
     } catch (e) { ctx.showToast(e.message, true); }
@@ -785,16 +919,17 @@ export function initGroupRoyal(deps) {
 
   $('btn-group-leave')?.addEventListener('click', async () => {
     const state = ctx.getState();
-    const code = state.royalGroup?.code;
-    if (!code) return;
-    if (!confirm('Sair do Grupo Royal? A barreira e o HP do Dragão serão recalculados.')) return;
+    const list = ensureGroupsList(state);
+    const slot = getActiveSlot(state);
+    if (!slot) return;
+    if (!confirm(`Sair do grupo "${slot.groupName || slot.code}"? A barreira e o HP do Dragão serão recalculados.`)) return;
     try {
-      await apiGroupPost({ action: 'leave', code, memberId: getOrCreatePlayerId(state) });
+      await apiGroupPost({ action: 'leave', code: slot.code, memberId: getOrCreatePlayerId(state) });
     } catch {}
-    state.royalGroup.code = '';
-    state.royalGroup.groupName = '';
-    state.royalGroup.groupDeadlineDate = null;
-    cachedGroup = null;
+    const idx = list.findIndex((g) => g.code === slot.code);
+    if (idx >= 0) list.splice(idx, 1);
+    cachedGroups.delete(slot.code);
+    mirrorActiveSlot(state);
     ctx.saveState(state);
     ctx.autoSyncCloud();
     renderGroupRoyal();
@@ -806,10 +941,12 @@ export function initGroupRoyal(deps) {
     setInterval(() => {
       if (document.hidden) return;
       const rankActive = $('tab-rank')?.classList.contains('active');
-      if (!rankActive || activeRoyalSubtab !== 'group' || !cachedGroup) return;
+      const slot = getActiveSlot(ctx.getState());
+      const cg = slot ? cachedGroups.get(slot.code) : null;
+      if (!rankActive || activeRoyalSubtab !== 'group' || !cg) return;
       animFrame = (animFrame + 1) % 4;
       const cv = $('group-boss-canvas');
-      if (cv) drawMobSprite(cv, 'hydra3', (cachedGroup.barrierPct ?? 100) <= 25 ? '#c084fc' : '#dc2626', true, animFrame);
+      if (cv) drawMobSprite(cv, 'hydra3', (cg.barrierPct ?? 100) <= 25 ? '#c084fc' : '#dc2626', true, animFrame);
     }, 380);
   }
 

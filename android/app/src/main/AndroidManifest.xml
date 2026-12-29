@@ -104,5 +104,20 @@
                 android:resource="@xml/widget_workout_info" />
         </receiver>
 
+        <!-- Widget 5: Guilda Royal (Modo Royal em Grupo + Sprites dos Amigos) -->
+        <receiver
+            android:name=".GroupRoyalWidgetProvider"
+            android:exported="true"
+            android:label="Healthy Quest - Guilda Royal">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.healthyquest.rpg.GRP_NEXT_GROUP" />
+                <action android:name="com.healthyquest.rpg.ACTION_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_royal_group_info" />
+        </receiver>
+
     </application>
 </manifest>

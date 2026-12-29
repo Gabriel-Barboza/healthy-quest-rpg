@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Widget Guilda Royal — Healthy Quest RPG</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./extras.css" />
+  <style>
+    html, body { height: auto; overflow: auto; background: #0c0b12; }
+    .widget-box { max-width: 390px; margin: 10px auto; padding: 12px; }
+    .widget-nav-bar .px-icon { width: 18px; height: 18px; }
+    .wrg-heroes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+    .wrg-hero-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 5px 3px;
+      background: #171326;
+      border: 1px solid #3c3463;
+      text-align: center;
+    }
+    .wrg-hero-name {
+      font-size: 13px;
+      color: #f4f1ff;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wrg-hero-pct {
+      font-size: 12px;
+      color: #fef08a;
+    }
+  </style>
+</head>
+<body>
+  <div class="pixel-card persona-card widget-box">
+    <div class="card-header">
+      <span class="pixel-subheading" style="color:#f87171;"><span data-px-icon="royal"></span> GUILDA ROYAL</span>
+      <span id="wrg-count" class="muted-tag">0/10</span>
+    </div>
+
+    <div id="wrg-slots" class="group-slots-bar hidden"></div>
+
+    <div id="wrg-p5" class="p5-countdown" style="margin-bottom:10px;">
+      <div class="p5-top">
+        <div class="p5-label-col">
+          <span class="p5-kicker">Guilda Royal</span>
+          <span class="p5-event">Sem Grupo:</span>
+        </div>
+        <div class="p5-digits"><span class="p5-digit d0 p5-word">CO-OP</span></div>
+      </div>
+      <div class="p5-ribbon"><span class="p5-objective">Crie ou entre em um grupo na aba Royal</span></div>
+    </div>
+
+    <div id="wrg-heroes" class="wrg-heroes-grid"></div>
+
+    <div class="bar-meta"><span><span data-px-icon="hero"></span> Barreira Coletiva</span><span id="wrg-barrier">100%</span></div>
+    <div class="pixel-bar barrier-bar"><div id="wrg-fill" class="pixel-bar-fill" style="width:100%"></div></div>
+    <div id="wrg-meta" class="history-sub" style="margin-top:8px; text-align:center;">Entre em um Grupo Royal para ver os amigos aqui!</div>
+
+    <nav class="widget-nav-bar" aria-label="Ir para o app">
+      <a href="./index.html?tab=hero"><span data-px-icon="hero"></span><span>Herói</span></a>
+      <a href="./index.html?tab=rank"><span data-px-icon="royal"></span><span>Royal</span></a>
+      <a href="./index.html?tab=workouts"><span data-px-icon="workouts"></span><span>Treinos</span></a>
+      <a href="./index.html?tab=battle"><span data-px-icon="battle"></span><span>Mapa</span></a>
+      <a href="./index.html?tab=health"><span data-px-icon="health"></span><span>Saúde</span></a>
+      <a href="./index.html?tab=config"><span data-px-icon="config"></span><span>Config</span></a>
+    </nav>
+  </div>
+
+  <script type="module">
+    import { loadState } from './src/storage.js';
+    import { syncWidgetFromCloud } from './src/widget-cloud.js';
+    import { drawHeroSprite } from './src/sprites.js';
+    import { pxIcon, hydratePixelIcons } from './src/icons.js';
+
+    hydratePixelIcons(document);
+    const $ = (id) => document.getElementById(id);
+    let selectedCode = '';
+    let currentGroup = null;
+    let animFrame = 0;
+
+    function getGroups(state) {
+      const arr = Array.isArray(state.royalGroups) && state.royalGroups.length > 0
+        ? state.royalGroups
+        : (state.royalGroup?.code ? [state.royalGroup] : []);
+      return arr.filter((g) => g && g.code);
+    }
+
+    function renderGroupData(group) {
+      currentGroup = group;
+      if (!group) return;
+      const members = group.members || [];
+      $('wrg-count').textContent = `${members.length}/10`;
+      const days = group.daysLeft ?? 0;
+      const digitsHtml = days === 0
+        ? '<span class="p5-digit d0 p5-word">HOJE</span>'
+        : String(days).split('').map((ch, idx) => `<span class="p5-digit d${idx % 2}">${ch}</span>`).join('');
+      $('wrg-p5').innerHTML = `
+        <div class="p5-top">
+          <div class="p5-label-col"><span class="p5-kicker">${group.name || 'Guilda Royal'}</span><span class="p5-event">Batalha Final:</span></div>
+          <div class="p5-digits">${digitsHtml}</div>
+        </div>
+        <div class="p5-ribbon"><span class="p5-objective">Média do grupo: ${group.avgProgressPct || 0}% • Barreira ${group.barrierPct ?? 100}%</span></div>`;
+
+      const barrier = group.barrierPct ?? 100;
+      $('wrg-barrier').textContent = `${barrier}%`;
+      $('wrg-fill').style.width = `${barrier}%`;
+      $('wrg-meta').innerHTML = `${pxIcon('royal')} Código ${group.code} • ${pxIcon('hp')} Dragão ${group.boss?.hp ?? 1200}/${group.boss?.maxHp ?? 1200} HP`;
+
+      const grid = $('wrg-heroes');
+      grid.innerHTML = members.slice(0, 6).map((m) => `
+        <div class="wrg-hero-card">
+          <canvas width="52" height="52" class="pixel-sprite" data-wrg-h="${m.id}"></canvas>
+          <span class="wrg-hero-name">${m.name}</span>
+          <span class="wrg-hero-pct">${m.progressPct || 0}%</span>
+        </div>
+      `).join('');
+      drawHeroes();
+    }
+
+    function drawHeroes() {
+      if (!currentGroup) return;
+      const members = currentGroup.members || [];
+      document.querySelectorAll('[data-wrg-h]').forEach((cv) => {
+        const m = members.find((x) => x.id === cv.dataset.wrgH);
+        if (!m) return;
+        drawHeroSprite(cv, {
+          tierIndex: m.hero?.tierIndex || 0,
+          custom: m.hero || {},
+          armorColors: m.hero?.armorColors || null,
+          weaponColors: m.hero?.weaponColors || null,
+          hasAura: Boolean(m.hero?.hasAura),
+          mood: m.moodId || 'normal',
+          frame: animFrame
+        });
+      });
+    }
+
+    async function loadGroup(code) {
+      if (!code) return;
+      try {
+        const r = await fetch(`/api/royal-group?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
+        const d = await r.json();
+        if (r.ok && d.group) renderGroupData(d.group);
+      } catch {}
+    }
+
+    function render(state) {
+      const groups = getGroups(state);
+      const slotsEl = $('wrg-slots');
+      if (groups.length === 0) {
+        slotsEl.classList.add('hidden');
+        return;
+      }
+      if (!selectedCode || !groups.some((g) => g.code === selectedCode)) {
+        selectedCode = state.activeRoyalGroupCode || groups[0].code;
+      }
+      if (groups.length > 1) {
+        slotsEl.classList.remove('hidden');
+        slotsEl.innerHTML = groups.map((g) => `<button type="button" class="group-slot-chip ${g.code === selectedCode ? 'active' : ''}" data-gs="${g.code}">${g.groupName || g.code}</button>`).join('');
+        slotsEl.querySelectorAll('[data-gs]').forEach((b) => {
+          b.addEventListener('click', () => { selectedCode = b.dataset.gs; render(state); });
+        });
+      } else {
+        slotsEl.classList.add('hidden');
+      }
+      loadGroup(selectedCode);
+    }
+
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(() => {
+        if (document.hidden) return;
+        animFrame = (animFrame + 1) % 4;
+        drawHeroes();
+      }, 420);
+    }
+
+    render(loadState());
+    syncWidgetFromCloud().then(render);
+  </script>
+</body>
+</html>

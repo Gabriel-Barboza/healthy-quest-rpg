@@ -290,7 +290,7 @@ function maybeCountdown() {
 }
 
 const APK_DOWNLOAD_URL = 'https://github.com/Gabriel-Barboza/healthy-quest-rpg/releases/latest/download/HealthyQuestRPG.apk';
-const LATEST_APK_VERSION = '1.33.0';
+const LATEST_APK_VERSION = '1.34.0';
 
 function isOlderVersion(cur, latest) {
   const a = String(cur || '').split('.').map((n) => parseInt(n, 10) || 0);
@@ -412,18 +412,25 @@ function setupApkPanel() {
       bar.querySelector('#hq-upd-now')?.addEventListener('click', triggerUpdate);
       bar.querySelector('#hq-upd-close')?.addEventListener('click', () => bar.remove());
     }
-    // Toast clicável flutuante para chamar atenção imediatamente
+    // Toast clicável flutuante (pointer-events:auto!) — tocar já começa a baixar na hora!
     const tc = document.getElementById('toast-container');
     if (tc && !document.getElementById('hq-apk-update-toast')) {
       const t = document.createElement('div');
       t.id = 'hq-apk-update-toast';
-      t.className = 'toast';
+      t.className = 'toast is-clickable';
       t.style.borderColor = '#4ade80';
+      t.style.pointerEvents = 'auto';
       t.style.cursor = 'pointer';
-      t.textContent = `Nova versão do APK (v${cleanVer}) disponível! Toque para atualizar.`;
-      t.addEventListener('click', () => { t.remove(); triggerUpdate(); });
+      t.textContent = `Nova versão do APK (v${cleanVer}) disponível! Toque aqui para baixar agora.`;
+      t.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        t.textContent = `Iniciando download da v${cleanVer}...`;
+        triggerUpdate();
+        setTimeout(() => t.remove(), 3500);
+      });
       tc.appendChild(t);
-      setTimeout(() => t.remove(), 7000);
+      setTimeout(() => { if (t.parentNode && !t.textContent.startsWith('Iniciando')) t.remove(); }, 9000);
     }
   };
   const ver = document.getElementById('apk-version');

@@ -144,6 +144,7 @@ fun refreshAllWidgets(context: Context) {
     val providers = listOf(
         WaterWidgetProvider::class.java,
         RoyalWidgetProvider::class.java,
+        GroupRoyalWidgetProvider::class.java,
         MissionsWidgetProvider::class.java,
         WorkoutWidgetProvider::class.java
     )
@@ -579,6 +580,123 @@ class WorkoutWidgetProvider : AppWidgetProvider() {
         if (ids.isEmpty()) return
         for (id in ids) {
             mgr.updateAppWidget(id, buildRemoteViews(context, state, isCompactWidget(mgr, id)))
+        }
+    }
+}
+
+// ===== 5. WIDGET GUILDA ROYAL (CO-OP ATÉ 3 GRUPOS + SPRITES 32-BIT DOS AMIGOS) =====
+class GroupRoyalWidgetProvider : AppWidgetProvider() {
+    companion object {
+        const val ACTION_NEXT_GROUP = "com.healthyquest.rpg.GRP_NEXT_GROUP"
+
+        fun buildRemoteViews(context: Context, state: JSONObject?, group: JSONObject?, compact: Boolean = false): RemoteViews {
+            val codes = CloudSync.getGroupCodes(state)
+            val layoutId = if (compact) R.layout.widget_royal_group_compact else R.layout.widget_royal_group
+            val rv = RemoteViews(context.packageName, layoutId)
+
+            val groupName = group?.optString("name", "")?.takeIf { it.isNotBlank() } ?: "GUILDA ROYAL"
+            val memberCount = group?.optJSONArray("members")?.length() ?: 0
+            val barrier = group?.optInt("barrierPct", 100) ?: 100
+            val avgProg = group?.optInt("avgProgressPct", 0) ?: 0
+            val daysLeft = group?.optInt("daysLeft", -1) ?: -1
+            val boss = group?.optJSONObject("boss")
+            val bossHp = boss?.optInt("hp", 1200) ?: 1200
+            val bossMax = boss?.optInt("maxHp", 1200) ?: 1200
+
+            if (!compact) {
+                val suffix = if (codes.size > 1) " (${codes.size}x >)" else ""
+                rv.setImageViewBitmap(
+                    R.id.w_grp_title,
+                    WidgetArt.headerBitmap(context, "royal", "GUILDA ROYAL$suffix", "#F87171", 620, 56)
+                )
+            }
+
+            val bannerBmp = if (group == null) {
+                WidgetArt.royalBannerBitmap(context, "INATIVO", "Crie ou entre em um grupo na aba Royal")
+            } else {
+                WidgetArt.royalBannerBitmap(
+                    context,
+                    if (daysLeft <= 0) "DIA FINAL!" else "$daysLeft",
+                    "$groupName ($memberCount/10) • Média $avgProg%"
+                )
+            }
+            rv.setImageViewBitmap(R.id.w_grp_banner, bannerBmp)
+            rv.setImageViewBitmap(R.id.w_grp_heroes, WidgetArt.groupHeroesStripBitmap(context, group, 780, 152))
+            rv.setImageViewBitmap(
+                R.id.w_grp_barrier,
+                WidgetArt.progressBarBitmap(context, barrier, "Barreira Coletiva", "$barrier% (Média $avgProg%)", 780, 84)
+            )
+
+            if (!compact) {
+                val metaText = if (group == null) {
+                    "Até 3 grupos ativos • 10 amigos por grupo"
+                } else {
+                    "Código: ${group.optString("code", "")} • Dragão: $bossHp/$bossMax HP"
+                }
+                rv.setImageViewBitmap(
+                    R.id.w_grp_meta,
+                    WidgetArt.helperCenteredBitmap(context, metaText, "#A69EC9", 780, 44, 29f)
+                )
+                if (codes.size > 1) {
+                    rv.setOnClickPendingIntent(R.id.w_grp_title, broadcastIntent(context, GroupRoyalWidgetProvider::class.java, ACTION_NEXT_GROUP, 70))
+                } else {
+                    rv.setOnClickPendingIntent(R.id.w_grp_title, openAppIntent(context, "rank", 71))
+                }
+                bindNavBar(context, rv, 510)
+            }
+
+            rv.setOnClickPendingIntent(R.id.w_grp_root, openAppIntent(context, "rank", 72))
+            rv.setOnClickPendingIntent(R.id.w_grp_banner, openAppIntent(context, "rank", 73))
+            rv.setOnClickPendingIntent(R.id.w_grp_heroes, openAppIntent(context, "rank", 74))
+            return rv
+        }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_NEXT_GROUP) {
+            val st = CloudSync.getCachedState(context)
+            CloudSync.cycleWidgetGroupIndex(context, st)
+            val code = CloudSync.getSelectedWidgetGroupCode(context, st)
+            updateViews(context, st, CloudSync.getCachedGroupState(context, code))
+            val pending = goAsync()
+            widgetExecutor.execute {
+                try {
+                    val fresh = CloudSync.fetchGroupState(context, code)
+                    updateViews(context, st, fresh)
+                } finally { pending.finish() }
+            }
+        }
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        val st = CloudSync.getCachedState(context)
+        val code = CloudSync.getSelectedWidgetGroupCode(context, st)
+        val rv = buildRemoteViews(context, st, CloudSync.getCachedGroupState(context, code), isCompactHeight(newOptions))
+        appWidgetManager.updateAppWidget(appWidgetId, rv)
+    }
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        val cached = CloudSync.getCachedState(context)
+        val code = CloudSync.getSelectedWidgetGroupCode(context, cached)
+        updateViews(context, cached, CloudSync.getCachedGroupState(context, code))
+        val pending = goAsync()
+        widgetExecutor.execute {
+            try {
+                val st = CloudSync.fetchState(context)
+                val nextCode = CloudSync.getSelectedWidgetGroupCode(context, st)
+                val grp = CloudSync.fetchGroupState(context, nextCode)
+                updateViews(context, st, grp)
+            } finally { pending.finish() }
+        }
+    }
+
+    private fun updateViews(context: Context, state: JSONObject?, group: JSONObject?) {
+        val mgr = AppWidgetManager.getInstance(context)
+        val ids = mgr.getAppWidgetIds(ComponentName(context, GroupRoyalWidgetProvider::class.java))
+        if (ids.isEmpty()) return
+        for (id in ids) {
+            mgr.updateAppWidget(id, buildRemoteViews(context, state, group, isCompactWidget(mgr, id)))
         }
     }
 }

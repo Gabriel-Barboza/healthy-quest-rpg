@@ -558,24 +558,94 @@ export function drawMobSprite(canvas, spriteType = 'slime', variantColor = '#4ad
   px(ctx, 7, 29, 18, 2, 'rgba(0,0,0,0.4)', scale);
 
   if (spriteType === 'hydra3') {
-    const b = mid || '#b91c1c', d = shadeHex(b, -55), l = shadeHex(b, 45);
-    px(ctx, 0, 7, 10, 15, o, scale); px(ctx, 1, 8, 8, 12, d, scale); px(ctx, 2, 9, 6, 3, b, scale); px(ctx, 3, 13, 5, 2, l, scale);
-    px(ctx, 22, 7, 10, 15, o, scale); px(ctx, 23, 8, 8, 12, d, scale); px(ctx, 24, 9, 6, 3, b, scale); px(ctx, 24, 13, 5, 2, l, scale);
-    px(ctx, 9, 14, 14, 13, o, scale); px(ctx, 10, 15, 12, 11, d, scale); px(ctx, 11, 16, 10, 9, b, scale);
-    px(ctx, 12, 17, 8, 8, '#ea580c', scale); px(ctx, 13, 18, 6, 2, '#facc15', scale); px(ctx, 13, 21, 6, 2, '#facc15', scale);
-    px(ctx, 5, 10, 5, 7, o, scale); px(ctx, 6, 11, 3, 6, b, scale); px(ctx, 6, 11, 1, 5, l, scale);
-    px(ctx, 14, 7, 4, 10, o, scale); px(ctx, 15, 8, 2, 9, b, scale); px(ctx, 15, 8, 1, 7, l, scale);
-    px(ctx, 22, 10, 5, 7, o, scale); px(ctx, 23, 11, 3, 6, b, scale); px(ctx, 25, 11, 1, 5, l, scale);
-    px(ctx, 2, 4, 8, 8, o, scale); px(ctx, 3, 5, 6, 6, b, scale); px(ctx, 4, 5, 4, 2, l, scale);
-    px(ctx, 3, 2, 2, 3, '#facc15', scale); px(ctx, 4, 7, 2, 2, '#fef08a', scale); px(ctx, 3, 10, 2, 1, '#fff', scale);
-    px(ctx, 11, 1, 10, 9, o, scale); px(ctx, 12, 2, 8, 7, b, scale); px(ctx, 13, 2, 6, 2, l, scale);
-    px(ctx, 11, 0, 2, 3, '#facc15', scale); px(ctx, 19, 0, 2, 3, '#facc15', scale); px(ctx, 15, 0, 2, 2, '#fef08a', scale);
-    px(ctx, 13, 5, 2, 2, '#fef08a', scale); px(ctx, 17, 5, 2, 2, '#fef08a', scale);
-    px(ctx, 13, 8, 2, 1, '#fff', scale); px(ctx, 17, 8, 2, 1, '#fff', scale);
-    px(ctx, 22, 4, 8, 8, o, scale); px(ctx, 23, 5, 6, 6, b, scale); px(ctx, 24, 5, 4, 2, l, scale);
-    px(ctx, 27, 2, 2, 3, '#facc15', scale); px(ctx, 26, 7, 2, 2, '#fef08a', scale); px(ctx, 27, 10, 2, 1, '#fff', scale);
-    px(ctx, 8, 25, 6, 5, o, scale); px(ctx, 9, 26, 4, 3, d, scale); px(ctx, 8, 28, 2, 1, '#facc15', scale);
-    px(ctx, 18, 25, 6, 5, o, scale); px(ctx, 19, 26, 4, 3, d, scale); px(ctx, 22, 28, 2, 1, '#facc15', scale);
+    const b = mid || '#b91c1c';
+    const d = shadeHex(b, -55);
+    const dd = shadeHex(b, -88);
+    const l = shadeHex(b, 48);
+    const sp = shadeHex(b, 90);
+    const wLift = [0, -2, -1, 1][f];
+    const hL = [0, 1, 0, -1][f];
+    const hC = [0, -1, 1, 0][f];
+    const hR = [0, -1, 0, 1][f];
+    const tailX = [0, 1, 2, 1][f];
+    const mouthOpen = f === 1 || f === 2;
+
+    // Aura de brasas e chamas subindo ao redor do Dragão
+    px(ctx, 2, 3 - (f % 2), 2, 2, '#f97316', scale);
+    px(ctx, 28, 4 + (f % 2), 2, 2, '#facc15', scale);
+    px(ctx, 1, 20 - f, 1, 2, '#fef08a', scale);
+    px(ctx, 30, 19 - f, 1, 2, '#f97316', scale);
+
+    // Cauda espinhosa balançando atrás
+    px(ctx, 20 + tailX, 23, 7, 4, o, scale);
+    px(ctx, 21 + tailX, 24, 5, 2, d, scale);
+    px(ctx, 24 + tailX, 22, 3, 2, '#facc15', scale);
+
+    // Asas batendo (esquerda e direita) com membrana, nervuras e garras
+    px(ctx, 0, 7 + wLift, 11, 15, o, scale);
+    px(ctx, 1, 8 + wLift, 9, 13, dd, scale);
+    px(ctx, 1, 8 + wLift, 8, 3, b, scale);
+    px(ctx, 2, 9 + wLift, 6, 1, l, scale);
+    px(ctx, 2, 12 + wLift, 6, 8, d, scale);
+    px(ctx, 3, 13 + wLift, 2, 6, b, scale);
+    px(ctx, 6, 13 + wLift, 2, 6, b, scale);
+    px(ctx, 0, 6 + wLift, 2, 2, '#facc15', scale);
+
+    px(ctx, 21, 7 + wLift, 11, 15, o, scale);
+    px(ctx, 22, 8 + wLift, 9, 13, dd, scale);
+    px(ctx, 23, 8 + wLift, 8, 3, b, scale);
+    px(ctx, 24, 9 + wLift, 6, 1, l, scale);
+    px(ctx, 24, 12 + wLift, 6, 8, d, scale);
+    px(ctx, 24, 13 + wLift, 2, 6, b, scale);
+    px(ctx, 27, 13 + wLift, 2, 6, b, scale);
+    px(ctx, 30, 6 + wLift, 2, 2, '#facc15', scale);
+
+    // Tronco blindado com placas peitorais douradas
+    px(ctx, 9, 14, 14, 13, o, scale);
+    px(ctx, 10, 15, 12, 11, dd, scale);
+    px(ctx, 11, 15, 10, 10, b, scale);
+    px(ctx, 12, 16, 8, 9, '#ea580c', scale);
+    px(ctx, 13, 17, 6, 2, '#facc15', scale);
+    px(ctx, 14, 17, 4, 1, '#fef9c3', scale);
+    px(ctx, 13, 20, 6, 2, '#facc15', scale);
+    px(ctx, 14, 23, 4, 2, '#fb923c', scale);
+
+    // 3 Pescoços com escamas dorsais
+    px(ctx, 5, 10 + hL, 5, 7, o, scale); px(ctx, 6, 11 + hL, 3, 6, b, scale); px(ctx, 6, 11 + hL, 1, 5, l, scale);
+    px(ctx, 14, 7 + hC, 4, 10, o, scale); px(ctx, 15, 8 + hC, 2, 9, b, scale); px(ctx, 15, 8 + hC, 1, 7, sp, scale);
+    px(ctx, 22, 10 + hR, 5, 7, o, scale); px(ctx, 23, 11 + hR, 3, 6, b, scale); px(ctx, 25, 11 + hR, 1, 5, l, scale);
+
+    // Cabeça Esquerda
+    px(ctx, 2, 4 + hL, 8, 8, o, scale); px(ctx, 3, 5 + hL, 6, 6, b, scale); px(ctx, 4, 5 + hL, 4, 2, l, scale);
+    px(ctx, 2, 2 + hL, 2, 3, '#facc15', scale); px(ctx, 6, 3 + hL, 2, 2, '#fde047', scale);
+    px(ctx, 4, 7 + hL, 2, 2, '#fef08a', scale); px(ctx, 4, 7 + hL, 1, 1, '#ffffff', scale);
+    px(ctx, 3, 10 + hL, 2, 1, '#ffffff', scale);
+    if (f === 1) { px(ctx, 0, 9 + hL, 2, 2, '#f97316', scale); px(ctx, 1, 9 + hL, 1, 1, '#fef08a', scale); }
+
+    // Cabeça Central (Rei — coroa de chifres + bafo de fogo nos frames 1-2!)
+    px(ctx, 11, 1 + hC, 10, 9, o, scale); px(ctx, 12, 2 + hC, 8, 7, b, scale); px(ctx, 13, 2 + hC, 6, 2, l, scale);
+    px(ctx, 14, 2 + hC, 4, 1, sp, scale);
+    px(ctx, 11, 0 + hC, 2, 3, '#facc15', scale); px(ctx, 19, 0 + hC, 2, 3, '#facc15', scale);
+    px(ctx, 15, 0 + hC, 2, 2, '#fef08a', scale);
+    px(ctx, 13, 5 + hC, 2, 2, '#fef08a', scale); px(ctx, 17, 5 + hC, 2, 2, '#fef08a', scale);
+    px(ctx, 13, 5 + hC, 1, 1, '#ffffff', scale); px(ctx, 17, 5 + hC, 1, 1, '#ffffff', scale);
+    px(ctx, 13, 8 + hC, 2, 1, '#ffffff', scale); px(ctx, 17, 8 + hC, 2, 1, '#ffffff', scale);
+    if (mouthOpen) {
+      px(ctx, 14, 9 + hC, 4, 2, '#dc2626', scale);
+      px(ctx, 15, 10 + hC, 2, 2, '#f97316', scale);
+      px(ctx, 15, 11 + hC, 2, 1, '#fef08a', scale);
+    }
+
+    // Cabeça Direita
+    px(ctx, 22, 4 + hR, 8, 8, o, scale); px(ctx, 23, 5 + hR, 6, 6, b, scale); px(ctx, 24, 5 + hR, 4, 2, l, scale);
+    px(ctx, 28, 2 + hR, 2, 3, '#facc15', scale); px(ctx, 24, 3 + hR, 2, 2, '#fde047', scale);
+    px(ctx, 26, 7 + hR, 2, 2, '#fef08a', scale); px(ctx, 27, 7 + hR, 1, 1, '#ffffff', scale);
+    px(ctx, 27, 10 + hR, 2, 1, '#ffffff', scale);
+    if (f === 3) { px(ctx, 30, 9 + hR, 2, 2, '#f97316', scale); px(ctx, 30, 9 + hR, 1, 1, '#fef08a', scale); }
+
+    // Patas com garras douradas
+    px(ctx, 8, 25, 6, 5, o, scale); px(ctx, 9, 26, 4, 3, d, scale); px(ctx, 8, 28, 2, 1, '#facc15', scale); px(ctx, 11, 28, 2, 1, '#facc15', scale);
+    px(ctx, 18, 25, 6, 5, o, scale); px(ctx, 19, 26, 4, 3, d, scale); px(ctx, 19, 28, 2, 1, '#facc15', scale); px(ctx, 22, 28, 2, 1, '#facc15', scale);
     return;
   }
 

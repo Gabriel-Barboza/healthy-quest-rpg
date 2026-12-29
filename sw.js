@@ -1,4 +1,4 @@
-const CACHE_NAME = 'healthyquest-v33-multiplayer-royal';
+const CACHE_NAME = 'healthyquest-v34-3groups-guild-widget';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './widget.html',
   './widget-missions.html',
   './widget-royal.html',
+  './widget-royal-group.html',
   './widget-workout.html',
   './widget-water.html',
   './styles.css',

@@ -1274,3 +1274,51 @@ a,
   border: 3px solid #facc15 !important;
   box-shadow: inset 0 0 0 2px #dc2626, 0 0 14px rgba(250, 204, 21, 0.35) !important;
 }
+
+/* ===== v34: Alinhamento mobile do form Royal, Toast clicável e Seletor de até 3 Grupos ===== */
+.persona-form-grid > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.persona-form-grid .pixel-label {
+  margin-bottom: 0;
+  line-height: 1.25;
+}
+.toast.is-clickable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.group-slots-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.group-slot-chip {
+  flex: 1 1 auto;
+  min-width: 92px;
+  padding: 6px 8px;
+  background: #171326;
+  border: 1px solid #4c4375;
+  color: #cbd5e1;
+  font-family: var(--font-retro);
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.group-slot-chip.active {
+  border-color: #facc15;
+  background: #2b233d;
+  color: #fef08a;
+}
+.group-slot-chip.is-add {
+  border-style: dashed;
+  border-color: #4ade80;
+  color: #86efac;
+  flex: 0 0 auto;
+}

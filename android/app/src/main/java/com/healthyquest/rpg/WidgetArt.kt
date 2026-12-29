@@ -1556,4 +1556,62 @@ object WidgetArt {
         }
         return bmp
     }
+
+    // ===== 5. WIDGET GUILDA ROYAL — FILEIRA DE SPRITES 32-BIT DOS AMIGOS =====
+
+    fun groupHeroesStripBitmap(context: Context, group: JSONObject?, w: Int = 780, h: Int = 152): Bitmap {
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val p = Paint().apply { isAntiAlias = false; style = Paint.Style.FILL }
+
+        val members = group?.optJSONArray("members")
+        val count = members?.length() ?: 0
+        if (count == 0) {
+            p.color = col("#3C3463"); c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+            p.color = col("#171326"); c.drawRect(4f, 4f, w - 4f, h - 4f, p)
+            val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = retroFont(context); textSize = 32f; color = col("#A69EC9"); textAlign = Paint.Align.CENTER
+            }
+            drawShadowText(c, "Crie ou entre em um Grupo Royal na aba Royal", w / 2f, h / 2f - (tp.descent() + tp.ascent()) / 2f, tp, 2f, 2f)
+            return bmp
+        }
+
+        val showCount = min(5, count)
+        val gap = 10f
+        val slotW = (w - gap * (showCount - 1)) / showCount.toFloat()
+        val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = retroFont(context); textSize = 25f; color = col("#F4F1FF"); textAlign = Paint.Align.CENTER
+        }
+        val pctPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = pixelFont(context); textSize = 14f; color = col("#FEF08A"); textAlign = Paint.Align.CENTER
+        }
+
+        for (i in 0 until showCount) {
+            val m = members!!.optJSONObject(i) ?: continue
+            val sx = i * (slotW + gap)
+            p.color = col("#3C3463"); c.drawRect(sx, 0f, sx + slotW, h.toFloat(), p)
+            p.color = col("#171326"); c.drawRect(sx + 3f, 3f, sx + slotW - 3f, h - 3f, p)
+
+            val heroObj = m.optJSONObject("hero")
+            val synthState = JSONObject().apply {
+                put("level", m.optInt("level", 1))
+                put("streakWeeks", if (heroObj?.optBoolean("hasAura") == true) 1 else 0)
+                put("custom", JSONObject().apply {
+                    put("gender", heroObj?.optString("gender", "masc") ?: "masc")
+                    put("skin", heroObj?.optString("skin", "clara") ?: "clara")
+                    put("hair", heroObj?.optString("hair", "castanho") ?: "castanho")
+                    put("outfit", heroObj?.optString("outfit", "azul") ?: "azul")
+                })
+            }
+            val spriteSz = min(slotW - 14f, 84f)
+            val ox = sx + (slotW - spriteSz) / 2f
+            drawRealHeroSprite32(c, ox, 6f, spriteSz, synthState, m.optString("moodId", "normal"), 0)
+
+            val rawName = m.optString("name", "Herói")
+            val shortName = if (rawName.length > 9) rawName.take(8) + "." else rawName
+            drawShadowText(c, shortName, sx + slotW / 2f, 114f, namePaint, 1.5f, 1.5f)
+            drawShadowText(c, "${m.optInt("progressPct", 0)}%", sx + slotW / 2f, 139f, pctPaint, 1.5f, 1.5f)
+        }
+        return bmp
+    }
 }

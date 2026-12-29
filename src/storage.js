@@ -84,6 +84,8 @@ export function createDefaultState() {
       cachedMemberCount: 0,
       cachedBarrierPct: 100
     },
+    royalGroups: [],
+    activeRoyalGroupCode: '',
     dailyQuests: { workout: false, water: false, recipe: false, battle: false },
     recipesMadeToday: [],
     recipesTotalCount: 0,
@@ -128,10 +130,19 @@ export function loadState() {
       forgeLevels: { ...def.forgeLevels, ...(parsed.forgeLevels || {}) },
       persona: { ...def.persona, ...(parsed.persona || {}) },
       royalGroup: { ...def.royalGroup, ...(parsed.royalGroup || {}) },
+      royalGroups: Array.isArray(parsed.royalGroups) ? parsed.royalGroups : [],
+      activeRoyalGroupCode: parsed.activeRoyalGroupCode || '',
       dailyQuests: { ...def.dailyQuests, ...(parsed.dailyQuests || {}) },
       dungeonProgress: { ...def.dungeonProgress, ...(parsed.dungeonProgress || {}) },
       notifications: { ...def.notifications, ...(parsed.notifications || {}) }
     };
+    if (merged.royalGroups.length === 0 && merged.royalGroup?.code) {
+      merged.royalGroups = [{ ...merged.royalGroup }];
+      merged.activeRoyalGroupCode = merged.royalGroup.code;
+    }
+    if (merged.royalGroups.length > 0 && !merged.activeRoyalGroupCode) {
+      merged.activeRoyalGroupCode = merged.royalGroups[0].code;
+    }
     return applyDailyRollover(merged);
   } catch {
     return createDefaultState();

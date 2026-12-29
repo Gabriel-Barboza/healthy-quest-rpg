@@ -76,7 +76,10 @@ object CloudSync {
     private const val KEY_DRAFT_MIN = "wrk_draft_min"
     private const val KEY_DRAFT_COMBO = "wrk_draft_combo"
     private const val KEY_HERO_JUMP_TS = "hero_jump_ts"
+    private const val KEY_WIDGET_GROUP_IDX = "widget_group_idx"
+    private const val KEY_GROUP_CACHE_PREFIX = "group_cache_"
     private const val BASE_URL = "https://healthy-quest-rpg.vercel.app/api/cloud-save"
+    private const val GROUP_URL = "https://healthy-quest-rpg.vercel.app/api/royal-group"
 
     // 1:1 com WORKOUT_TYPES em src/data.js
     val WORKOUT_OPTIONS = listOf(
@@ -571,5 +574,68 @@ object CloudSync {
         saveCache(context, state)
         pushState(context, state)
         return state
+    }
+
+    // ===== GRUPOS ROYAL (ATÉ 3 ATIVOS) PARA WIDGET GUILDA ROYAL =====
+    fun getGroupCodes(state: JSONObject?): List<String> {
+        val out = mutableListOf<String>()
+        val arr = state?.optJSONArray("royalGroups")
+        if (arr != null) {
+            for (i in 0 until arr.length()) {
+                val c = arr.optJSONObject(i)?.optString("code", "")?.trim().orEmpty()
+                if (c.isNotBlank() && !out.contains(c)) out.add(c)
+            }
+        }
+        if (out.isEmpty()) {
+            val single = state?.optJSONObject("royalGroup")?.optString("code", "")?.trim().orEmpty()
+            if (single.isNotBlank()) out.add(single)
+        }
+        return out.take(3)
+    }
+
+    fun getSelectedWidgetGroupCode(context: Context, state: JSONObject?): String? {
+        val codes = getGroupCodes(state)
+        if (codes.isEmpty()) return null
+        val idx = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_WIDGET_GROUP_IDX, 0)
+        return codes[((idx % codes.size) + codes.size) % codes.size]
+    }
+
+    fun cycleWidgetGroupIndex(context: Context, state: JSONObject?) {
+        val codes = getGroupCodes(state)
+        if (codes.size <= 1) return
+        val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val cur = sp.getInt(KEY_WIDGET_GROUP_IDX, 0)
+        sp.edit().putInt(KEY_WIDGET_GROUP_IDX, (cur + 1) % codes.size).apply()
+    }
+
+    fun getCachedGroupState(context: Context, code: String?): JSONObject? {
+        if (code.isNullOrBlank()) return null
+        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_GROUP_CACHE_PREFIX + code, null) ?: return null
+        return try { JSONObject(raw) } catch (_: Exception) { null }
+    }
+
+    fun fetchGroupState(context: Context, code: String?): JSONObject? {
+        if (code.isNullOrBlank()) return null
+        return try {
+            val url = URL("$GROUP_URL?code=${URLEncoder.encode(code, "UTF-8")}")
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 6000
+                readTimeout = 6000
+            }
+            if (conn.responseCode == 200) {
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                val grp = JSONObject(body).optJSONObject("group")
+                if (grp != null) {
+                    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                        .edit().putString(KEY_GROUP_CACHE_PREFIX + code, grp.toString()).apply()
+                    return grp
+                }
+            }
+            getCachedGroupState(context, code)
+        } catch (_: Exception) {
+            getCachedGroupState(context, code)
+        }
     }
 }

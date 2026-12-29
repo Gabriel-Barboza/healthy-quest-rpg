@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_grp_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg_royal"
+    android:padding="10dp">
+
+    <!-- Cabeçalho Guilda Royal (toque para alternar entre seus até 3 grupos) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="56"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:id="@+id/w_grp_title"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:scaleType="fitStart"
+            android:contentDescription="Widget Guilda Royal" />
+    </LinearLayout>
+
+    <!-- Banner Persona 5 com dias até o prazo maior do grupo -->
+    <ImageView
+        android:id="@+id/w_grp_banner"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="152"
+        android:layout_marginTop="5dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Prazo do Grupo Royal" />
+
+    <!-- Fileira dos Heróis 32-bit reais dos amigos do grupo -->
+    <ImageView
+        android:id="@+id/w_grp_heroes"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="148"
+        android:layout_marginTop="6dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Heróis do Grupo" />
+
+    <!-- Barra de Barreira Coletiva -->
+    <ImageView
+        android:id="@+id/w_grp_barrier"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="84"
+        android:layout_marginTop="5dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Barreira Coletiva" />
+
+    <!-- Rodapé com HP do Dragão Co-op -->
+    <ImageView
+        android:id="@+id/w_grp_meta"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="44"
+        android:layout_marginTop="3dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Status da Guilda" />
+
+    <include layout="@layout/widget_nav_bar" />
+</LinearLayout>

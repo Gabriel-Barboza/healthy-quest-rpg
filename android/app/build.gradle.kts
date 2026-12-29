@@ -11,8 +11,8 @@ android {
         applicationId = "com.healthyquest.rpg"
         minSdk = 24
         targetSdk = 34
-        versionCode = 17
-        versionName = "1.33.0"
+        versionCode = 18
+        versionName = "1.34.0"
     }
 
     signingConfigs {
